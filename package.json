@@ -1,0 +1,26 @@
+{
+  "name": "rawiya",
+  "private": true,
+  "scripts": {
+    "build": "vite build",
+    "test": "node package.mjs && node test.mjs && node movement.test.mjs && node bridge.test.mjs && node render.test.mjs",
+    "dev": "vite",
+    "preview": "vite preview",
+    "standalone": "node package.mjs",
+    "test:browser": "node browser.test.mjs"
+  },
+  "dependencies": {
+    "phaser": "3.90.0",
+    "@supabase/supabase-js": "^2.80.0",
+    "@fontsource/amiri": "^5.2.0",
+    "@fontsource/alegreya-sans": "^5.2.0"
+  },
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "devDependencies": {
+    "vite": "^7.3.0",
+    "playwright": "^1.56.1"
+  }
+}

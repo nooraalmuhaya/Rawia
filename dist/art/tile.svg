@@ -1,0 +1,8 @@
+<svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
+<rect width="160" height="160" fill="#f7dfb6"/><path fill="#154157" d="M0 8H152V160H8V0H0Z"/>
+<path stroke="#2ca6a0" stroke-width="6" fill="none" d="M12 76L76 12L148 84V148H84ZM12 36H112V136H12ZM36 12H136V112H36Z"/>
+<path fill="#2b8793" stroke="#ffe5ba" stroke-width="4" d="M60 8L76 24H96V44L112 60L96 76V96H76L60 112L44 96H24V76L8 60L24 44V24H44Z"/>
+<path fill="#f8e4be" d="M60 18L69 39L90 30L81 51L102 60L81 69L90 90L69 81L60 102L51 81L30 90L39 69L18 60L39 51L30 30L51 39Z"/>
+<circle cx="60" cy="60" r="12" fill="#ac4356"/>
+<path fill="#ffc35c" stroke="#753d28" stroke-width="3" d="M160 78L177 120L218 102L200 143L242 160H78L120 143L102 102L143 120Z"/>
+<circle cx="160" cy="160" r="26" fill="#b55337" stroke="#fff4bc" stroke-width="5"/><circle cx="160" cy="160" r="13" fill="#ffd573"/></svg>

@@ -1,0 +1,11 @@
+﻿import Phaser from 'phaser';
+import {createClient} from '@supabase/supabase-js';
+import '@fontsource/alegreya-sans/400.css';
+import '@fontsource/alegreya-sans/700.css';
+import '@fontsource/amiri/400.css';
+import '@fontsource/amiri/700.css';
+import launch from 'virtual:al-jar';
+const url=import.meta.env.VITE_SUPABASE_URL;
+const key=import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+if(url && key)window.rawiyaCloud=createClient(url,key);
+launch(Phaser);
