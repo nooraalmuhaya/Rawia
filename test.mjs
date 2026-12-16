@@ -1,8 +1,9 @@
 ﻿import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
+import {scripts} from './sources.mjs';
 const read=n=>readFileSync(new URL('dist/'+n+'.js',import.meta.url),'utf8');
-const src=['story','bank','progress','world','engine','neighbourhood','aljar','ihsan','dashboard','game'].map(read).join('\n');
+const src=scripts.map(read).join('\n');
 const nodes={},timers=[],stored={};
 const el=()=>({dataset:{},setAttribute(){},addEventListener(){},querySelector(q){return q==='.tiles'?{classList:{add(){}}}:null},querySelectorAll(){return []}});
 const env={assert,window:el(),document:{documentElement:{},addEventListener(){},getElementById(id){return nodes[id]??=el()}},Image:class{decode(){return new Promise(()=>{})}},localStorage:{getItem(k){return stored[k]},setItem(k,v){stored[k]=v}},timers,setTimeout(fn){timers.push(fn)},clearTimeout(){}};
@@ -46,7 +47,7 @@ function solve(expected){
 }
 for(const lang of [0,1]){
   state.lang=lang;show('home');action('mode');action('solo');assert.equal(screen,'choose');
-  action('hero'+lang);
+  action('hero'+lang);$('heroName').value='';action('heroGo');assert.equal(state.hero,lang);
   world=createMotion(interact);show('play',true);
   for(let s=0;s<24;s++){
     assert.equal(state.stage,s);assert.equal(screen,'play');assert(ui.innerHTML.includes('id="marker"'));
@@ -89,7 +90,7 @@ for(let i=0;i<6;i++){
   show('home');action('mode');action('circleMode');action(i?'join':'create');
   $('code').value='JAR';$('nickname').value='Player '+i;action('register');
   if(i===5){assert.equal($('problem').textContent,t('fullCircle'));break}
-  assert.equal(screen,'choose');action('hero0');assert.equal(tally().members.length,i+1);assert.equal(tally().target,balance.targets[i]);
+  assert.equal(screen,'choose');$('heroName').value=draft.name;action('hero0');action('heroGo');assert.equal(tally().members.length,i+1);assert.equal(tally().target,balance.targets[i]);
 }
 for(const p of tally().members)for(let r=0;r<4;r++)grant(p,weeklyJob(r),journey.profiles);
 assert(tally().total>=tally().target);assert.equal(tally().members.length,5);

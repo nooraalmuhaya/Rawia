@@ -15,7 +15,7 @@ Object.assign(STORY,{
  hintBtn:bi('Hint','تلميح'),check:bi('Check','تحقق'),undo:bi('Reset','إعادة'),again:bi('Try another arrangement.','جرّب ترتيبًا آخر.'),hide:bi('Hide and repeat','أخفِ وكرّر'),doneJob:bi('Job complete','اكتملت المهمة'),
  goalDone:bi('Weekly goal reached','تحقّق الهدف الأسبوعي'),finishedJar:bi('Al-Jar is thriving. Open Missions to find side challenges.','ازدهر الحيّ. افتح المهمات لاستكشاف التحديات الجانبية.'),
  sideBack:bi('Return to the story','العودة للقصة'),weekly:bi('Weekly Circle mission','مهمة الحلقة الأسبوعية'),goHere:bi('Walk to the marked spot','اذهب إلى العلامة'),
- earned:bi('Rewards','المكافآت'),newGoal:bi('Next objective','الهدف التالي'),round:bi('Pantry deliveries','توصيلات المخزن'),
+ resumeJourney:bi('Resume Journey','متابعة الرحلة'),start:bi('Begin Journey','ابدأ الرحلة'),saveHero:bi('Save','حفظ'),circlePoints:bi('Circle points','نقاط الحلقة'),nextHarvest:bi('Next Harvest','الحصاد التالي'),earned:bi('Rewards','المكافآت'),newGoal:bi('Next objective','الهدف التالي'),round:bi('Pantry deliveries','توصيلات المخزن'),
  reward:bi('Step restored','أُصلحت العتبة'),restored:bi('Lanterns lit','أُضيئت الفوانيس'),
  noJobs:bi('No completed jobs yet.','لم تنجز أي مهمة بعد.'),weeklyDone:bi('The pantry is stocked for this week.','المخزن ممتلئ لهذا الأسبوع.'),
  fresh:bi('New Journey','رحلة جديدة'),claim:bi('Collect','استلام'),continueJob:bi('Continue','متابعة'),
@@ -30,14 +30,17 @@ const errandsText=[
  [bi('The community kitchen has three meals and one courier. Get the requests from Ilyas and organise delivery.','أعد مطبخ الحي ثلاث وجبات ولدينا موصّل واحد. اجمع الطلبات عند القوس ونظّم التوصيل.'),
  bi('Get the requests from Ilyas','خذ الطلبات من إلياس'),bi('Plan deliveries on the mosaic','خطّط للتوصيل عند الزليج'),bi('Return to the community centre','عد إلى مركز الحيّ'),bi('Three meal requests','ثلاثة طلبات'),bi('Courier instructions','تعليمات الموصّل'),bi('Everyone has a meal and the courier is on the way.','حُجزت وجبة للجميع وانطلق الموصّل.')]
 ];
-const tr=a=>a[state.lang];
+// Western digits in both languages, so every number on a screen looks the same.
+const westernDigits=text=>String(text).replace(/[٠-٩]/g,c=>String.fromCharCode(c.charCodeAt(0)-1584));
+const tr=a=>westernDigits(a[state.lang]);
 const escapeText=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const labelButton=(act,text,style='',symbol='')=>'<button class="btn '+style+'" data-act="'+act+'">'+(symbol?icon(symbol):'')+'<span>'+escapeText(text)+'</span></button>';
 let draft=null,side=-1,payout=null,challenge=null,values=[],chosen=-1,hidden=false,clue=false;
-const viewStage=()=>reading()?bookStage:state.run?dailyStage:side<0?state.stage:endStage+1+side;
+const viewStage=()=>taleWalking()?taleStage:reading()?bookStage:state.run?dailyStage:side<0?state.stage:endStage+1+side;
 const activeJob=()=>side===sideJobs.length?weeklyJob(state.rounds,tally().members.indexOf(state)):side>=0?sideJobs[side]:mainJobs[Math.floor(state.stage/4)];
 const storyText=()=>errandsText[Math.floor(state.stage/4)-2];
 function objective(){
+  if(taleWalking())return taleObjective();
   if(reading())return bookObjective();
   if(state.run)return dailyObjective();
   if(side>=0)return tr(activeJob().title);
@@ -48,36 +51,36 @@ function objective(){
 const currency=()=>'<div class="score">'+lifeBar()+'<span class="coin" title="'+t('coins')+'" aria-label="'+t('coins')+'">'+icon('star')+'</span>'+state.coins+'<span class="gem" title="'+t('gems')+'" aria-label="'+t('gems')+'">'+icon('gem')+'</span>'+state.diamonds+'</div>';
 const tally=()=>group(state,journey.profiles);
 function summary(){
-  const g=tally();
-  return '<p>'+t('personal')+' · '+state.xp+'<br>'+t('contributed')+' · '+state.contribution+'</p><strong>'+t('weeklyGoal')+' · '+g.total+' / '+g.target+'</strong><progress max="'+g.target+'" value="'+g.total+'"></progress>'+(g.total>=g.target?'<b>'+t('goalDone')+'</b>':'');
+  const g=circleProgress(circleOf());
+  return '<p>'+t('personal')+' · '+state.xp+'</p><strong>'+t('nextHarvest')+' · '+g.into+' / '+g.goal+'</strong><progress max="'+g.goal+'" value="'+g.into+'" aria-label="'+t('nextHarvest')+'"></progress>';
 }
 function receipt(){
-  return payout?'<div class="receipt">'+[[payout.coins,'coins'],[payout.diamonds,'gems'],[payout.xp,'personal'],[payout.contribution,'contributed']].filter(([v])=>v).map(([v,k])=>'<span>+'+v+' '+t(k)+'</span>').join('')+'</div>':'';
+  return payout?'<div class="receipt">'+[[payout.coins,'coins'],[payout.diamonds,'gems'],[payout.xp,'personal'],[payout.contribution,'circlePoints']].filter(([v])=>v).map(([v,k])=>'<span>+'+v+' '+t(k)+'</span>').join('')+'</div>':'';
 }
-function profileName(p,i){return (p.club?p.club+' · '+p.name:t('solo')+' '+(i+1))+' · '+t(p.hero?'girl':'boy')}
+const profileName=p=>playerName(p)+' · '+(p.club||t('solo'));
 function setupPage(page){
-  if(page==='profiles')return panel(t('switchUser'),journey.profiles.map((p,i)=>labelButton('user'+i,profileName(p,i),i===journey.active?'gold':'','team')).join(''),'home');
+  if(page==='profiles')return panel(t('switchUser'),'<div class="who-list">'+journey.profiles.map((p,i)=>'<button class="book-row'+(i===journey.active?' on':'')+'" data-act="user'+i+'">'+dashAvatar((p.hero?1:0)*4,'sm')+'<span class="row-text"><strong>'+escapeText(playerName(p))+'</strong><small>'+escapeText(p.club||t('solo'))+' · '+dT('Level ','المستوى ')+dashLevel(p)+'</small></span></button>').join('')+'</div>','home');
   if(page==='mode')return panel(t('mode'),btn('solo','solo','gold','play')+btn('circleMode','circleMode','','team'),'home');
   if(page==='circleMode')return panel(t('circleMode'),'<p>'+t('local')+'</p>'+btn('create','create','gold','team')+btn('join','join','','team'),'mode');
   return panel(t(page),'<p>'+t('local')+'</p>'+['code','nickname'].map(id=>'<label class="entry">'+t(id)+'<input id="'+id+'" maxlength="22" dir="auto" autocomplete="off"></label>').join('')+'<p role="alert" id="problem"></p>'+btn('register',page,'gold','team'),'circleMode');
 }
 function setupAction(act){
-  if(act==='solo'){draft={club:'',name:''};show('choose');return true}
+  if(act==='solo'){draft={club:'',name:'',hero:0};show('choose');return true}
   if(act==='register'){
-    const club=$('code').value.trim().toUpperCase(),name=$('nickname').value.trim();
+    const club=cleanName($('code').value).toUpperCase(),name=cleanName($('nickname').value);
     const message=canJoin(journey.profiles,club,name,screen==='create');
     if(message){$('problem').textContent=t(message);return true}
-    draft={club,name};show('choose');return true;
+    draft={club,name,hero:0,create:screen==='create'};show('choose');return true;
   }
   if(/^user\d+$/.test(act)){
-    journey.active=Number(act.slice(4));state=journey.profiles[journey.active];side=-1;save();enter();return true;
+    switchPlayer(journey.profiles[Number(act.slice(4))]?.id);enter();return true;
   }
   return false;
 }
 function jobList(){
   const jobs=mainJobs.map((j,i)=>'<li>'+ (state.done.includes(j.id)?'✓ ':i===Math.floor(state.stage/4)?'◆ ':'')+tr(j.title)+'</li>');
-  return '<p>'+objective()+'</p>'+(reading()?btn('bookPause','cancelJob','','book'):state.run?btn('cancelJob','cancelJob','gold'):side>=0?btn('returnStory','sideBack','gold'):state.stage===endStage?'':btn('pursue','goHere','gold','atlasMap'))+
-    bookListing()+'<h3>'+t('main')+'</h3><ol>'+jobs.slice(0,3).join('')+'</ol><h3>'+t('more')+'</h3><ol>'+jobs.slice(3).join('')+'</ol>'+listResidents()+challengeGroups()+pantry();
+  return '<p>'+objective()+'</p>'+(taleWalking()?btn('travel','goHere','gold','atlasMap'):reading()?btn('bookPause','cancelJob','','book'):state.run?btn('cancelJob','cancelJob','gold'):side>=0?btn('returnStory','sideBack','gold'):state.stage===endStage?'':btn('pursue','goHere','gold','atlasMap'))+
+    taleListing()+bookListing()+'<h3>'+t('main')+'</h3><ol>'+jobs.slice(0,3).join('')+'</ol><h3>'+t('more')+'</h3><ol>'+jobs.slice(3).join('')+'</ol>'+listResidents()+challengeGroups()+pantry();
 }
 function pantry(){
   const members=tally().members;
@@ -91,19 +94,20 @@ function info(id){
   }else if(id==='missions')body=jobList();
   else if(id==='team'){
     const g=tally();
-    body='<h3>'+escapeText(state.club||t('solo'))+'</h3>'+summary()+'<p>'+t('weekNote')+'</p>'+
-      g.members.map(m=>'<div>'+escapeText(m.name||t(m.hero?'girl':'boy'))+' · '+m.contribution+'</div>').join('')+pantry()+btn('profiles','switchUser','','team')+'<small>'+t('local')+'</small>';
+    const c=circleOf();
+    body='<h3>'+escapeText(state.club||t('solo'))+'</h3>'+summary()+'<div class="who-list">'+
+      g.members.map(m=>'<div class="book-row still">'+dashAvatar((m.hero?1:0)*4,'sm')+'<span class="row-text"><strong>'+escapeText(playerName(m))+'</strong><small>'+t('circlePoints')+' · '+(c.members[m.id]?.points||0)+'</small></span></div>').join('')+'</div>'+labelButton('dashCircle',dT('Open Circle','افتح الحلقة'),circleAlerts().length?'gold':'','team')+pantry()+'<p>'+t('weekNote')+'</p>'+btn('profiles','switchUser','','team')+'<small>'+t('local')+'</small>';
   }else if(id==='bag'){
     const s=state.stage;
     body='<h3>'+t('coins')+' · '+state.coins+'<br>'+t('gems')+' · '+state.diamonds+'</h3>'+(s===2?portrait(11):'')+'<p>'+(state.run?.carry?tr(parcels[state.run.who]):s>=8&&s<endStage&&s%4>=2?tr(storyText()[s%4+2]):t(s===2?'tilesHeld':s===6?'brass':'emptyBag'))+'</p>';
-  }else body='<p>'+t('personal')+' · '+state.xp+'</p><ol>'+state.done.map(k=>'<li>'+tr((bank[k]||bookJobs.find(j=>j.id===k)).title)+'</li>').join('')+'</ol>'+(state.done.length?'':t('noJobs'))+'<p>'+objective()+'</p>';
+  }else body='<p>'+objective()+'</p><div class="who-list">'+[...state.journal].reverse().slice(0,8).map(e=>{const line=journalLine(e);return '<div class="book-row still"><span class="row-ico">'+dashIcon(line.icon)+'</span><span class="row-text"><strong>'+line.title+'</strong><small>'+line.what+' · '+dashDate(e.at)+'</small></span></div>'}).join('')+'</div>'+(state.journal.length?'':t('noJobs'))+labelButton('dashJournal',dT('Open the full journal','افتح اليوميات كاملة'),'','log');
   if(id==='bag'&&state.book?.pages)body+='<p>'+tr(bookTitle)+' · '+bookInventory()+'</p>';
   if(id==='log')body+='<h3>'+t('explored')+'</h3>'+state.found.map(i=>'<p>'+tr(siteNames[i])+'</p>').join('');
   return panel(t(id),body+btn('play','back','','play'),'play','record');
 }
 function resetChallenge(record){
   challenge=record;chosen=-1;clue=false;hidden=false;
-  values=['rotate','allocate','match'].includes(record.kind)?record.answer.map(()=>record.kind==='match'?-1:0):[];
+  values=['rotate','allocate','match','pipes'].includes(record.kind)?record.answer.map(()=>record.kind==='match'?-1:0):[];
 }
 function bankPanel(){
   const {kind,title,prompt,items,answer,hint}=challenge;
@@ -114,6 +118,8 @@ function bankPanel(){
     area=items.map((v,i)=>'<div class="share"><span>'+tr(v)+'</span>'+cell(i*2,'−')+'<b>'+values[i]+'</b>'+cell(i*2+1,'+')+'</div>').join('');
   }else if(kind==='math'){
     area='<input class="amount" type="text" maxlength="6" aria-label="'+tr(title)+'" id="quantity" inputmode="numeric">';
+  }else if(kind==='pipes'){
+    area=pipeBoard();
   }else if(kind==='rotate'){
     const arrows=answer.length===4?'↗↘↙↖':'↑→↓←';
     area='<div dir="ltr" class="rotors r'+answer.length+'">'+values.map((v,i)=>cell(i,arrows[v])).join('')+'</div>';
@@ -127,7 +133,7 @@ function bankPanel(){
   }
   return panel(tr(title),'<p>'+tr(prompt)+'</p>'+area+'<p id="response" role="status"></p>'+
     (kind==='memory'&&!hidden?'':btn('check','check','gold'))+
-    '<div class="pairs">'+btn('hintJob','hintBtn')+btn('undo','undo')+'</div><p id="clue">'+(clue?tr(hint):'')+'</p>',challenge.book?'bookBack':'play','bank'+(challenge.book?' book-challenge':''));
+    '<div class="pairs">'+btn('hintJob','hintBtn')+btn('undo','undo')+'</div><p id="clue">'+(clue?tr(hint):'')+'</p>',challenge.book?'bookBack':challenge.tale?'taleLeave':'play','bank'+(challenge.book?' book-challenge':''));
 }
 function changePiece(i){
   const {kind,answer,items}=challenge;
@@ -141,7 +147,7 @@ function changePiece(i){
       if(old>=0)values[old]=-1;
       values[chosen]=i;chosen=-1;
     }
-  }else if(kind==='rotate')values[i]=(values[i]+1)%4;
+  }else if(kind==='rotate'||kind==='pipes')values[i]=(values[i]+1)%4;
   else if(kind==='sequence'){if(!values.includes(i))values.push(i)}
   else if(kind==='memory'){if(hidden&&values.length<answer.length)values.push(i)}
   else if(i<items.length)values=[i];
@@ -159,17 +165,18 @@ function bankAction(act){
       const raw=$('quantity').value.trim().replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632));
       values=[/^\d+$/.test(raw)?Number(raw):NaN];
     }
-    if(!challenge.answer.every((v,i)=>v===values[i])||values.length!==challenge.answer.length){
-      if(challenge.book){$('response').innerHTML=t('again');tone(175);return true}
+    if(!challengeSolved()){
+      if(challenge.book||challenge.tale){$('response').innerHTML=t('again');tone(175);return true}
       state.health=Math.max(0,state.health-1);save();
       if(!state.health)show('rest');else $('response').innerHTML=t('again')+lifeBar();
       tone(175);return true;
     }
     state.health=Math.min(4,state.health+1);
+    if(challenge.tale){taleSolved();return true}
     if(challenge.book){
       const job=challenge,finished=bookSolve(job);
       payout=grant(state,job,journey.profiles);
-      save();bookFlash={title:job.title,payout,finished};
+      openJob=null;save();bookFlash={title:job.title,payout,finished};
       reward();show('ihsan');return true;
     }
     if(challenge.id==='garden'&&side<0){watered=0;show('water');return true}
@@ -188,10 +195,10 @@ function jobAction(act){
   if(act==='hintPuzzle'){
     $('clue').textContent=tr(activeJob().hint);return true;
   }
-  if(act==='returnStory'){side=-1;show('play');return true}
+  if(act==='returnStory'){side=-1;state.tale='';show('play');return true}
   if(act==='pursue'||/^side\d+$/.test(act)){
     if(act!=='pursue'){
-      state.run=null;side=Number(act.slice(4));
+      state.run=null;state.tale='';if(state.book)state.book.active=false;side=Number(act.slice(4));
       rollover(state);
       if(side===sideJobs.length?state.weekly:state.done.includes(sideJobs[side].id)){side=-1;return true}
     }

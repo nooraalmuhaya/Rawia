@@ -1,6 +1,7 @@
 ﻿import {readFileSync,cpSync} from 'node:fs';
 import {stripTypeScriptTypes} from 'node:module';
 import {resolve} from 'node:path';
+import {scripts as names} from './sources.mjs';
 
 // The browser build and the double-clickable edition share the same game sources.
 export default {
@@ -9,7 +10,7 @@ export default {
  plugins:[{
   name:'rawiya',enforce:'pre',
   transformIndexHtml:{order:'pre',handler(html){
-    return html.replace(/<link[^>]+fonts.googleapis.com[^>]*>/,'').replace(/<script defer src="[^"]+"><\/script>/g,'')
+    return html.replace(/<script defer src="[^"]+"><\/script>/g,'')
       .replace('</head>','<script type="module" src="/boot.js"></script></head>');
   }},
   resolveId(id){if(id==='virtual:al-jar')return '\0al-jar'},
@@ -20,9 +21,8 @@ export default {
       const text=readFileSync(file,'utf8');
       return file.endsWith('.ts')?stripTypeScriptTypes(text):text;
     };
-    const scripts=[...['story','bank','progress','world'].map(n=>'dist/'+n+'.js'),
-      ...['motion','feel','offline','district'].map(n=>'src/'+n+'.ts'),
-      'dist/neighbourhood.js','dist/aljar.js','dist/ihsan.js','dist/dashboard.js','dist/game.js'];
+    // engine.js is generated from the four TypeScript files, so the bundle reads those.
+    const scripts=names.flatMap(n=>n==='engine'?['motion','feel','offline','district'].map(x=>'src/'+x+'.ts'):'dist/'+n+'.js');
     return 'export default function launch(Phaser){\n'+scripts.map(read).join('\n')+'\n}';
   },
   writeBundle(){cpSync('dist/art','web-build/art',{recursive:true})}

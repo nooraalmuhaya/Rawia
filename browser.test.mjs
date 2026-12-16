@@ -17,7 +17,7 @@ try{
   await page.goto(process.env.GAME_URL||pathToFileURL(resolve('../Rawiya-Phaser.html')).href);
   if(!lang)await act('language');
   await page.screenshot({path:'test-results/home'+width+'.png'});
-  await act('mode');await act('solo');await act('hero'+lang);
+  await act('mode');await act('solo');await act('hero'+lang);await page.fill('#heroName','Noor');await act('heroGo');
   await page.locator('#marker').waitFor();
   const engine=await page.locator('#world').getAttribute('data-renderer');
   if(process.env.GAME_URL)assert.equal(engine,'phaser');

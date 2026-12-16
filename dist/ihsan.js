@@ -200,7 +200,7 @@ function bookPanel(){
  }
  const pages=bookPages();
  if(state.book.finished){
-  return panel(tr(bookTitle),`<div class="ihsan-finish"><div class="ihsan-cover"><div class="ihsan-cover-figure">${portrait(18)}</div><div class="ihsan-cover-figure secondary">${portrait(19)}</div></div><p>${escapeText(t('bookDoneText'))}</p></div><div class="ihsan-pages completed">${bookJobs.map(job=>`<span class="ihsan-page done"><span class="ihsan-page-mark">${icon('star')}</span><strong>${escapeText(tr(job.category))}</strong></span>`).join('')}</div><p class="ihsan-listing-meta">${escapeText(bookInventory())}</p><div class="ihsan-actions">${btn('dashboard','bookImpact','','star')}${btn('play','bookReturn','gold','play')}</div>`,'play','ihsan-panel');
+  return panel(tr(bookTitle),`<div class="ihsan-finish"><div class="ihsan-cover"><div class="ihsan-cover-figure">${portrait(18)}</div><div class="ihsan-cover-figure secondary">${portrait(19)}</div></div><p>${escapeText(t('bookDoneText'))}</p></div><div class="ihsan-pages completed">${bookJobs.map(job=>`<span class="ihsan-page done"><span class="ihsan-page-mark">${icon('star')}</span><strong>${escapeText(tr(job.category))}</strong></span>`).join('')}</div><p class="ihsan-listing-meta">${escapeText(bookInventory())}</p><div class="ihsan-actions">${btn('dashMyImpact','bookImpact','','star')}${btn('play','bookReturn','gold','play')}</div>`,'play','ihsan-panel');
  }
  const index=bookCurrentIndex();
  const chapter=bookChapters[index];
@@ -234,6 +234,7 @@ function bookSolve(record){
 }
 function bookAction(act){
  if(act==='bookStart'){
+  state.tale='';
   if(!state.book)state.book={active:true,step:0,pages:[],finished:false};
   else if(state.book.finished){state.book.step=0;bookFlash=null;show('ihsan');return true}
   else{state.book.active=true;state.book.finished=false;bookFlash=null}
@@ -255,12 +256,14 @@ function bookAction(act){
   if(!state.book)state.book={active:true,step:index,pages:[],finished:false};
   if(state.book.finished){notice(t('bookDone'));return true}
   if(bookPages().includes(job.id)){notice(t('bookAlready'));return true}
-  state.book.active=true;state.book.step=index;bookFlash=null;syncBookTarget();
-  challenge=job;resetChallenge(challenge);show('bank');return true;
+  state.tale='';state.book.active=true;state.book.step=index;bookFlash=null;syncBookTarget();
+  openJob=job;show('bank');return true;
  }
  return false;
 }
 function storyTap(q,walkTo){
+ // While a story asks the player to walk somewhere, its own stop comes first.
+ if(taleWalking())return taleTap(q);
  if(screen!=='play'||state.hero===null)return false;
  if(state.stage<4&&!state.book)return false;
  const hit=storyNpcs.find(npc=>q[0]>npc.x-npc.w&&q[0]<npc.x+npc.w&&q[1]>npc.y-npc.h&&q[1]<npc.y+22);
@@ -277,7 +280,9 @@ function storyTap(q,walkTo){
  return true;
 }
 function paintStory(ctx,time){
- if(typeof state==='undefined'||state.hero===null||state.stage<4)return;
+ if(typeof state==='undefined'||state.hero===null)return;
+ paintTale(ctx,time);
+ if(state.stage<4)return;
  const openPulse=.11+.045*Math.sin(time*.0026);
  halo(ctx,611,692,58,openPulse);
  halo(ctx,995,497,64,.1+.045*Math.sin(time*.0022+1.3));

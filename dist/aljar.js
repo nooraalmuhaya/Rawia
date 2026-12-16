@@ -23,13 +23,23 @@ addStop('fountain');
 let talking=0,watered=0,lastWrite=0,latestPosition='';
 function defaults(p){
   p.health??=4;p.found??=[0];p.daily??={};p.history??=[];p.badges??=[];
+  p.id??=newId();p.tales??={};p.tale??='';p.seen??=[];
+  if(!p.journal){
+    // Older saves kept only ids, so their first entries carry no date.
+    p.journal=p.done.map(id=>({at:'',type:'mission',id}));
+    for(const h of p.history)p.journal.push(h.errand!=null?{at:h.date,type:'errand',id:h.errand}:{at:h.date,type:'place',id:h.place});
+  }
+  p.impact??={themeWeek:'',steps:{},ideas:[],votes:{},legacy:[]};
   p.notifications??=true;p.world='al-jar';p.area??=0;
   if(p.run&&p.run.date!==today())p.run=null;
   return p;
 }
 function unlockBadges(p){
-  const unlocked=[p.done.includes('house'),p.done.includes('lantern'),mainJobs.every(j=>p.done.includes(j.id)),p.found.length===7,Object.keys(p.daily).length>0,sideJobs.every(j=>p.done.includes(j.id))];
-  unlocked.forEach((on,i)=>{if(on&&!p.badges.includes(i))p.badges.push(i)});
+  const unlocked=[p.done.includes('house'),p.done.includes('lantern'),mainJobs.every(j=>p.done.includes(j.id)),p.found.length===7,Object.keys(p.daily).length>0,sideJobs.every(j=>p.done.includes(j.id)),
+    p.stage>0,p.done.includes('market'),p.done.includes('garden'),p.journal.some(e=>e.type==='weekly'),
+    taleCount(p,'knowledge')>=2,p.stage>=8,taleCount(p,'story')>=3,['jar','ilm','ard'].every(w=>taleCount(p,'',w)>0),
+    p.journal.some(e=>e.type==='harvest'),p.journal.some(e=>e.type==='vote')];
+  unlocked.forEach((on,i)=>{if(on&&!p.badges.includes(i)){p.badges.push(i);jot(p,'badge',i)}});
 }
 function restoreFeet(stage){
   const p=state.position;
@@ -45,7 +55,7 @@ function trackJourney(pos){
   });
   state.area=index;
   if(closest<123&&!state.found.includes(index)){
-    state.found.push(index);state.history.push({date:today(),place:index});
+    state.found.push(index);state.history.push({date:today(),place:index});jot(state,'place',index);
     if(state.notifications)notice(t('discovery')+' · '+tr(siteNames[index]));
     save();
   }
@@ -58,7 +68,7 @@ function lifeBar(){
   return '<span class="hearts" aria-label="'+t('hearts')+' '+state.health+'/4">'+[0,1,2,3].map(i=>'<span class="'+(i>=state.health?'empty':'')+'">'+icon('heart')+'</span>').join('')+'</span>';
 }
 function missionMeter(){
-  const amount=reading()?bookPercent():state.run?(state.run.carry?50:0):side>=0?0:state.stage===endStage?100:(state.stage%4)*25;
+  const amount=taleWalking()?talePercent():reading()?bookPercent():state.run?(state.run.carry?50:0):side>=0?0:state.stage===endStage?100:(state.stage%4)*25;
   return '<span class="meter" role="progressbar" aria-label="'+t('missions')+'" aria-valuenow="'+amount+'"><i style="width:'+amount+'%"></i></span>';
 }
 function dayStop(){
@@ -95,8 +105,7 @@ function resolveDaily(){
   if(!r.carry){r.carry=true;dayStop();save();tone(620);show('play');notice(tr(parcels[r.who]));return}
   if(state.daily[r.who]!==today()){
     state.daily[r.who]=today();
-    payout={...balance.rewards.medium};
-    for(const [k,v] of Object.entries(payout))state[k]+=v;
+    payout={...balance.rewards.errand};pay(state,payout,'errand',r.who);
     state.history.push({date:today(),errand:r.who});reward();
   }
   challenge={title:parcels[r.who]};state.run=null;save();show('receipt');
@@ -114,9 +123,9 @@ function areaAction(act){
   if(act==='dailyAccept'&&screen==='talk'){
     const places=dailyTargets.filter(i=>i!==[5,2,1,3,1,6][talking]);
     const place=places[(Math.floor(Date.now()/86400000)+talking)%places.length];
-    side=-1;state.run={who:talking,date:today(),place,carry:false};dayStop();save();show('play');return true;
+    side=-1;state.tale='';state.run={who:talking,date:today(),place,carry:false};dayStop();save();show('play');return true;
   }
-  if(act==='cancelJob'){state.run=null;side=-1;save();show('play');return true}
+  if(act==='cancelJob'){state.run=null;state.tale='';side=-1;save();show('play');return true}
   if(/^talk\d$/.test(act)){show('play');visitResident(+act.at(-1));return true}
   if(/^site\d$/.test(act)){
     const i=+act.at(-1);

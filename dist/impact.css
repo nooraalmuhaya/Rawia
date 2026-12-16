@@ -1,0 +1,69 @@
+/* Weekly Impact and Sponsor console. New class names only.
+   Colours come from the dashboard variables, so both match the player journal. */
+.impact-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:18px;align-items:start}
+.impact-grid>*{min-width:0}
+.impact-card.wide,.impact-wide{grid-column:1/-1}
+.impact-side,.impact-stack{display:grid;gap:18px;min-width:0}
+.impact-console{position:relative;z-index:1;width:100%;max-width:1320px;margin:0 auto;padding:24px 28px 60px}
+.impact-card h3{margin:14px 0 6px}
+.impact-card ol{margin:8px 0;padding-inline-start:24px;color:var(--d-text);font-size:.88rem;line-height:1.7}
+.impact-card :is(bdi,p,blockquote,li){overflow-wrap:anywhere}
+.impact-card .dash-actions{margin-top:14px}
+.impact-grid .dash-btn,.impact-grid .dash-filter-pills button{white-space:normal}
+.dashboard .impact-choices button.on:hover{background:linear-gradient(180deg,#efd7a7,#c99c63);color:#3b291e}
+.impact-console .dash-summary-tile .dash-stat-ico{display:grid;place-items:center}
+.impact-card p+.dash-progress-row{margin-top:12px}
+.impact-pills{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.impact-pills .dash-pill{white-space:normal}
+.impact-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.impact-step{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:78px;padding:10px 4px;border:1px solid var(--d-fine);border-radius:8px;background:rgba(22,19,20,.42);color:var(--d-muted);text-align:center}
+.impact-step strong{font-size:.76rem;line-height:1.3}
+.impact-step-mark{display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--d-line);border-radius:50%;font-weight:700;font-size:.84rem}
+.impact-step-mark .d-ico{width:16px;height:16px}
+.impact-step.done .impact-step-mark{background:var(--d-teal-2);color:#fff}
+.impact-step.current{border-color:var(--d-gold);background:rgba(105,77,43,.28);color:var(--d-text)}
+.impact-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.impact-body{margin-top:6px}
+.impact-item{padding:14px;border:1px solid var(--d-fine);border-radius:8px;background:rgba(22,19,20,.42)}
+.impact-item+.impact-item{margin-top:12px}
+.impact-stack .impact-item+.impact-item{margin-top:0}
+.impact-item h3:first-child{margin-top:0}
+.impact-item .dash-progress-row{margin-top:12px}
+.impact-quote{margin:10px 0;padding:10px 14px;border-inline-start:3px solid var(--d-gold-2);background:rgba(105,77,43,.16);color:var(--d-text);font-size:1rem;line-height:1.6}
+.impact-field{display:block;margin-top:12px;color:var(--d-text);font-size:.84rem;font-weight:700;text-align:start}
+.impact-field>span{display:block;margin-bottom:5px}
+.impact-field :is(input,select,textarea){box-sizing:border-box;width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--d-line);border-radius:8px;background:#181417;color:var(--d-text);font:inherit;font-size:16px;font-weight:400;resize:vertical;color-scheme:dark}
+.impact-field :is(input,select,textarea):focus-visible{outline:2px solid #fff4d7;outline-offset:2px}
+.impact-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;align-items:end}
+.impact-pair.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.impact-idea{display:block;width:100%;margin-top:10px;padding:12px 14px;border:1px solid var(--d-fine);border-radius:8px;background:rgba(22,19,20,.42);color:var(--d-text);text-align:start;line-height:1.5}
+.impact-idea>span{display:block;overflow-wrap:anywhere}
+.impact-idea small{color:var(--d-dim)}
+.impact-idea.on{border-color:var(--d-gold);background:rgba(105,77,43,.28)}
+.impact-line{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--d-fine)}
+.impact-line>div{min-width:0}
+.impact-line strong{display:block;color:var(--d-text);font-size:.9rem;overflow-wrap:anywhere}
+.impact-line small{display:block;color:var(--d-dim);line-height:1.5}
+.impact-line>:last-child:not(div){flex:none;max-width:50%}
+.impact-small{margin-top:8px}
+.impact-marks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;font-size:.74rem;line-height:1.35;color:var(--d-dim);text-align:end}
+.impact-marks b{display:inline-grid;place-items:center;width:20px;height:20px;margin-inline-end:5px;border:1px solid var(--d-line);border-radius:50%}
+.impact-marks .on{color:var(--d-text)}
+.impact-marks .on b{background:var(--d-gold-2);color:#24180f}
+.impact-photo{display:block;max-width:100%;max-height:240px;margin-top:10px;border-radius:8px}
+.impact-banner{margin:0;padding:11px 14px;border:1px solid var(--d-coral);border-radius:8px;background:rgba(112,59,42,.4);font-weight:700}
+.impact-scroll{overflow-x:auto}
+.impact-table{width:100%;min-width:500px;border-collapse:collapse;color:var(--d-text);font-size:.82rem}
+.impact-table :is(th,td){padding:9px 8px;border-bottom:1px solid var(--d-fine);text-align:start}
+.impact-table th{color:var(--d-gold)}
+@media(max-width:900px){
+ .impact-grid{grid-template-columns:minmax(0,1fr)}
+ .impact-pair.three{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:520px){
+ .impact-console{padding:16px 11px 40px}
+ .impact-steps{gap:4px}
+ .impact-step{padding:8px 1px}
+ .impact-step strong{font-size:.66rem;overflow-wrap:anywhere}
+ .impact-pair{grid-template-columns:minmax(0,1fr)}
+}

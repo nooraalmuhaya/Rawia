@@ -1,11 +1,19 @@
 ﻿'use strict';
 // Numeric fields in rewards are independent. Week keys are Mondays in UTC.
+// The demo route (#demo) keeps its own saves, so a presentation can never touch a real journey.
+const demoMode=typeof location!=='undefined'&&/[#?&]demo\b/.test(location.hash+location.search);
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+// Turns on once saved journeys are loaded. Until then nothing is credited to a Circle.
+let journeyLive=false,harvestNews=false;
 const balance={
   rounds:4,targets:[180,330,465,600,725],
   rewards:{
     easy:{coins:6,diamonds:0,xp:8,contribution:10},
     medium:{coins:12,diamonds:0,xp:15,contribution:18},
     hard:{coins:20,diamonds:1,xp:25,contribution:30},
+    story:{coins:6,diamonds:0,xp:10,contribution:10},
+    storyAnswer:{coins:1,diamonds:0,xp:3,contribution:2},
+    errand:{coins:12,diamonds:0,xp:15,contribution:18},
     delivery:{coins:8,diamonds:0,xp:10,contribution:0},
     weekly:{coins:35,diamonds:1,xp:40,contribution:0}
   }
@@ -16,7 +24,7 @@ function weekKey(now=new Date()){
   return day.toISOString().slice(0,10);
 }
 function player(hero,lang,sound,club='',name=''){
-  return {hero,lang,sound,club,name,stage:0,coins:0,diamonds:0,xp:0,done:[],week:weekKey(),contribution:0,rounds:0,weekly:false};
+  return {id:newId(),seeded:true,hero,lang,sound,club,name,stage:0,coins:0,diamonds:0,xp:0,done:[],week:weekKey(),contribution:0,rounds:0,weekly:false};
 }
 function rollover(p,week=weekKey()){
   if(p.week!==week){p.week=week;p.contribution=0;p.rounds=0;p.weekly=false}
@@ -38,25 +46,50 @@ function grant(p,record,profiles){
     if(!p.weekly)Object.assign(payout,balance.rewards.delivery);
     payout.contribution=Math.ceil(target/(members.length*balance.rounds));
   }else p.done.push(record.id);
-  for(const field of Object.keys(payout))p[field]+=payout[field];
+  pay(p,payout,weekly?'weekly':'mission',record.id);
   return payout;
 }
-const profilesKey='rawiya.al-jar.profiles.v2';
-function loadJourney(){
-  let data;
+// Every reward passes through here. The weekly figure resets on Mondays, but the
+// same points are also credited to the Circle's lasting total, which never resets.
+function pay(p,payout,type,id){
+  for(const field of ['coins','diamonds','xp','contribution'])p[field]+=payout[field]||0;
+  jot(p,type,id,payout);
+  if(journeyLive&&circleCredit(p,payout.contribution||0).length)harvestNews=true;
+}
+// Journey Journal. Titles are looked up when shown, so entries follow the language.
+function jot(p,type,id,reward){
+  p.journal??=[];
+  const entry={at:new Date().toISOString(),type,id};
+  if(reward){if(reward.xp)entry.xp=reward.xp;if(reward.contribution)entry.points=reward.contribution}
+  p.journal.push(entry);
+  if(p.journal.length>240)p.journal.splice(0,p.journal.length-240);
+}
+const profilesKey=demoMode?'rawiya.demo.profiles.v1':'rawiya.al-jar.profiles.v2';
+const backupKey=profilesKey+'.backup';
+function readJourney(key){
   try{
-    data=JSON.parse(localStorage.getItem(profilesKey));
-    if(Array.isArray(data?.profiles)&&data.profiles[data.active]?.done){
-      data.profiles.forEach(p=>rollover(p));
+    const data=JSON.parse(localStorage.getItem(key));
+    if(Array.isArray(data?.profiles)&&data.profiles[data.active]?.done)return data;
+  }catch{}
+  return null;
+}
+function loadJourney(){
+  try{
+    // A damaged save falls back to the last good copy instead of starting over.
+    const data=readJourney(profilesKey)||readJourney(backupKey);
+    if(data){
+      // Points from an older save are remembered before a new week clears the weekly figure.
+      data.profiles.forEach(p=>{if(!p.seeded)p.carried=p.contribution||0;rollover(p)});
       return data;
     }
+    if(demoMode)return {profiles:[],active:-1};
     const old=JSON.parse(localStorage.getItem('rawiya.al-jar.web.v1'));
     if(old&&[0,1].includes(old.hero)&&Number.isInteger(old.stage)){
       const p=player(old.hero,old.lang===0?0:1,old.sound!==false);
       p.stage=Math.max(0,Math.min(8,old.stage));
       if(p.stage>=3)grant(p,bank.house,[p]);
       if(p.stage>=7)grant(p,bank.lantern,[p]);
-      p.contribution=0;
+      p.contribution=0;p.seeded=false;
       return {profiles:[p],active:0};
     }
   }catch{storage=false}

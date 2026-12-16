@@ -7,7 +7,9 @@ let storage=true;
 const journey=loadJourney();
 let state=journey.profiles[journey.active]||player(null,1,true);
 let screen='home',turns=[],world,context,timer,locked=false;
-const t=(name,n=12)=>STORY[name][state.lang].replace('%d',n);
+const t=(name,n=12)=>westernDigits(STORY[name][state.lang]).replace('%d',n);
+// The puzzle to open next when it belongs to a story or the Book of Ihsan.
+let openJob=null,lastBackup=0;
 const icons={
   heart:'<path d="M12 21 3 12C-3 4 7-1 12 6 17-1 27 4 21 12Z"/>',
   plant:'<path fill="#75a562" d="M12 20v-8C5 13 2 9 2 4c7 0 10 3 10 8 0-6 4-8 10-8 0 5-3 9-10 8M4 20h16"/>',
@@ -33,7 +35,14 @@ const btn=(act,label,kind='',symbol='')=>'<button class="btn '+kind+'" data-act=
 const tool=(id,sym,label=id)=>'<button class="tool" data-act="'+id+'" title="'+t(label)+'" aria-label="'+t(label)+'">'+icon(sym)+'</button>';
 function save(){
   defaults(state);unlockBadges(state);
-  try{localStorage.setItem(profilesKey,JSON.stringify(journey));storage=true}
+  try{
+    // Every ten minutes the previous good save is kept as a spare copy.
+    if(Date.now()-lastBackup>600000){
+      if(readJourney(profilesKey))localStorage.setItem(backupKey,localStorage.getItem(profilesKey));
+      lastBackup=Date.now();
+    }
+    localStorage.setItem(profilesKey,JSON.stringify(journey));storage=true;
+  }
   catch{storage=false;notice(t('offline'))}
 }
 function notice(msg){
@@ -86,7 +95,7 @@ const panel=(heading,body,close='back',extra='')=>'<section class="panel '+extra
 
 const tabs=['atlasMap','missions','team','bag','log'];
 function dock(){
-  return '<nav class="dock">'+tabs.map(id=>'<button data-act="'+id+'">'+icon(id)+'<span>'+t(id)+'</span>'+(id==='missions'&&state.stage<endStage?'<b aria-hidden="true">!</b>':'')+'</button>').join('')+'</nav>';
+  return '<nav class="dock">'+tabs.map(id=>'<button data-act="'+id+'">'+icon(id)+'<span>'+t(id)+'</span>'+((id==='missions'&&state.stage<endStage)||(id==='team'&&circleAlerts().length)?'<b aria-hidden="true">!</b>':'')+'</button>').join('')+'</nav>';
 }
 function toolbar(){
   const lang='<button class="tool locale" data-act="language">'+icon('globe')+t('language')+'</button>';
@@ -97,30 +106,39 @@ function toolbar(){
 }
 function show(next,reset=false){
   const prev=screen;
-  defaults(state);rollover(state);currentProgress=state.stage;dayStop();bookStop();
+  defaults(state);rollover(state);currentProgress=state.stage;dayStop();bookStop();syncTale();
+  if(next!=='bank')openJob=null;
+  if(settleAll())save();
+  if(harvestNews){harvestNews=false;notice(dT('Impact Goal reached! Your Circle unlocked a Harvest.','بلغتم هدف الأثر! فتحت حلقتك حصادًا جديدًا.'))}
   if(prev==='play'&&next!=='play'&&world?.state?.p){state.position=[...world.state.p];save()}
   if(next==='home')side=-1;
+  if(next==='change'&&prev!=='change')draft={hero:state.hero,name:state.name,club:''};
   if(next==='dashboard'&&prev!=='dashboard')dashReturn=prev;
   screen=next;document.documentElement.lang=state.lang?'ar':'en';
   document.documentElement.dir=state.lang?'rtl':'ltr';
   game.dataset.screen=next;
-  const scene=tabs.includes(next)||['play','pause','dialog','reward','finish','puzzle','lights','bank','receipt','talk','water','rest','ihsan'].includes(next);
+  const scene=tabs.includes(next)||['play','pause','dialog','reward','finish','puzzle','lights','bank','receipt','talk','water','rest','ihsan'].includes(next)||
+    (next==='tale'&&Boolean(world)&&activeTale()?.world==='jar');
   canvas.hidden=!scene;$('dusk').hidden=scene;
-  canvas.setAttribute('aria-label',t('district'));ui.className=next==='dashboard'?'dashScreen':next;toolbar();
+  canvas.setAttribute('aria-label',t('district'));ui.className=['dashboard','demo'].includes(next)?'dashScreen':next;toolbar();
   if(next!=='play'){world?.stop();if(scene)world?.still(viewStage())}
   let html='';
   if(next==='ihsan')html=bookPanel();
+  else if(next==='tale')html=talePage();
+  else if(next==='demo')html=demoPage();
+  else if(impactScreens.includes(next))html=impactPage(next);
   else if(['talk','water','rest'].includes(next))html=areaPanel(next);
   else if(['profiles','mode','circleMode','create','join'].includes(next)){
     html=setupPage(next);
   }else if(next==='home'){
-    html='<section class="menu">'+title()+'<div class="actions">'+(state.hero===null?'':btn('begin','resume','gold','play'))+
+    html='<section class="menu">'+title()+'<div class="actions">'+(state.hero===null?'':btn('begin','resumeJourney','gold','play')+'<p class="menu-where">'+escapeText(playerName(state))+' · '+dashNext().place+'</p>')+
       (state.hero===null?'':btn('dashboard','dashboard','','star'))+
-      btn('mode','fresh',state.hero===null?'gold':'','play')+(journey.profiles.length>1?btn('profiles','switchUser','','team'):'')+btn('help','help','plain','book')+'</div></section>';
+      btn('mode','fresh',state.hero===null?'gold':'','play')+(journey.profiles.length>1?btn('profiles','switchUser','','team'):'')+btn('help','help','plain','book')+btn('sponsorOpen','sponsorConsole','plain','team')+'</div></section>'+demoBanner();
   }else if(next==='help'){
     html=panel(t('help'),[['move','explore'],['act','tap'],['solve','hint']].map(([a,b])=>'<h3>'+t(a)+'</h3><p>'+t(b)+'</p>').join('')+btn('back','back','gold','close'));
   }else if(next==='choose'||next==='change'){
-    html=panel(t('choose'),'<div class="choices">'+[0,1].map(i=>'<button class="hero" data-act="hero'+i+'">'+portrait(i*4)+'<strong>'+t(i?'girl':'boy')+'</strong></button>').join('')+'</div>');
+    const who=draft||{hero:0,name:''};
+    html=panel(t('choose'),avatarPicker(who.hero??0,'hero')+'<label class="entry">'+dT('Display name','الاسم الظاهر')+'<input id="heroName" maxlength="22" dir="auto" autocomplete="off" placeholder="'+dT('Type a name','اكتب اسمًا')+'" value="'+impactEsc(who.name||'')+'"></label><p role="alert" id="problem"></p>'+btn('heroGo',next==='choose'?'start':'saveHero','gold','play'),'back','who-panel');
   }else if(next==='pause'){
     html=panel(t('pause'),summary()+btn('play','resume','gold','play')+btn('resumeExit','dashboard','','star')+btn('change','change','','team')+btn('language','language','','globe')+btn('home','menu','','book'),'play');
   }else if(next==='dashboard'){
@@ -129,7 +147,7 @@ function show(next,reset=false){
     const s=state.stage;
     const hasGoal=viewStage()!==endStage;
     const questTag=hasGoal?'<button type="button" class="quest" data-act="travel" title="'+t('go')+'">':'<div class="quest">';
-    html=questTag+'<div class="avatar" aria-hidden="true">'+portrait(state.hero*4)+'</div><small>'+t('district')+' · '+(reading()?tr(bookTitle):state.run?t('daily'):side>=0?t(side===sideJobs.length?'weekly':'extras'):s===endStage?t('finished'):tr(activeJob().title))+'</small><strong>'+objective()+'</strong>'+missionMeter()+(hasGoal?'</button>':'</div>')+currency();
+    html=questTag+'<div class="avatar" aria-hidden="true">'+portrait(state.hero*4)+'</div><small>'+t('district')+' · '+(taleWalking()?tr(activeTale().title):reading()?tr(bookTitle):state.run?t('daily'):side>=0?t(side===sideJobs.length?'weekly':'extras'):s===endStage?t('finished'):tr(activeJob().title))+'</small><strong>'+objective()+'</strong>'+missionMeter()+(hasGoal?'</button>':'</div>')+currency();
     if(hasGoal&&!searching())html+='<button id="marker" data-act="travel" aria-label="'+objective()+'" title="'+objective()+'"><span>!</span></button>';
     html+=dock();
     world.start(viewStage(),state.hero,reset,false);
@@ -146,9 +164,9 @@ function show(next,reset=false){
     }else
     html=panel(t(win?'reward':market?'market':'elder'),portrait(market?11:8)+(win?receipt():'')+'<p>'+t(win?'thanks':market?'crate':'request')+'</p>'+btn('confirm',win?'next':market?'take':'accept','gold')+(!market&&!win&&!state.book?.finished?bookInvite():'') ,win?'':'play','conversation');
   }else if(next==='bank'){
-    resetChallenge(activeJob());html=bankPanel();
+    resetChallenge(openJob||activeJob());html=bankPanel();
   }else if(next==='receipt'){
-    html=panel(t('doneJob'),'<p>'+tr(challenge.title)+'</p>'+receipt()+summary()+btn('play','continueJob','gold','play'),'play');
+    html=panel(t('doneJob'),'<p>'+tr(challenge.title)+'</p>'+receipt()+summary()+btn('play','continueJob','gold','play')+(circleAlerts().length?labelButton('dashVote',dT('Open the Circle vote','افتح تصويت الحلقة'),'','team'):''),'play');
   }else if(next==='lights'){
     html=lightPanel();
   }else if(next==='puzzle'){
@@ -180,6 +198,7 @@ function turn(i){
 function interact(){
   if(screen!=='play'||!world.ready())return;
   tone(494);
+  if(taleWalking()){taleArrive();return}
   if(reading()){show('ihsan');return}
   if(state.run){resolveDaily();return}
   if(side>=0){show(state.health?'bank':'rest');return}
@@ -192,12 +211,19 @@ function interact(){
   else show(state.stage===6?'lights':state.stage===2?'puzzle':'dialog');
 }
 async function enter(){
-  side=-1;show('loading');show(await ready?'play':'error',true);
+  side=-1;syncTale();show('loading');show(await ready?'play':'error',true);
+}
+function heroDraft(){
+  const name=cleanName($('heroName')?.value);
+  if(draft)draft.name=name;
+  return name;
 }
 function back(){
   if(locked)return;
   if(screen==='play')show('pause');
-  else if(screen==='dashboard')show(dashReturn==='pause'?'pause':'home');
+  else if(impactScreens.includes(screen))impactBack();
+  else if(screen==='tale'||(screen==='bank'&&openJob?.tale))taleAction('taleLeave');
+  else if(screen==='dashboard')show(demoMode?'demo':dashReturn==='pause'?'pause':'home');
   else if(screen==='change')show('pause');
   else if(screen==='bank'&&challenge?.book)show('ihsan');
   else if(tabs.includes(screen)||['dialog','pause','reward','finish','puzzle','lights','bank','receipt','talk','water','rest','ihsan'].includes(screen))show('play');
@@ -205,6 +231,7 @@ function back(){
 }
 function action(act){
   if(locked)return;
+  if(taleAction(act)||demoAction(act)||impactAction(act))return;
   if(bookAction(act)||areaAction(act)||jobAction(act))return;
   if(dashAction(act))return;
   if(screen==='lights'){
@@ -220,16 +247,24 @@ function action(act){
   }
   if(act==='travel'){world.travel();return}
   tone(392);
-  if(act==='language'){state.lang=1-state.lang;save();show(screen)}
-  else if(act==='begin'){if(state.hero===null)show('mode');else enter()}
+  if(act==='language'){if(['choose','change'].includes(screen))heroDraft();state.lang=1-state.lang;save();show(screen)}
+  else if(act==='begin'){if(state.hero===null)show('mode');else if(activeTale())openTale();else enter()}
   else if(act==='hero0'||act==='hero1'){
-    const hero=+act.at(-1);
+    // Choosing a picture never changes the name that was typed.
+    heroDraft();
+    if(!draft||!['choose','change'].includes(screen))return;
+    draft.hero=+act.at(-1);
+    show(screen);
+  }else if(act==='heroGo'){
+    const name=heroDraft(),problem=screen==='change'?(name?renamePlayer(state,name):''):draft?.club?canJoin(journey.profiles,draft.club,name,draft.create):'';
+    if(problem){$('problem').textContent=t(problem);return}
     if(screen==='choose'){
       if(!draft)return;
-      state=player(hero,state.lang,state.sound,draft.club,draft.name);
+      state=player(draft.hero??0,state.lang,state.sound,draft.club,name);
       journey.active=journey.profiles.push(state)-1;
+      defaults(state);memberKey(state);circleOf(state);
       draft=null;save();enter();
-    }else{state.hero=hero;save();show('play')}
+    }else{state.hero=draft.hero;draft=null;save();show('play')}
   }else if(act==='back')back();
   else if(act==='retry')location.reload();
   else if(act==='confirm'){
@@ -242,7 +277,7 @@ game.addEventListener('click',ev=>{
 });
 const bindings={KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right',ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',ShiftLeft:'run',ShiftRight:'run'};
 window.addEventListener('keydown',e=>{
-  if(e.target?.tagName==='INPUT'&&e.key!=='Escape')return;
+  if(['INPUT','TEXTAREA','SELECT'].includes(e.target?.tagName)&&e.key!=='Escape')return;
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   if(screen==='play'&&bindings[e.code]){e.preventDefault();world.keys.add(bindings[e.code]);return}
   if(e.repeat)return;
@@ -252,6 +287,7 @@ window.addEventListener('keydown',e=>{
     else if(screen==='finish')action('play');
     else if(['dialog','reward'].includes(screen))action('confirm');
   }
+  if(screen==='tale'&&/^(Digit|Numpad)[1-3]$/.test(e.code))action('taleAnswer'+(+e.code.at(-1)-1));
   if(screen==='lights'&&/^(Digit|Numpad)[1-9]$/.test(e.code))toggleLight(+e.code.at(-1)-1);
   if(screen==='puzzle'){
     const digit=/^(Digit|Numpad)[1-4]$/.test(e.code)?e.code.slice(-1):e.key;
@@ -260,8 +296,21 @@ window.addEventListener('keydown',e=>{
 });
 window.addEventListener('keyup',e=>world?.keys.delete(bindings[e.code]));
 window.addEventListener('pagehide',()=>{if(screen==='play'&&world?.state){state.position=[...world.state.p];save()}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&screen==='play')show('pause')});
-show('home');
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden)return;
+  if(screen==='play')show('pause');
+  if(state.hero!==null)save();
+});
+// Older saves gain an id, a journal and their Circle's lasting points here. Nothing is
+// written until the player does something.
+journeyLive=true;
+for(const p of journey.profiles)defaults(p);
+{
+  const older=new Set(journey.profiles.filter(p=>!p.seeded).map(circleId));
+  for(const p of journey.profiles){memberKey(p);circleOf(p)}
+  for(const id of older)circleUnlock(journey.circles[id]);
+}
+show(demoMode?'demo':'home');
 
 // A move toggles the selected lamp and its orthogonal neighbours.
 // Toggling twice cancels, so every solution is a subset of nine moves.
