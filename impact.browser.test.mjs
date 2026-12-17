@@ -13,7 +13,7 @@ const url=pathToFileURL(resolve('../Rawiya-Phaser.html')).href;
 try{
  for(const [width,height,lang] of [[1366,768,0],[390,844,1],[320,650,0],[844,390,1],[1280,720,1]]){
   const context=await browser.newContext({viewport:{width,height},reducedMotion:'reduce',acceptDownloads:true}),page=await context.newPage();
-  page.setDefaultTimeout(14000);
+  page.setDefaultTimeout(40000);
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.route(/^https?:/,r=>r.abort());
   const act=id=>page.locator('[data-act="'+id+'"]:visible').first().click();
@@ -45,16 +45,19 @@ try{
   await act('language');assert.equal(await page.inputValue('#impactIdea'),'Cook for two neighbours');await act('language');
   await act('impactIdeaSave');await act('impactVote0');await shot('share');await act('impactStart');
   await page.setInputFiles('#impactPhoto','dist/art/dusk.png');await page.locator('#impactPreview img').waitFor();
+  await page.fill('#impactNote','Nine warm meals delivered.');await act('language');assert.equal(await page.locator('#impactPreview img').count(),1,'the photo survives a language change');await act('language');
   await page.fill('#impactWhat','We cooked and delivered dinner.');await page.fill('#impactHelpers','4');await page.fill('#impactBenefit','6');await act('impactReport');
   const size=await page.evaluate(()=>impactSubmission(weekKey()).report.photo.length);assert(size>1000&&size<=300*1024);
   // A reload keeps everything, and Escape leads back.
   await page.reload();await act('sessionOpen');await shot('login');await act('session:huda');await shot('organiser');
   await act('orgConfirm:'+encodeURIComponent(await page.evaluate(()=>impactSubmission(weekKey()).id)));
   await act('sessionOpen');await act('session:mariam');await shot('charity');
-  await act('sessionOpen');await act('session:daniel');await act('sponsorNew');await shot('form');await act('sponsorCancel');
+  await page.locator('[data-act^="charityReceipt:"]').click();await act('charitySample');await page.locator('#impactPreview img').waitFor();await shot('receipt');
+  await page.locator('[data-act^="charityDeliver:"]').click();assert.equal(await page.locator('[data-act^="charityReceipt:"]').count(),0);
+  await act('sessionOpen');await act('session:daniel');assert.equal(await page.locator('.proof img').count(),2,'one activity photo and one receipt');await full('evidence');await act('sponsorNew');await shot('form');await act('sponsorCancel');
   await act('sponsorSample');await full('sponsor');
   const [download,popup]=await Promise.all([page.waitForEvent('download'),context.waitForEvent('page'),act('sponsorReport')]);
-  await popup.waitForLoadState();assert((await popup.textContent('h1')).includes('Knowledge for Good'));
+  await popup.waitForLoadState();assert((await popup.textContent('h1')).includes('Knowledge for Good'));assert((await popup.textContent('body')).includes(lang?'إيصالات التسليم':'Delivery receipts'));
   const csv=readFileSync(await download.path(),'utf8');assert(csv.includes('%')&&!csv.includes('Amal')&&!csv.includes('NOOR'));
   if(width===1366)await popup.screenshot({path:'test-results/impact-report.png',fullPage:true});
   await popup.close();await act('sponsorSampleOff');

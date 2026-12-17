@@ -146,7 +146,12 @@ action('home');action('sponsorOpen');action('session:huda');
 action('orgConfirm:'+encodeURIComponent(sub.id));action('orgConfirm:'+encodeURIComponent(sub.id));
 assert.equal(impactDb().verifications.length,1);assert.equal(impactDb().ledger.length,1);assert.equal(impactDb().ledger[0].amount,38);
 action('session:idris');clean();action('charityDeliver:'+encodeURIComponent(impactDb().ledger[0].id));assert.equal(impactDb().ledger[0].deliveredAt,'');
-action('session:mariam');action('charityDeliver:'+encodeURIComponent(impactDb().ledger[0].id));assert(impactDb().ledger[0].deliveredAt);
+action('session:mariam');const pledge=impactDb().ledger[0],deliver=()=>action('charityDeliver:'+encodeURIComponent(pledge.id));
+action('charityReceipt:'+encodeURIComponent(pledge.id));assert(ui.innerHTML.includes('receiptPhoto'));clean();
+// A receipt needs a picture, an amount inside the pledge, and a date that has come.
+const receipt=(photo,amount,date)=>{impactPhoto=photo;put('receiptAmount',amount);put('receiptDate',date);deliver()},jpeg='data:image/jpeg;base64,AAAA';
+for(const bad of [['','38','2026-12-01'],[jpeg,'0','2026-12-01'],[jpeg,'38.01','2026-12-01'],[jpeg,'38','2099-01-01'],[jpeg,'38',''],['data:text/html;base64,AAAA','38','2026-12-01']]){receipt(...bad);assert.equal(pledge.deliveredAt,'',bad.join())}
+receipt(jpeg,'30','2026-12-01');assert(pledge.deliveredAt);assert.equal(JSON.stringify(pledge.receipt),JSON.stringify({photo:jpeg,amount:30,date:'2026-12-01'}));clean();
 be(a);assert(ui.innerHTML.includes('RM 38'));clean();
 // Later play never changes a confirmed amount.
 sub.members['m:late']={challenges:['x','y']};assert.equal(campaignUnlock(impactDb().campaigns[0],impactRecords()).unlocked,38);delete sub.members['m:late'];

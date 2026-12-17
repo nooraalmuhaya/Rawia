@@ -74,4 +74,33 @@ for(const lang of [0,1]){state.lang=lang;for(const who of ['huda','mariam','dani
 assert.equal(JSON.parse(stored['rawiya.session.v1']).user,'daniel');
 action('sessionOut');assert.equal(screen,'home');assert(ui.innerHTML.includes('data-act="begin"'));
 `);
-console.log('Demo flow: missions feed the weekly theme and funding, and role locks passed.');
+
+// 3. Evidence and receipts reach the dashboard and the report, and nothing private does.
+run(`
+const jpeg='data:image/jpeg;base64,QUJD',slip='data:image/jpeg;base64,UkVD';
+const a=join('NOOR','Amal'),sub=impactSubmission(weekKey(),true,'NOOR'),key=impactMemberKey(a);
+sub.members[key]={challenges:['x','y']};sub.ideas.push({id:'i1',by:key,name:'Amal',text:'Private idea'});sub.votes[key]='i1';sub.chosen='i1';
+action('dashImpact');action('impactStep3');clean();
+put('impactWhat','Private report');put('impactHelpers','4');put('impactBenefit','9');put('impactNote','<b>Meals</b> for nine homes');impactPhoto=jpeg;action('impactReport');
+assert.equal(sub.report.note,'<b>Meals</b> for nine homes');
+const c=impactDb().campaigns[0],seen=()=>{action('session:daniel');clean();return ui.innerHTML};
+assert(!seen().includes(jpeg),'evidence waits for the organiser');
+action('session:faris');action('orgConfirm:'+encodeURIComponent(sub.id));
+action('session:mariam');const id=encodeURIComponent(impactDb().ledger[0].id);
+action('charityReceipt:'+id);impactPhoto=slip;put('receiptAmount','20');put('receiptDate',today());
+// A full store records nothing, so there is never a delivery without its receipt.
+const keep=localStorage.setItem;localStorage.setItem=()=>{throw Error('full')};action('charityDeliver:'+id);assert.equal(impactDb().ledger[0].deliveredAt,'');assert(!impactDb().ledger[0].receipt);
+localStorage.setItem=keep;action('charityDeliver:'+id);assert.equal(impactDb().ledger[0].receipt.amount,20);clean();
+for(const lang of [0,1]){
+ state.lang=lang;
+ for(const html of [seen(),sponsorReportHtml(c)]){
+  assert(html.includes(jpeg)&&html.includes(slip));assert(html.includes('&lt;b&gt;Meals'));assert(!html.includes('<b>Meals'));
+  assert(html.includes('RM 20')||html.includes('RM 20'));
+ }
+ const csv=sponsorCsv(c);assert(csv.includes('Meals')&&csv.includes('"20"')&&!csv.includes('base64'));
+ for(const report of [seen(),sponsorReportHtml(c),csv])for(const secret of ['Amal','NOOR','Private'])assert(!report.includes(secret),secret);
+}
+// A photo sent before the form promised the sponsor would see it stays with the organiser.
+delete sub.report.forSponsor;assert.equal(sponsorEvidence(c).length,0);
+`);
+console.log('Demo flow: missions feed the weekly theme and funding, role locks, evidence and receipts passed.');

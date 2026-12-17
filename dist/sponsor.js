@@ -12,7 +12,8 @@ let sponsorCampaign='',sponsorForm=false,sponsorThemes=impactThemes.map(theme=>t
 const sponsorMonth=()=>impactNow().slice(0,7);
 const sponsorChosen=()=>impactDb().campaigns.find(c=>c.id===sponsorCampaign)||impactDb().campaigns.at(-1);
 
-// Aggregates only: no names, Circle names, ideas, reports or photos leave here.
+// Aggregates only: no names, Circle names, ideas or private reports leave here. The one
+// exception is sponsorEvidence below, which a Circle and a charity send on purpose.
 function sponsorMetrics(campaign,month=''){
  const db=impactDb(),inMonth=date=>!month||String(date).startsWith(month);
  const all=impactRecords(db).filter(r=>impactCounts(campaign,r));
@@ -51,24 +52,41 @@ function sponsorRows(campaign){
   row(dT('Group not stated','فئة غير محددة'),m=>m.groups[''])
  ];
 }
-const sponsorLedgerRows=campaign=>[...sponsorMetrics(campaign).ledger].sort((a,b)=>b.at.localeCompare(a.at)).map(e=>[e.at.slice(0,10),e.amount,impactNamed(impactPartners,e.charity),impactNamed(impactOrganisers,e.verifiedBy),e.deliveredAt?e.deliveredAt.slice(0,10):dT('Not yet','ليس بعد')]);
-const sponsorLedgerHead=()=>[dT('Released','تاريخ الفتح'),'RM',dT('Charity partner','الشريك الخيري'),dT('Verified by','أكّدته'),dT('Delivered','تاريخ التسليم')];
+// Confirmed activities whose Circle chose to share a photo or a note, newest first.
+function sponsorEvidence(campaign){
+ const db=impactDb();
+ return impactRecords(db).filter(r=>r.verified&&impactCounts(campaign,r)).sort((a,b)=>b.verifiedAt.localeCompare(a.verifiedAt)).flatMap(r=>{
+  const report=db.submissions.find(x=>x.id===r.id)?.report;
+  return report?.forSponsor&&(report.photo||report.note)?[{photo:report.photo,note:report.note||'',date:r.verifiedAt.slice(0,10),theme:tr(impactTheme(r.theme).title),helpers:report.helpers,beneficiaries:r.beneficiaries,by:impactNamed(impactOrganisers,impactVerification(r.id).by)}]:[];
+ });
+}
+const sponsorReceipts=campaign=>sponsorMetrics(campaign).ledger.filter(e=>e.receipt).sort((a,b)=>b.receipt.date.localeCompare(a.receipt.date))
+ .map(e=>({...e.receipt,pledge:e.amount,charity:impactNamed(impactPartners,e.charity)}));
+const sponsorLedgerRows=campaign=>[...sponsorMetrics(campaign).ledger].sort((a,b)=>b.at.localeCompare(a.at)).map(e=>[e.at.slice(0,10),e.amount,impactNamed(impactPartners,e.charity),impactNamed(impactOrganisers,e.verifiedBy),e.receipt?.date||(e.deliveredAt?e.deliveredAt.slice(0,10):dT('Not yet','ليس بعد')),e.receipt?e.receipt.amount:'–']);
+const sponsorLedgerHead=()=>[dT('Released','تاريخ الفتح'),'RM',dT('Charity partner','الشريك الخيري'),dT('Verified by','أكّدته'),dT('Delivered','تاريخ التسليم'),dT('Receipt (RM)','الإيصال (RM)')];
 const sponsorBanner=campaign=>campaign.sample?dT('SAMPLE DATA. These results are invented for the demo.','بيانات نموذجية. هذه النتائج مختلقة لأغراض العرض.'):dT('Demo data. Amounts are pledges, not payments.','بيانات تجريبية. المبالغ تعهّدات وليست مدفوعات.');
 function sponsorCsv(campaign){
  // A leading quote stops spreadsheets from running user text as a formula.
  const cell=value=>{const text=String(value);return '"'+(/^[=+\-@\t\r]/.test(text)?"'":'')+text.replaceAll('"','""')+'"'};
  const table=[[sponsorBanner(campaign)],[dT('Campaign','الحملة'),campaign.name],[dT('Sponsor','الراعي'),campaign.sponsor],[dT('Goal','الهدف'),campaign.goal],[dT('Total cap (RM)','الحد الأقصى (RM)'),campaign.cap],[],
-  [dT('Measure','المؤشر'),sponsorMonth(),dT('Campaign to date','منذ بدء الحملة')],...sponsorRows(campaign),[],sponsorLedgerHead(),...sponsorLedgerRows(campaign)];
+  [dT('Measure','المؤشر'),sponsorMonth(),dT('Campaign to date','منذ بدء الحملة')],...sponsorRows(campaign),[],sponsorLedgerHead(),...sponsorLedgerRows(campaign),[],
+  [dT('Activity evidence','أدلة الأنشطة')],[dT('Confirmed','تاريخ التأكيد'),dT('Theme','الموضوع'),dT('Helped','ساعدوا'),dT('Benefited','استفادوا'),dT('Note','ملاحظة'),dT('Photo','صورة')],...sponsorEvidence(campaign).map(x=>[x.date,x.theme,x.helpers,x.beneficiaries,x.note,x.photo?dT('Yes','نعم'):dT('No','لا')])];
  return '﻿'+table.map(row=>row.map(cell).join(',')).join('\r\n');
 }
+// The same two galleries serve the dashboard and the report.
+const sponsorFigure=(photo,alt,lines)=>'<figure class="proof">'+(impactPhotoView(photo,alt)||'<div class="proof-none">'+dT('No photo','لا توجد صورة')+'</div>')+'<figcaption>'+lines.filter(Boolean).join('<br>')+'</figcaption></figure>';
+const sponsorEvidenceHtml=campaign=>sponsorEvidence(campaign).map(x=>sponsorFigure(x.photo,dT('Photo of the activity','صورة النشاط'),['<strong>'+impactEsc(x.theme)+'</strong>',x.note&&'<span dir="auto">'+impactEsc(x.note)+'</span>',impactEsc(x.helpers)+' '+dT('helped','ساعدوا')+' · '+impactEsc(x.beneficiaries)+' '+dT('benefited','استفادوا'),impactEsc(x.date)+' · '+dT('Confirmed by ','أكّدته ')+impactEsc(x.by)])).join('');
+const sponsorReceiptHtml=campaign=>sponsorReceipts(campaign).map(x=>sponsorFigure(x.photo,dT('Delivery receipt','إيصال التسليم'),['<strong>RM '+impactEsc(x.amount)+'</strong> '+dT('of','من')+' RM '+impactEsc(x.pledge),impactEsc(x.date),impactEsc(x.charity)])).join('');
 function sponsorReportHtml(campaign){
  const table=(head,rows)=>'<table><thead><tr>'+head.map(x=>'<th>'+impactEsc(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+impactEsc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
  const ledger=sponsorLedgerRows(campaign);
- return '<!doctype html><html lang="'+(state.lang?'ar':'en')+'" dir="'+(state.lang?'rtl':'ltr')+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>'+impactEsc(campaign.name)+' · '+sponsorMonth()+'</title><style>body{font:16px/1.6 Georgia,"Noto Naskh Arabic",serif;color:#2a211d;max-width:800px;margin:40px auto;padding:0 20px}h1{margin:0}table{width:100%;border-collapse:collapse;margin:16px 0 28px}th,td{text-align:start;padding:8px;border-bottom:1px solid #cdb994}.banner{border:2px solid #a75c44;padding:8px 12px;font-weight:bold}@media print{body{margin:0}button{display:none}}</style></head><body>'+
+ return '<!doctype html><html lang="'+(state.lang?'ar':'en')+'" dir="'+(state.lang?'rtl':'ltr')+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>'+impactEsc(campaign.name)+' · '+sponsorMonth()+'</title><style>body{font:16px/1.6 Georgia,"Noto Naskh Arabic",serif;color:#2a211d;max-width:800px;margin:40px auto;padding:0 20px}h1{margin:0}table{width:100%;border-collapse:collapse;margin:16px 0 28px}td:first-child{white-space:nowrap}th,td{text-align:start;padding:8px;border-bottom:1px solid #cdb994}.banner{border:2px solid #a75c44;padding:8px 12px;font-weight:bold}.proofs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}.proof{margin:0;border:1px solid #cdb994;padding:10px;break-inside:avoid;overflow-wrap:anywhere}.proof img{width:100%;height:auto}.proof-none{padding:40px 0;text-align:center;background:#f3ead8}figcaption{font-size:14px;margin-top:8px}@media print{body{margin:0}button{display:none}}</style></head><body>'+
   '<p class="banner">'+impactEsc(sponsorBanner(campaign))+'</p><h1 dir="auto">'+impactEsc(campaign.name)+'</h1><p><bdi>'+impactEsc(campaign.sponsor)+'</bdi> · '+sponsorMonth()+'</p><p dir="auto">'+impactEsc(campaign.goal)+'</p>'+
   table([dT('Measure','المؤشر'),sponsorMonth(),dT('Campaign to date','منذ بدء الحملة')],sponsorRows(campaign))+'<h2>'+dT('Pledge ledger','سجل التعهّدات')+'</h2>'+
   (ledger.length?table(sponsorLedgerHead(),ledger):'<p>'+dT('No pledges released yet.','لم يُفتح أي تعهّد بعد.')+'</p>')+
-  '<p>'+dT('This report contains totals only. It has no personal data.','يحتوي هذا التقرير على مجاميع فقط، ولا يتضمن أي بيانات شخصية.')+'</p><button onclick="print()">'+dT('Print','اطبع')+'</button></body></html>';
+  '<h2>'+dT('Activity evidence','أدلة الأنشطة')+'</h2>'+(sponsorEvidenceHtml(campaign)?'<div class="proofs">'+sponsorEvidenceHtml(campaign)+'</div>':'<p>'+dT('No photos or notes shared yet.','لم تُشارك أي صور أو ملاحظات بعد.')+'</p>')+
+  '<h2>'+dT('Delivery receipts','إيصالات التسليم')+'</h2>'+(sponsorReceiptHtml(campaign)?'<div class="proofs">'+sponsorReceiptHtml(campaign)+'</div>':'<p>'+dT('No receipts yet.','لا توجد إيصالات بعد.')+'</p>')+
+  '<p>'+dT('Numbers are totals. Names and Circle names are never included. Photos and notes were shared by Circles for this report.','الأرقام مجاميع، ولا تُذكر الأسماء ولا أسماء الحلقات أبدًا. الصور والملاحظات شاركتها الحلقات لهذا التقرير.')+'</p><button onclick="print()">'+dT('Print','اطبع')+'</button></body></html>';
 }
 function sponsorDownload(text,type,name){
  const url=URL.createObjectURL(new Blob([text],{type})),link=document.createElement('a');
@@ -152,6 +170,8 @@ function sponsorDashboard(){
  icard(dT('4 · HOW DO WE PROVE IT?','٤ · كيف نثبت ذلك؟'),ledgerName,m.ledger.length?'<div class="impact-scroll" tabindex="0" role="region" aria-label="'+ledgerName+'"><table class="impact-table"><thead><tr>'+sponsorLedgerHead().map(x=>'<th scope="col">'+x+'</th>').join('')+'</tr></thead><tbody>'+sponsorLedgerRows(campaign).map(r=>'<tr>'+r.map(x=>'<td>'+impactEsc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+report('gold'):'<p>'+dT('No pledges released yet. Each one will appear here with its date and who verified it.','لم يُفتح أي تعهّد بعد. سيظهر كل تعهّد هنا مع تاريخه والجهة التي أكّدته.')+'</p>'+report('ghost'),'main')+
  icard(dT('BUDGET','الميزانية'),impactRm(result.unlocked)+' '+dT('of','من')+' '+impactRm(campaign.cap),'<div class="dash-journey-top">'+dashRing(used,dashNum(used+'%'))+'<div class="dash-journey-copy"><strong>'+impactRm(result.remaining)+' '+dT('remaining','متبقٍ')+'</strong><p>'+impactRm(result.pending)+' '+dT('pending confirmation','بانتظار التوثيق')+'</p></div></div>'+
   [[1,dT('Learn','تعلّم')],[2,dT('Apply + Share','طبّق وشارك')],[3,dT('Verified activity','نشاط موثّق')]].map(([i,label])=>'<div class="dash-progress-row"><span>'+label+'</span><strong>'+impactRm(result.byTier[i])+'</strong></div>').join(''))+
+ icard(dT('EVIDENCE','الأدلة'),dT('What the Circles did','ما فعلته الحلقات'),sponsorEvidenceHtml(campaign)?'<div class="proofs">'+sponsorEvidenceHtml(campaign)+'</div>':'<p>'+dT('Photos and notes will appear here after an organiser confirms an activity.','ستظهر الصور والملاحظات هنا بعد أن تؤكد جهة منظمة أحد الأنشطة.')+'</p>','wide')+
+ icard(dT('RECEIPTS','الإيصالات'),dT('What the charity delivered','ما سلّمته الجهة الخيرية'),sponsorReceiptHtml(campaign)?'<div class="proofs">'+sponsorReceiptHtml(campaign)+'</div>':'<p>'+dT('Delivery receipts from the charity will appear here.','ستظهر هنا إيصالات التسليم من الجهة الخيرية.')+'</p>','wide')+
  icard(dT('5 · CAN WE DO IT AGAIN?','٥ · هل يمكننا تكرارها؟'),dT('Repeat or end','كرّر الحملة أو أنهِها'),'<p>'+dT('Start the same campaign again for another month or season. The new one gets its own budget and results.','ابدأ الحملة نفسها من جديد لشهر أو موسم آخر، وستكون لها ميزانيتها ونتائجها الخاصة.')+'</p>'+iactions(ibtn('sponsorDuplicate',dT('Duplicate campaign','كرّر الحملة'),'ghost','plus'),campaign.closedAt||campaign.sample?'':ibtn('sponsorEnd',dT('End campaign','أنهِ الحملة'))),'main')+
  icard(dT('BUSINESS MODEL','نموذج العمل'),dT('How Rawiya could earn income','كيف يمكن لراوية أن تحقق دخلًا'),'<p>'+dT('Possible income comes from organisation subscriptions and campaign management fees. Donation money is always kept separate and transparent.','قد يأتي الدخل من اشتراكات المؤسسات ورسوم إدارة الحملات. أما أموال التبرعات فتبقى دائمًا منفصلة وواضحة.')+'</p>')+
  icard(dT('HONEST NOTE','توضيح'),dT('What is new here','ما الجديد هنا'),'<p>'+dT('Participation-based funding and matched giving already exist, and Rawiya does not claim to have invented them. What is new is combining them with group Islamic learning and reviewed local content.','الدعم المبني على المشاركة والتبرع المماثل نموذجان موجودان من قبل، ولا تدّعي راوية ابتكارهما. الجديد هو الجمع بينهما وبين التعلّم الإسلامي الجماعي والمحتوى المحلي المُراجَع.')+'</p>','wide');
@@ -177,9 +197,13 @@ function organiserPage(user){
  }).join(''):empty(dT('Planned sessions will appear here.','ستظهر الجلسات المخطط لها هنا.')),'main')+
  icard(dT('LEGACY QUESTIONS','أسئلة الأثر الممتد'),dT('Review a question','راجع سؤالًا'),items.length?items.map(r=>own(r.circle)?'<div class="impact-item"><p dir="auto">'+impactEsc(r.prompt[0])+'</p>'+ownNote()+'</div>':impactItemReview(r,'org')).join(''):empty(dT('Questions written by Circles will appear here.','ستظهر هنا الأسئلة التي تكتبها الحلقات.')));
 }
+// A delivery needs a receipt: a picture, the amount and the date.
+let receiptFor='';
+const charityReceiptForm=e=>'<div class="impact-item"><h3>'+dT('Delivery receipt for ','إيصال تسليم بقيمة ')+impactRm(e.amount)+'</h3><div class="impact-pair">'+ifield('receiptAmount',dT('Amount delivered (RM)','المبلغ المُسلَّم (RM)'),{number:true,max:10,value:e.amount})+ifield('receiptDate',dT('Delivery date','تاريخ التسليم'),{type:'date',value:today()})+'</div>'+
+ impactPhotoField('receiptPhoto',dT('Picture of the receipt','صورة الإيصال'),impactPhoto)+iactions(ibtn('charityDeliver:'+encodeURIComponent(e.id),dT('Save receipt and mark as delivered','احفظ الإيصال وسجّل التسليم'),'gold','check'),ibtn('charityCancel',dT('Cancel','إلغاء')))+'</div>';
 function charityPage(user){
  const charityId=user.org,samples=impactDb().campaigns.filter(c=>c.sample).map(c=>c.id),rows=impactDb().ledger.filter(e=>e.charity===charityId&&!samples.includes(e.campaign));
- return icard(dT('FUNDED ACTIVITIES','الأنشطة المدعومة'),dT('Confirm delivery','أكّد التسليم'),rows.length?rows.map(e=>'<div class="impact-line"><div><strong>'+impactRm(e.amount)+' · <bdi>'+impactEsc(e.sponsor)+'</bdi></strong><small>'+dT('Verified by ','أكّدته ')+impactNamed(impactOrganisers,e.verifiedBy)+' · '+dashNum(e.at.slice(0,10))+'</small></div>'+(e.deliveredAt?dashPill(dT('Delivered','سُلّم')+' '+dashNum(e.deliveredAt.slice(0,10)),'check','teal'):ibtn('charityDeliver:'+encodeURIComponent(e.id),dT('It happened. Mark as delivered','تم النشاط. سجّل التسليم'),'teal small','check'))+'</div>').join(''):'<p>'+dT('Pledges for your organisation will appear here after an organiser confirms an activity.','ستظهر التعهّدات المخصصة لجهتكم هنا بعد أن تؤكد جهة منظمة أحد الأنشطة.')+'</p>','wide')+charityHarvests();
+ return icard(dT('FUNDED ACTIVITIES','الأنشطة المدعومة'),dT('Confirm delivery','أكّد التسليم'),rows.length?rows.map(e=>!e.deliveredAt&&receiptFor===e.id?charityReceiptForm(e):'<div class="impact-line"><div><strong>'+impactRm(e.amount)+' · <bdi>'+impactEsc(e.sponsor)+'</bdi></strong><small>'+dT('Verified by ','أكّدته ')+impactNamed(impactOrganisers,e.verifiedBy)+' · '+dashNum(e.at.slice(0,10))+'</small></div>'+(e.deliveredAt?dashPill(dT('Delivered','سُلّم')+' '+(e.receipt?impactRm(e.receipt.amount)+' · ':'')+dashNum(e.receipt?.date||e.deliveredAt.slice(0,10)),'check','teal'):ibtn('charityReceipt:'+encodeURIComponent(e.id),dT('Add the receipt','أضف الإيصال'),'teal small','plus'))+'</div>'+(e.receipt?impactPhotoView(e.receipt.photo,dT('Delivery receipt','إيصال التسليم')):'')).join(''):'<p>'+dT('Pledges for your organisation will appear here after an organiser confirms an activity.','ستظهر التعهّدات المخصصة لجهتكم هنا بعد أن تؤكد جهة منظمة أحد الأنشطة.')+'</p>','wide')+charityHarvests();
 }
 // Harvest projects chosen by Circles. The partner moves them to Sent and Confirmed.
 function charityHarvests(){
@@ -281,7 +305,19 @@ function sponsorAction(act){
   else if(h&&advanceHarvest(h)){save();reward()}
  }else if(name==='charityDeliver'){
   const entry=impactDb().ledger.find(e=>e.id===id);
-  if(entry&&!entry.deliveredAt&&entry.charity===charityId){entry.deliveredAt=impactNow();entry.deliveredBy=charityId;impactSave();reward()}
+  if(!entry||entry.deliveredAt||entry.charity!==charityId)return true;
+  const amount=impactNumber(ivalue('receiptAmount')),date=ivalue('receiptDate');
+  if(!(amount>0)||!/^\d{4}-\d{2}-\d{2}$/.test(date)||date>today()||!impactPhotoOk(impactPhoto)){notice(dT('Add a picture, an amount and a date that is not in the future.','أضف صورة ومبلغًا وتاريخًا ليس في المستقبل.'));tone(175);return true}
+  if(amount>entry.amount){notice(dT('The receipt cannot be more than the pledge.','لا يمكن أن يتجاوز الإيصال قيمة التعهّد.'));tone(175);return true}
+  entry.receipt={photo:impactPhoto,amount,date};entry.deliveredAt=impactNow();entry.deliveredBy=charityId;
+  // Without room for the picture there is no receipt, so the delivery is not recorded either.
+  if(!impactSave()){delete entry.receipt;entry.deliveredAt='';entry.deliveredBy='';return true}
+  receiptFor='';impactPhoto='';iclear('receiptAmount','receiptDate');reward();
+ }else if(name==='charityReceipt'||name==='charityCancel'){receiptFor=name==='charityReceipt'?id:'';impactPhoto='';iclear('receiptAmount','receiptDate')}
+ else if(name==='charitySample'){
+  const entry=impactDb().ledger.find(e=>e.id===receiptFor);
+  if(entry)impactShowPhoto(impactSampleReceipt(ivalue('receiptAmount')||entry.amount,ivalue('receiptDate')||today(),impactPartners.find(x=>x.id===charityId).label[0]));
+  return true;
  }
  impactRedraw();return true;
 }

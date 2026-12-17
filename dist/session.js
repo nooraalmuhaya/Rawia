@@ -62,9 +62,10 @@ function sessionAction(act){
  const [,who='',profile='']=act.split(':');
  if(who==='player'){
   if(!sessionSet('player'))return true;
+  receiptFor='';impactPhoto='';
   if(profile)switchPlayer(profile);
   return state.hero===null?(show('mode'),true):dashShow('dashHome');
  }
- if(sessionPeople.some(p=>p.id===who)&&sessionSet(who)){sponsorForm=false;show('sponsor');ui.scrollTop=0;impactPull()}
+ if(sessionPeople.some(p=>p.id===who)&&sessionSet(who)){sponsorForm=false;receiptFor='';impactPhoto='';show('sponsor');ui.scrollTop=0;impactPull()}
  return true;
 }

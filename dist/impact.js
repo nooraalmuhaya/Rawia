@@ -365,7 +365,7 @@ const iclear=(...ids)=>ids.forEach(id=>{delete impactDrafts[id];const node=$(id)
 // Typed text survives a redraw, such as a language change.
 for(const kind of ['input','change'])window.addEventListener(kind,event=>{
  const node=event.target;
- if(node?.id==='impactPhoto'){if(kind==='change')impactReadPhoto(node.files?.[0]);return}
+ if(node?.id==='impactPhoto'||node?.id==='receiptPhoto'){if(kind==='change')impactReadPhoto(node.files?.[0]);return}
  if(node?.classList?.contains('impact-input'))impactDrafts[node.id]=node.value;
 });
 const impactReview=item=>item.reviewStatus==='reviewed'?'':dashPill(dT('Content under review','محتوى قيد المراجعة'),'clock','coral');
@@ -460,14 +460,18 @@ function impactCollaborateView(week){
  return html+'<p>'+dT('Carry out the idea, then tell the organiser what happened.','نفّذوا الفكرة، ثم أخبروا الجهة المنظمة بما حدث.')+'</p>'+
   ifield('impactWhat',dT('What did you do?','ماذا فعلتم؟'),{max:240,long:true,value:old.what})+
   '<div class="impact-pair">'+ifield('impactHelpers',dT('How many people helped?','كم شخصًا ساعد؟'),{max:5,number:true,value:old.helpers})+ifield('impactBenefit',dT('How many people benefited?','كم شخصًا استفاد؟'),{max:5,number:true,value:old.beneficiaries})+'</div>'+
-  '<label class="impact-field"><span>'+dT('Photo (optional)','صورة (اختيارية)')+'</span><input id="impactPhoto" type="file" accept="image/*"></label><div id="impactPreview">'+impactPhotoView(impactPhoto||old.photo)+'</div>'+
-  inote(dT('Do not photograph children’s faces. Ask before you photograph anyone. The photo stays in this browser.','لا تصوّروا وجوه الأطفال، واستأذنوا قبل تصوير أي شخص. تبقى الصورة في هذا المتصفح.'),'shield')+
+  '<h3>'+dT('Evidence for the sponsor','دليل للراعي')+'</h3>'+impactPhotoField('impactPhoto',dT('Photo (optional)','صورة (اختيارية)'),impactPhoto||old.photo)+
+  ifield('impactNote',dT('Short note the sponsor will read (optional)','ملاحظة قصيرة سيقرؤها الراعي (اختيارية)'),{max:160,long:true,value:old.note})+
+  inote(dT('The sponsor sees this photo and note after an organiser confirms. Do not write names. Do not photograph children’s faces, and ask before you photograph anyone.','يرى الراعي هذه الصورة والملاحظة بعد تأكيد جهة منظمة. لا تكتبوا أسماء، ولا تصوّروا وجوه الأطفال، واستأذنوا قبل تصوير أي شخص.'),'shield')+
   iactions(ibtn('impactReport',dT('Mark as done and send','أكملنا المبادرة، أرسل التقرير'),'gold','check'));
 }
-const impactPhotoView=data=>/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(data||'')?'<img class="impact-photo" src="'+data+'" alt="'+dT('Photo of the activity','صورة النشاط')+'">':'';
+const impactPhotoOk=data=>/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(data||'');
+const impactPhotoView=(data,alt=dT('Photo of the activity','صورة النشاط'))=>impactPhotoOk(data)?'<img class="impact-photo" src="'+data+'" alt="'+impactEsc(alt)+'">':'';
+// A chosen file, or a drawn sample so that a presenter never has to look for one.
+const impactPhotoField=(id,label,data)=>'<label class="impact-field"><span>'+label+'</span><input id="'+id+'" type="file" accept="image/*"></label>'+iactions(ibtn(id==='receiptPhoto'?'charitySample':'impactSample',dT('Use a sample picture','استخدم صورة نموذجية'),'ghost small','spark'))+'<div id="impactPreview">'+impactPhotoView(data,label)+'</div>';
 function impactReportView(sub){
  const r=sub.report;
- return '<p dir="auto">'+impactEsc(r.what)+'</p><div class="impact-pills">'+dashPill(dashNum(r.helpers)+' '+dT('helped','ساعدوا'),'hands','teal')+dashPill(dashNum(r.beneficiaries)+' '+dT('benefited','استفادوا'),'heart','coral')+'</div>'+impactPhotoView(r.photo);
+ return '<p dir="auto">'+impactEsc(r.what)+'</p><div class="impact-pills">'+dashPill(dashNum(r.helpers)+' '+dT('helped','ساعدوا'),'hands','teal')+dashPill(dashNum(r.beneficiaries)+' '+dT('benefited','استفادوا'),'heart','coral')+'</div>'+impactPhotoView(r.photo)+(r.note?'<p class="impact-small" dir="auto">'+impactEsc(r.note)+'</p>':'');
 }
 function impactVerifiedView(week){
  if(!state.club)return impactJoinPrompt();
@@ -674,11 +678,13 @@ function impactAction(act){
   const what=ivalue('impactWhat').slice(0,240),helpers=impactNumber(ivalue('impactHelpers')),beneficiaries=impactNumber(ivalue('impactBenefit'));
   if(!what||!Number.isInteger(helpers)||helpers<1||!Number.isInteger(beneficiaries))return impactNeed();
   const photo=impactPhoto||sub.report?.photo||'';
-  sub.report={what,helpers,beneficiaries,photo,at:impactNow()};sub.returned=false;impactTouch(sub);
+  // forSponsor marks reports written after the form said that the sponsor sees photo and note.
+  sub.report={what,helpers,beneficiaries,photo,note:ivalue('impactNote').slice(0,160),forSponsor:true,at:impactNow()};sub.returned=false;impactTouch(sub);
   // A full browser store must not lose the report: try again without the photo.
   if(!impactSave()&&photo){sub.report.photo='';impactSave();notice(dT('The report was saved without the photo because storage is full.','حُفظ التقرير دون الصورة لأن مساحة التخزين ممتلئة.'))}
-  impactPhoto='';iclear('impactWhat','impactHelpers','impactBenefit');impactStep=4;reward();impactRedraw();return true;
+  impactPhoto='';iclear('impactWhat','impactHelpers','impactBenefit','impactNote');impactStep=4;reward();impactRedraw();return true;
  }
+ if(name==='impactSample'){impactShowPhoto(impactSampleBoard());return true}
  const open=impactTheme(impactLegacyOpen||impactThemeFor().id);
  if(name==='impactLegacyPlay'){impactPlay(open.legacy.job,{type:'legacy',theme:open.id});return true}
  if(name==='impactItemSave'){
@@ -720,20 +726,53 @@ function impactAction(act){
  }
  return true;
 }
-// Photos are shrunk in the browser until the stored text is under 300 KB.
+function impactShowPhoto(data){
+ impactPhoto=data;
+ if($('impactPreview'))$('impactPreview').innerHTML=impactPhotoView(data);
+}
+// Sample pictures are drawn here, and say on their face that they are samples.
+function impactDraw(paint){
+ const paper=document.createElement?.('canvas');
+ if(!paper?.getContext)return '';
+ paper.width=480;paper.height=320;
+ const ctx=paper.getContext('2d');
+ paint(ctx);
+ ctx.fillStyle='#7b2747';ctx.fillRect(0,286,480,34);ctx.fillStyle='#fff';ctx.font='bold 18px sans-serif';ctx.textAlign='center';ctx.direction='ltr';
+ ctx.fillText('SAMPLE · نموذج',240,309);
+ return paper.toDataURL('image/jpeg',.72);
+}
+const impactSampleBoard=(tone=0)=>impactDraw(ctx=>{
+ ctx.fillStyle=['#f2c98a','#a9d3c4','#e9b7a0'][tone%3];ctx.fillRect(0,0,480,320);
+ ctx.fillStyle='#8a4b30';ctx.fillRect(30,190,420,22);ctx.fillRect(60,212,18,74);ctx.fillRect(402,212,18,74);
+ [80,160,240,320,400].forEach((x,i)=>{
+  ctx.fillStyle=['#1f6f70','#c4703f','#6b3b5c'][(i+tone)%3];ctx.beginPath();ctx.arc(x,168,27,0,Math.PI);ctx.fill();ctx.fillRect(x-27,160,54,9);
+  ctx.fillStyle='#fff8e6';ctx.beginPath();ctx.ellipse(x,160,27,7,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#fff8e6';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x,140);ctx.quadraticCurveTo(x+12,124,x,108);ctx.stroke();
+ });
+ ctx.fillStyle='#1b2440';ctx.font='bold 26px sans-serif';ctx.textAlign='center';ctx.direction='ltr';ctx.fillText('Community meal',240,58);
+});
+const impactSampleReceipt=(amount,date,from)=>impactDraw(ctx=>{
+ ctx.fillStyle='#cdb994';ctx.fillRect(0,0,480,320);ctx.fillStyle='#fffdf6';ctx.fillRect(96,14,288,266);
+ ctx.fillStyle='#2a211d';ctx.textAlign='center';ctx.direction='ltr';ctx.font='bold 25px monospace';ctx.fillText('RECEIPT',240,52);
+ ctx.font='13px monospace';ctx.fillText(from,240,78,270);ctx.fillText(date,240,100);
+ ctx.fillRect(116,114,248,2);ctx.textAlign='left';ctx.font='15px monospace';
+ ['Staple food','Cooking supplies','Delivery'].forEach((x,i)=>ctx.fillText(x,120,142+i*26));
+ ctx.fillRect(116,212,248,2);ctx.font='bold 22px monospace';ctx.fillText('TOTAL',120,246);ctx.textAlign='right';ctx.fillText('RM '+amount,360,246);
+});
+// Photos are shrunk in the browser until the stored text is under 120 KB, so that a
+// browser's small store has room for a whole campaign of evidence.
 async function impactReadPhoto(file){
  if(!file||!file.type.startsWith('image/'))return;
  try{
   const image=await createImageBitmap(file);
-  let size=900,data='';
+  let size=800,data='';
   do{
    const scale=Math.min(1,size/Math.max(image.width,image.height)),paper=document.createElement('canvas');
    paper.width=Math.max(1,Math.round(image.width*scale));paper.height=Math.max(1,Math.round(image.height*scale));
    paper.getContext('2d').drawImage(image,0,0,paper.width,paper.height);
    data=paper.toDataURL('image/jpeg',.72);size*=.75;
-  }while(data.length>300*1024&&size>120);
-  impactPhoto=data;
-  if($('impactPreview'))$('impactPreview').innerHTML=impactPhotoView(data);
+  }while(data.length>120*1024&&size>120);
+  impactShowPhoto(data);
  }catch{notice(dT('This photo could not be opened.','تعذّر فتح هذه الصورة.'))}
 }
 
@@ -772,7 +811,7 @@ async function impactPush(){
   if(role==='organiser'){
    await send('impact_verifications',db.verifications.filter(v=>!v.sample),v=>v.at,v=>cloud.from('impact_verifications').upsert({id:v.id,circle:v.circle,data:v},{onConflict:'id',ignoreDuplicates:true}));
    const samples=db.campaigns.filter(c=>c.sample).map(c=>c.id);
-   await send('impact_ledger',db.ledger.filter(e=>!samples.includes(e.campaign)),e=>e.at,e=>cloud.from('impact_ledger').upsert({id:e.id,campaign_id:e.campaign,verification_id:e.record,amount:e.amount,data:e},{onConflict:'id',ignoreDuplicates:true}));
+   await send('impact_ledger',db.ledger.filter(e=>!samples.includes(e.campaign)),e=>e.at,e=>cloud.from('impact_ledger').upsert({id:e.id,campaign_id:e.campaign,verification_id:e.record,amount:e.amount,data:e.receipt?{...e,receipt:{...e.receipt,photo:''}}:e},{onConflict:'id',ignoreDuplicates:true}));
   }
   if(role==='charity')await send('impact_ledger',db.ledger.filter(e=>e.deliveredAt),e=>e.deliveredAt,e=>cloud.from('impact_ledger').update({delivered_at:e.deliveredAt,delivered_by:e.deliveredBy}).eq('id',e.id));
  }catch(error){console.warn('Impact sync is offline',error)}
