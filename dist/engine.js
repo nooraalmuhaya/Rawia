@@ -90,6 +90,7 @@ function createMotion(arrive            ){
       walkTo(q);
     },
     still(s       ){stage=s},
+    face(x       ){if(Math.abs(x-p[0])>8)flip=x<p[0];away=false},
     start(s       ,n       ,reset        ,visit=false){
       touring=visit;vx=vy=0;
       stage=s;hero=n;
@@ -119,7 +120,9 @@ function createFeel(){
   function add(bit    ){if(bits.length<90)bits.push(bit)}
   function ripple([a,b]      ){add({kind:'ring',x:a,y:b,vx:0,vy:0,age:0,life:.5,size:26})}
   const screenName=()=>document.getElementById('game')?.dataset?.screen||'play';
-  const open=(name       )=>/^(play|dialog|reward)$/.test(name);
+  // A conversation keeps the world alive behind it.
+  const speaking=()=>Boolean(document.getElementById('game')?.dataset?.talking);
+  const open=(name       )=>name==='play'||speaking();
   // Other panels blur the scene, so one still frame behind them is enough.
   function resting(w       ,h       ,stage       ){
     const name=screenName(),key=[name,w,h,stage].join();
@@ -138,7 +141,7 @@ function createFeel(){
   function follow(ms       ,m    ,w       ,h       ){
     const dt=Math.min(.05,Math.max(0,ms/1000)),[px,py]=m.p;
     const upper=py<gateY,offset=upper?-rise:0,here=+upper;
-    const name=screenName(),talking=name==='dialog'||name==='reward';
+    const name=screenName(),talking=speaking();
     if(party&&open(name)){party=false;burst(m.p)}
     const cut=room!==here;
     if(cut){if(room>=0&&!calm)fade=1;room=here}
@@ -147,14 +150,19 @@ function createFeel(){
     const zoom=Math.max(w/1536,h/1024,Math.min(w/1040,h/605))*push;
     lookX+=((calm||cut?0:m.vx*.24)-lookX)*ease(3);
     lookY+=((calm||cut?0:m.vy*.16)-lookY)*ease(3);
-    const jump=cut||Math.hypot(px-x,py-y)>620;
-    const k=jump?1:ease(7.5);
+    const jump=cut||Math.hypot(px-x,py-y)>900;
+    const k=jump?1:ease(talking?3.4:7.5);
     const halfW=w/zoom/2,halfH=h/zoom/2;
-    const goalX=clamp(px+lookX,halfW,Math.max(halfW,1536-halfW));
-    const goalY=offset+clamp(py-offset+lookY-h/zoom*.08,halfH,Math.max(halfH,1024-halfH));
+    // Frame the speaker and the traveller together, above the dialogue box.
+    const [fx,fy]=talking&&typeof dialogueFocus==='function'?dialogueFocus(m.p):[px,py];
+    const hidden=talking&&typeof speechShare==='function'?speechShare()*h/zoom:0;
+    const goalX=clamp(fx+lookX,halfW,Math.max(halfW,1536-halfW));
+    // The box covers the bottom of the screen, so the view may slide past the map's edge behind it.
+    const low=Math.max(halfH,1024-halfH)+hidden;
+    const goalY=offset+clamp(fy-offset+lookY+(talking?hidden/2-50:-h/zoom*.08),halfH,low);
     x+=(goalX-x)*k;y+=(goalY-y)*k;
     x=clamp(x,halfW,Math.max(halfW,1536-halfW));
-    y=offset+clamp(y-offset,halfH,Math.max(halfH,1024-halfH));
+    y=offset+clamp(y-offset,halfH,Math.max(low,talking?0:Math.min(y-offset,1024)));
 
     if(m.steps!==steps){
       const walked=m.steps>steps;steps=m.steps;
@@ -203,7 +211,8 @@ function createFeel(){
   }
 
   // Drawn over the characters, so lanterns warm whoever walks past them.
-  function air(ctx                         ,time       ,stage       ,upper        ){
+  function air(ctx                         ,time       ,stage       ,upper        ,p      ){
+    if(speaking()&&typeof paintMood==='function')paintMood(ctx,p,time);
     const night=progressAt(stage)>=4&&progressAt(stage)<=7&&!upper;
     const t=calm?0:time/1000,lamp=lampGlow();
     ctx.save();ctx.globalCompositeOperation='lighter';
@@ -278,6 +287,7 @@ function offlineWorld(canvas                  ,map                 ,sprites     
   function actor([a,b,n,height]         ,time       ){
     const {flip,moving,cycle,vx}=motion.state;
     const player=n<8,box=bounds[n],width=height*box[2]/box[3];
+    const pose=typeof actorPose==='function'?actorPose(n,time):null;
     ctx.save();ctx.translate(a,b);
     ctx.fillStyle='#24132e61';ctx.beginPath();ctx.ellipse(0,0,width*.39,7,0,0,7);ctx.fill();
     if(player){
@@ -285,6 +295,7 @@ function offlineWorld(canvas                  ,map                 ,sprites     
       ctx.translate(0,moving?-Math.abs(Math.sin(cycle*Math.PI/2))*4:-Math.sin(time/410)*1.1);
       if(moving)ctx.rotate(Math.sin(cycle*Math.PI/2)*.03+(flip?-vx:vx)*.00014);
     }else ctx.scale(1,breathe(n,time));
+    if(pose){ctx.translate(0,-pose.lift);ctx.rotate(pose.tilt);ctx.scale(1,pose.tall)}
     ctx.drawImage(n>=18?(typeof storyfolk!=='undefined'?storyfolk:residents):n>=12?residents:sprites,box[0],box[1],box[2],box[3],-width/2,-height,width,height);
     ctx.restore();
   }
@@ -299,13 +310,16 @@ function offlineWorld(canvas                  ,map                 ,sprites     
     if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
     const view=feel.follow(delta,m,w,h),{upper}=view;
     ({x,y,zoom}=view);
+    ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#101932';ctx.fillRect(0,0,w,h);
     ctx.setTransform(zoom,0,0,zoom,-x*zoom,-y*zoom);
     paintDistrict(ctx,map,time,stage,path,upper);
     feel.ground(ctx,time,upper);
     const n=walkFrame(m);
     const cast=props.filter((_,i)=>propVisible(i,stage)&&upper===(i>=castStart));
+    const guest=typeof storyGuest==='function'?storyGuest(p):null;
+    if(guest&&upper===guest[1]<gateY)cast.push(guest);
     cast.concat([[...p,n,116]]).sort((a,b)=>a[1]-b[1]).forEach(q=>actor(q,time));
-    feel.air(ctx,time,stage,upper);
+    feel.air(ctx,time,stage,upper,p);
     positionMarker(stage,p,w,h,x,y,zoom);
   }
   window.addEventListener('blur',()=>motion.keys.clear());
@@ -352,6 +366,8 @@ async function makeWorld(canvas                  ,map                 ,atlas    
       shadow                            ;
       objects                                                                               =[];
       feel=createFeel();
+      guest                          ;
+      guestShadow                            ;
       view                                                         =null;
       create(){
         try{
@@ -369,6 +385,8 @@ async function makeWorld(canvas                  ,map                 ,atlas    
             this.objects.push({shadow,sprite,n});
           }
           this.shadow=this.add.ellipse(0,0,38,14,0x24132e,.38);
+          this.guestShadow=this.add.ellipse(0,0,50,14,0x24132e,.38).setVisible(false);
+          this.guest=this.add.image(0,0,'people','12').setOrigin(.5,1).setVisible(false);
           this.actor=this.add.sprite(0,0,'cast','0').setOrigin(.5,1);
           this.input.on('pointerdown',(pointer                     )=>{
             const q=this.cameras.main.getWorldPoint(pointer.x,pointer.y);
@@ -382,7 +400,7 @@ async function makeWorld(canvas                  ,map                 ,atlas    
             if(canvas.hidden||!this.view)return;
             const {x,y,zoom,upper}=this.view,ctx=renderer.gameContext;
             ctx.save();ctx.setTransform(zoom,0,0,zoom,-x*zoom,-y*zoom);
-            this.feel.air(ctx,this.time.now,m.state.stage,upper);ctx.restore();
+            this.feel.air(ctx,this.time.now,m.state.stage,upper,m.state.p);ctx.restore();
           });
           resolve({...m,get state(){return m.state},celebrate:()=>this.feel.celebrate(),
             start:(s       ,n       ,reset        ,visit=false)=>{
@@ -410,15 +428,25 @@ async function makeWorld(canvas                  ,map                 ,atlas    
         for(const [index,{sprite,shadow,n}] of this.objects.entries()){
           const visible=propVisible(index,stage)&&upper===(index>=castStart);
           const [a,b]=props[index];
-          sprite.setVisible(visible).setPosition(a,b).setDepth(b);
-          if(visible)sprite.setDisplaySize(sprite.displayWidth,props[index][3]*breathe(n,time));
+          const pose=typeof actorPose==='function'?actorPose(n,time):{lift:0,tall:1,tilt:0};
+          sprite.setVisible(visible).setPosition(a,b-pose.lift).setDepth(b).setRotation(pose.tilt);
+          if(visible)sprite.setDisplaySize(sprite.displayWidth,props[index][3]*breathe(n,time)*pose.tall);
           shadow.setVisible(visible).setPosition(a,b).setDepth(b-.1);
+        }
+        // Someone a story has brought here, beside the traveller.
+        const guest=typeof storyGuest==='function'?storyGuest(p):null,shown=Boolean(guest&&upper===guest[1]<gateY);
+        this.guest.setVisible(shown);this.guestShadow.setVisible(shown);
+        if(guest&&shown){
+          const [a,b,n,tall]=guest,pose=actorPose(n,time),box=bounds[n];
+          this.guest.setTexture(n>=18?'books':n>=12?'people':'cast',String(n)).setDisplaySize(tall*box[2]/box[3],tall*breathe(n,time)*pose.tall)
+            .setPosition(a,b-pose.lift).setRotation(pose.tilt).setDepth(b);
+          this.guestShadow.setPosition(a,b).setDepth(b-.1);
         }
         this.actor.setFrame(String(walkFrame(m)));
         const stride=Math.sin(cycle*Math.PI/2);
         const bob=moving?Math.abs(stride)*4:Math.sin(time/410)*1.1;
         this.actor.setPosition(px,py-bob).setDepth(py).setFlipX(flip)
-          .setRotation(moving?stride*.03+m.vx*.00014:0).setScale(116/this.actor.frame.height);
+          .setRotation(moving?stride*.03+m.vx*.00014:typeof actorPose==='function'?actorPose(0,time).tilt:0).setScale(116/this.actor.frame.height);
         this.shadow.setPosition(px,py).setScale(1-bob*.025).setDepth(py-.1);
         positionMarker(stage,p,w,h,x,y,zoom);
       }

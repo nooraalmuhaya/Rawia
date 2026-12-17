@@ -90,6 +90,7 @@ function createMotion(arrive: () => void){
       walkTo(q);
     },
     still(s:number){stage=s},
+    face(x:number){if(Math.abs(x-p[0])>8)flip=x<p[0];away=false},
     start(s:number,n:number,reset:boolean,visit=false){
       touring=visit;vx=vy=0;
       stage=s;hero=n;

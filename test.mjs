@@ -71,13 +71,13 @@ for(const lang of [0,1]){
   action('missions');assert(!ui.innerHTML.includes('data-act="pursue"'));back();
   action('pause');action('change');back();back();assert.equal(screen,'play');
   for(const [i,j] of sideJobs.entries()){
-    action('missions');action('side'+i);travelUntilPanel();solve(j.id);
-    assert.equal(screen,'receipt');assert(state.done.includes(j.id));
+    action('missions');action('side'+i);assert.equal(screen,'brief');const promised=rewardFor(j);assert(!ui.innerHTML.includes('undefined'));action('briefGo');travelUntilPanel();solve(j.id);
+    assert.equal(screen,'receipt');assert(state.done.includes(j.id));for(const k of ['coins','diamonds','xp','contribution'])assert.equal(payout[k],promised[k],j.id+' '+k);
     assert.equal(grant(state,j,journey.profiles),null);action('play');
   }
   assert.equal(state.done.length,18);
   for(let i=0;i<balance.rounds;i++){
-    action('team');action('side12');travelUntilPanel();solve('weekly');
+    action('team');action('side12');const promised=rewardFor(weeklyJob());action('briefGo');travelUntilPanel();solve('weekly');for(const k of ['coins','diamonds','xp','contribution'])assert.equal(payout[k],promised[k],'weekly '+k);
     assert.equal(screen,'receipt');action('play');assert.equal(state.rounds,i+1);
   }
   assert(state.weekly);assert(state.xp>state.coins&&state.diamonds<state.coins);

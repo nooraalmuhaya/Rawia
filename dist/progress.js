@@ -24,7 +24,7 @@ function weekKey(now=new Date()){
   return day.toISOString().slice(0,10);
 }
 function player(hero,lang,sound,club='',name=''){
-  return {id:newId(),seeded:true,hero,lang,sound,club,name,stage:0,coins:0,diamonds:0,xp:0,done:[],week:weekKey(),contribution:0,rounds:0,weekly:false};
+  return {id:newId(),seeded:true,hero,lang,sound,club,name,stage:0,coins:0,diamonds:0,xp:0,done:[],week:weekKey(),contribution:0,rounds:0,weekly:false,voice:true,subs:true,volume:80,ambience:true};
 }
 function rollover(p,week=weekKey()){
   if(p.week!==week){p.week=week;p.contribution=0;p.rounds=0;p.weekly=false}

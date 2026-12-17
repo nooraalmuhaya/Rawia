@@ -1,4 +1,4 @@
-﻿import {readFileSync,cpSync} from 'node:fs';
+﻿import {readFileSync,cpSync,existsSync} from 'node:fs';
 import {stripTypeScriptTypes} from 'node:module';
 import {resolve} from 'node:path';
 import {scripts as names} from './sources.mjs';
@@ -25,6 +25,6 @@ export default {
     const scripts=names.flatMap(n=>n==='engine'?['motion','feel','offline','district'].map(x=>'src/'+x+'.ts'):'dist/'+n+'.js');
     return 'export default function launch(Phaser){\n'+scripts.map(read).join('\n')+'\n}';
   },
-  writeBundle(){cpSync('dist/art',(process.env.RAWIYA_OUT||'web-build')+'/art',{recursive:true})}
+  writeBundle(){cpSync('dist/art',(process.env.RAWIYA_OUT||'web-build')+'/art',{recursive:true});if(existsSync('dist/voice'))cpSync('dist/voice',(process.env.RAWIYA_OUT||'web-build')+'/voice',{recursive:true})}
  }]
 };

@@ -31,6 +31,8 @@ async function makeWorld(canvas:HTMLCanvasElement,map:HTMLImageElement,atlas:HTM
       shadow!:Phaser.GameObjects.Ellipse;
       objects:{sprite:Phaser.GameObjects.Image,shadow:Phaser.GameObjects.Ellipse,n:number}[]=[];
       feel=createFeel();
+      guest!:Phaser.GameObjects.Image;
+      guestShadow!:Phaser.GameObjects.Ellipse;
       view:ReturnType<ReturnType<typeof createFeel>['follow']>|null=null;
       create(){
         try{
@@ -48,6 +50,8 @@ async function makeWorld(canvas:HTMLCanvasElement,map:HTMLImageElement,atlas:HTM
             this.objects.push({shadow,sprite,n});
           }
           this.shadow=this.add.ellipse(0,0,38,14,0x24132e,.38);
+          this.guestShadow=this.add.ellipse(0,0,50,14,0x24132e,.38).setVisible(false);
+          this.guest=this.add.image(0,0,'people','12').setOrigin(.5,1).setVisible(false);
           this.actor=this.add.sprite(0,0,'cast','0').setOrigin(.5,1);
           this.input.on('pointerdown',(pointer:Phaser.Input.Pointer)=>{
             const q=this.cameras.main.getWorldPoint(pointer.x,pointer.y);
@@ -61,7 +65,7 @@ async function makeWorld(canvas:HTMLCanvasElement,map:HTMLImageElement,atlas:HTM
             if(canvas.hidden||!this.view)return;
             const {x,y,zoom,upper}=this.view,ctx=renderer.gameContext;
             ctx.save();ctx.setTransform(zoom,0,0,zoom,-x*zoom,-y*zoom);
-            this.feel.air(ctx,this.time.now,m.state.stage,upper);ctx.restore();
+            this.feel.air(ctx,this.time.now,m.state.stage,upper,m.state.p);ctx.restore();
           });
           resolve({...m,get state(){return m.state},celebrate:()=>this.feel.celebrate(),
             start:(s:number,n:number,reset:boolean,visit=false)=>{
@@ -89,15 +93,25 @@ async function makeWorld(canvas:HTMLCanvasElement,map:HTMLImageElement,atlas:HTM
         for(const [index,{sprite,shadow,n}] of this.objects.entries()){
           const visible=propVisible(index,stage)&&upper===(index>=castStart);
           const [a,b]=props[index];
-          sprite.setVisible(visible).setPosition(a,b).setDepth(b);
-          if(visible)sprite.setDisplaySize(sprite.displayWidth,props[index][3]*breathe(n,time));
+          const pose=typeof actorPose==='function'?actorPose(n,time):{lift:0,tall:1,tilt:0};
+          sprite.setVisible(visible).setPosition(a,b-pose.lift).setDepth(b).setRotation(pose.tilt);
+          if(visible)sprite.setDisplaySize(sprite.displayWidth,props[index][3]*breathe(n,time)*pose.tall);
           shadow.setVisible(visible).setPosition(a,b).setDepth(b-.1);
+        }
+        // Someone a story has brought here, beside the traveller.
+        const guest=typeof storyGuest==='function'?storyGuest(p):null,shown=Boolean(guest&&upper===guest[1]<gateY);
+        this.guest.setVisible(shown);this.guestShadow.setVisible(shown);
+        if(guest&&shown){
+          const [a,b,n,tall]=guest,pose=actorPose(n,time),box=bounds[n];
+          this.guest.setTexture(n>=18?'books':n>=12?'people':'cast',String(n)).setDisplaySize(tall*box[2]/box[3],tall*breathe(n,time)*pose.tall)
+            .setPosition(a,b-pose.lift).setRotation(pose.tilt).setDepth(b);
+          this.guestShadow.setPosition(a,b).setDepth(b-.1);
         }
         this.actor.setFrame(String(walkFrame(m)));
         const stride=Math.sin(cycle*Math.PI/2);
         const bob=moving?Math.abs(stride)*4:Math.sin(time/410)*1.1;
         this.actor.setPosition(px,py-bob).setDepth(py).setFlipX(flip)
-          .setRotation(moving?stride*.03+m.vx*.00014:0).setScale(116/this.actor.frame.height);
+          .setRotation(moving?stride*.03+m.vx*.00014:typeof actorPose==='function'?actorPose(0,time).tilt:0).setScale(116/this.actor.frame.height);
         this.shadow.setPosition(px,py).setScale(1-bob*.025).setDepth(py-.1);
         positionMarker(stage,p,w,h,x,y,zoom);
       }

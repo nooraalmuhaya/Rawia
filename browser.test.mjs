@@ -26,7 +26,9 @@ try{
   for(const tab of ['atlasMap','bag','missions','log','team']){
    await act(tab);await page.locator('.panel').waitFor();await act('play');
   }
-  await act('travel');await page.locator('.dialog').waitFor();await act('confirm');
+  await act('travel');await page.locator('.dialog .speech').waitFor();
+  for(let k=0;k<20&&!await page.locator('[data-act=confirm]').count();k++){if(width<900)await page.locator('.speech-text').tap();else await page.keyboard.press('e');await page.waitForTimeout(80)}
+  await act('confirm');
   await act('pause');await act('resumeExit');await page.locator('.dashboard').waitFor();
   await page.screenshot({path:'test-results/dashboard'+width+'.png'});
   await act('home');await page.reload();await act('begin');await page.locator('#marker').waitFor();

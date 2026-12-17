@@ -32,6 +32,7 @@ function defaults(p){
   p.impact??={themeWeek:'',steps:{},ideas:[],votes:{},legacy:[]};
   p.side??=-1;p.intros??={};
   p.unlockedWorlds??=['jar'];p.worldNews??=[];p.worldProgress??={};p.activeWorld??='jar';
+  p.voice??=true;p.subs??=true;p.volume??=80;p.ambience??=true;
   p.notifications??=true;p.world='al-jar';p.area??=0;
   if(p.run&&p.run.date!==today())p.run=null;
   return p;
@@ -48,8 +49,10 @@ function restoreFeet(stage){
   return Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&safe(p,stage)?p:spawn[stage];
 }
 function trackJourney(pos){
+  soundAir(pos);
   if(screen!=='play'||!state||state.hero===null)return;
   state.position=[...pos];
+  promptTrack(pos);
   let closest=Infinity,index=0;
   districtSites.forEach(([x,y,needed],i)=>{
     const d=distance(pos,[x,y]);
@@ -113,11 +116,6 @@ function resolveDaily(){
   challenge={title:parcels[r.who]};state.run=null;save();show('receipt');
 }
 function areaPanel(next){
-  if(next==='talk'){
-    const done=state.daily[talking]===today();
-    return panel(tr(residentNames[talking]),portrait(12+talking)+'<p>'+ (done?t('dailyEnd'):tr(greetings[talking]))+'</p>'+
-      (done?btn('play','back','','play'):btn('dailyAccept','agree','gold','missions')),'play','conversation');
-  }
   if(next==='water')return panel(tr(bank.garden.title),'<p>'+t('seedsPlanted')+'</p><div class="beds">'+[0,1,2].map(i=>'<button class="cell" aria-pressed="'+Boolean(watered&(1<<i))+'" aria-label="'+t('gardenLabel')+' '+(i+1)+'" data-act="water'+i+'">'+icon('plant')+'</button>').join('')+'</div>'+btn('waterHint','hintBtn')+'<p id="clue"></p>','play');
   if(next==='rest')return panel(t('hearts'),lifeBar()+'<p>'+t('restText')+'</p>'+btn('restWalk','rest','gold','atlasMap')+(state.coins>=3?btn('snack','food','','bag'):'') ,'play');
 }

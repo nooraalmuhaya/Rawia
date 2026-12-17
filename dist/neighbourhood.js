@@ -55,7 +55,7 @@ function objective(){
   if(state.stage<8)return t(goals[state.stage]);
   return state.stage%4===0?tr(residentNames[residentMission[Math.floor(state.stage/4)-2]]):tr(storyText()[state.stage%4]);
 }
-const currency=()=>'<div class="score">'+lifeBar()+'<span class="coin" title="'+t('coins')+'" aria-label="'+t('coins')+'">'+icon('star')+'</span>'+state.coins+'<span class="gem" title="'+t('gems')+'" aria-label="'+t('gems')+'">'+icon('gem')+'</span>'+state.diamonds+'</div>';
+const currency=()=>'<button type="button" class="score" data-act="guide" title="'+t('guide')+'">'+lifeBar()+'<span class="coin" title="'+t('coins')+'" aria-label="'+t('coins')+'">'+icon('star')+'</span>'+state.coins+'<span class="gem" title="'+t('gems')+'" aria-label="'+t('gems')+'">'+icon('gem')+'</span>'+state.diamonds+'</button>';
 const tally=()=>group(state,journey.profiles);
 function summary(){
   const g=circleProgress(circleOf());
@@ -98,7 +98,7 @@ function questChainList(){
 function sideJobList(){
  return '<div class="side-jobs">'+sideJobs.map((job,i)=>{
   const done=state.done.includes(job.id);
-  const inner='<span class="row-ico">'+dashIcon(done?'check':'compass')+'</span><span class="row-text"><strong>'+escapeText(tr(job.title))+'</strong><small>'+escapeText(dT('Side challenge','تحدٍّ جانبي'))+'</small></span>'+(done?'<span class="row-state done">✓</span>':'');
+  const inner='<span class="row-ico">'+dashIcon(done?'check':'compass')+'</span><span class="row-text"><strong>'+escapeText(tr(job.title))+'</strong><small>'+escapeText(dT('Side challenge','تحدٍّ جانبي'))+'</small>'+rewardLine(job)+'</span>'+(done?'<span class="row-state done">✓</span>':'');
   return done?'<div class="side-job done">'+inner+'</div>':'<button class="side-job" data-act="side'+i+'">'+inner+'</button>';
  }).join('')+'</div>';
 }

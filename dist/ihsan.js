@@ -226,7 +226,7 @@ function bookPanel(){
  const scene=`<div class="ihsan-scene"><div class="ihsan-person">${portrait(chapter.npc)}</div><div class="ihsan-speech"><small>${escapeText(tr(chapter.speaker))}</small><p>“${escapeText(tr(chapter.say))}”</p></div></div>`;
  const task=done
   ? `<div class="ihsan-task done"><span class="ihsan-chip done">${icon('star')}${escapeText(t('bookCompleted'))}</span><h3>${escapeText(tr(job.title))}</h3><p>${escapeText(tr(job.hint))}</p></div>`
-  : `<div class="ihsan-task"><span class="ihsan-task-label">${icon('book')}${escapeText(tr(job.category))}</span><h3>${escapeText(tr(job.title))}</h3><p>${escapeText(tr(job.prompt))}</p><p class="ihsan-task-hint">${icon('star')}${escapeText(tr(job.hint))}</p></div>`;
+  : `<div class="ihsan-task"><span class="ihsan-task-label">${icon('book')}${escapeText(tr(job.category))}</span><h3>${escapeText(tr(job.title))}</h3><p>${escapeText(tr(job.prompt))}</p><p class="ihsan-task-hint">${icon('star')}${escapeText(tr(job.hint))}</p>${rewardChips(job)}</div>`;
  const actions=done
   ? btn('play','bookReturn','gold','play')
   : btn('bookJob'+index,'bookBeginChapter','gold','play');
@@ -290,11 +290,7 @@ function storyTap(q,walkTo){
  tone(494);
  walkTo(hit.stop,()=>{
   if(distance(world.state.p,hit.stop)>74)return;
-  if(reading()){
-   const next=bookJobs.findIndex((job,i)=>i%2===hit.index&&!bookPages().includes(job.id));
-   if(next>=0){state.book.step=next;syncBookTarget()}
-  }
-  bookFlash=null;show('ihsan');
+  meetBook(hit.index);
  });
  return true;
 }

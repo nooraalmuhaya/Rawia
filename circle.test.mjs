@@ -268,7 +268,7 @@ run(`
 `);
 run(`
  const p=join('','Traveller');p.unlockedWorlds=['jar','ilm','ard'];p.stage=12;p.intros={ard:true,jar:true};
- action('dashWorld:ard');action('taleGo:ard-pipes');
+ action('dashWorld:ard');action('taleGo:ard-pipes');assert.equal(screen,'brief');clean();action('briefGo');
  assert.equal(state.tale,'ard-pipes');assert.equal(state.activeWorld,'ard');
  const tale=taleById('ard-pipes'),r=state.tales['ard-pipes'];r.i=tale.steps.length;r.done='';
  const before=state.xp,points=circleTotal(circleOf());finishTale();

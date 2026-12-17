@@ -13,7 +13,7 @@ function safe([x,y],stage) {
   if(progress>=8&&x>=739&&x<=802&&y<=380)return true;
   let inside=false;
   for(let i=0;i<shore.length;i++){
-    const [a,b]=shore[i], [c,d]=shore[(i+1)%shore.length], u=c-a,v=d-b;
+    const p=shore[i],q=shore[i+1<shore.length?i+1:0],a=p[0],b=p[1],d=q[1],u=q[0]-a,v=d-b;
     if((b>y)!==(d>y) && x<a+u*(y-b)/v) inside=!inside;
     const t=clamp(((x-a)*u+(y-b)*v)/(u*u+v*v),0,1);
     if((x-a-t*u)**2+(y-b-t*v)**2<144) return false;
@@ -29,7 +29,7 @@ function clearPath(a,b,s){
   return true;
 }
 // Walk to the nearest reachable paving stone, even when tapping beyond the shore.
-function route(a,b,s){
+function route(a,b,s,grid=16){
   if(clearPath(a,b,s))return [b];
   const queue=[a], seen=new Map([[a.join(),null]]);
   let best=a, gap=distance(a,b);
@@ -37,21 +37,23 @@ function route(a,b,s){
     const d=distance(p,b);
     if(d<gap){best=p;gap=d}
     if(gap<10)break;
-    for(const [u,v] of [[16,0],[-16,0],[0,16],[0,-16]]){
+    for(const [u,v] of [[grid,0],[-grid,0],[0,grid],[0,-grid]]){
       const q=[p[0]+u,p[1]+v],key=q.join();
-      if(!seen.has(key)&&safe(q,s)&&clearPath(p,q,s)){
+      if(!seen.has(key)&&safe(q,s)&&safe([p[0]+u/2,p[1]+v/2],s)){
         seen.set(key,p); queue.push(q);
       }
     }
   }
+  // A wide grid can step past a narrow gap, so look again more closely before giving up.
+  if(gap>=10&&grid>8&&safe(b,s))return route(a,b,s,8);
   const path=[];
   for(let q=best;q!==a;q=seen.get(q.join()))path.unshift(q);
   if(clearPath(best,b,s))path.push(b);
   const out=[];
-  while(path.length){
-    let i=path.length-1;
-    while(i>0&&!clearPath(out.at(-1)||a,path[i],s))i--;
-    out.push(path[i]);path.splice(0,i+1);
+  // Straighten the walk: keep going while the way ahead is clear, then turn.
+  for(let from=a,i=0;i<path.length;i++){
+    if(i+1<path.length&&clearPath(from,path[i+1],s))continue;
+    out.push(from=path[i]);
   }
   return out;
 }
@@ -186,15 +188,25 @@ townStops.forEach((v,i)=>{
 const districtSites=[
  [799,596,0],[768,345-rise,8],[1180,355-rise,8],[340,693-rise,12],[1270,771,0],[314,358-rise,8],[1190,851-rise,20]
 ];
+// The upper town's paving, traced from the painting. A player can walk wherever it looks open.
+const terraces=[
+ // Three plazas, the lane under the far arch, and the middle and right bridges.
+ [0,[[722,212],[832,212],[846,244],[872,284],[910,322],[1042,322],[1086,296],[1176,308],[1296,326],[1352,342],[1392,360],[1366,394],[1312,424],[1238,430],[1232,540],[1156,540],[1152,430],[1100,426],[1046,404],[1002,384],[930,384],[884,408],[822,430],[814,560],[836,568],[892,612],[918,668],[922,766],[802,772],[802,1030],[739,1030],[739,772],[612,766],[614,668],[646,612],[700,566],[722,556],[718,430],[646,408],[604,384],[482,384],[446,414],[386,426],[288,426],[232,412],[188,390],[176,354],[204,328],[256,318],[348,308],[420,292],[474,300],[514,324],[612,324],[664,288],[704,256]]],
+ // The left bridge and the garden.
+ [12,[[312,400],[376,400],[380,562],[398,606],[424,644],[458,668],[452,708],[430,744],[392,772],[364,788],[324,788],[292,766],[236,734],[212,704],[220,676],[256,642],[286,600],[298,556]]],
+ // The walkway over the flowers, and the courtyard of the centre.
+ [20,[[804,732],[901,732],[901,788],[885,808],[1076,808],[1080,794],[1166,812],[1192,830],[1344,832],[1384,850],[1360,876],[1290,888],[1130,886],[1080,866],[857,866],[857,845],[840,845],[840,788],[804,788]]]
+];
+function within(x,y,shape){
+  let inside=false;
+  for(let i=0,j=shape.length-1;i<shape.length;j=i++){
+    const p=shape[i],q=shape[j];
+    if((p[1]>y)!==(q[1]>y)&&x<p[0]+(q[0]-p[0])*(y-p[1])/(q[1]-p[1]))inside=!inside;
+  }
+  return inside;
+}
 function upperSafe(x,y,progress){
-  const box=(l,t,r,b)=>x>=l&&x<=r&&y>=t&&y<=b;
-  const road=box(739,751,802,1024)||box(640,611,891,773)||box(687,552,844,679)||
-    box(722,384,808,597)||box(640,320,887,405)||box(715,207,836,357)||
-    box(230,325,1323,385)||box(269,316,430,414)||box(1082,324,1317,414)||
-    box(1151,384,1224,537)||
-    (progress>=12&&(box(309,382,373,627)||box(307,572,395,734)||box(231,667,439,747)||box(282,644,394,774)))||
-    (progress>=20&&(box(804,732,901,788)||box(840,763,885,845)||box(857,808,1179,866)||box(1130,824,1338,875)));
-  return road&&neighbours.every(([a,b,n,h,r])=>(a-x)**2+(b-y)**2>(r+12)**2);
+  return terraces.some(([from,shape])=>progress>=from&&within(x,y,shape))&&neighbours.every(([a,b,n,h,r])=>(a-x)**2+(b-y)**2>(r+12)**2);
 }
 function paintTown(ctx,time,progress){
   ctx.save();ctx.translate(0,-rise);

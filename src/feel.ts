@@ -17,7 +17,9 @@ function createFeel(){
   function add(bit:Bit){if(bits.length<90)bits.push(bit)}
   function ripple([a,b]:Point){add({kind:'ring',x:a,y:b,vx:0,vy:0,age:0,life:.5,size:26})}
   const screenName=()=>document.getElementById('game')?.dataset?.screen||'play';
-  const open=(name:string)=>/^(play|dialog|reward)$/.test(name);
+  // A conversation keeps the world alive behind it.
+  const speaking=()=>Boolean(document.getElementById('game')?.dataset?.talking);
+  const open=(name:string)=>name==='play'||speaking();
   // Other panels blur the scene, so one still frame behind them is enough.
   function resting(w:number,h:number,stage:number){
     const name=screenName(),key=[name,w,h,stage].join();
@@ -36,7 +38,7 @@ function createFeel(){
   function follow(ms:number,m:any,w:number,h:number){
     const dt=Math.min(.05,Math.max(0,ms/1000)),[px,py]=m.p;
     const upper=py<gateY,offset=upper?-rise:0,here=+upper;
-    const name=screenName(),talking=name==='dialog'||name==='reward';
+    const name=screenName(),talking=speaking();
     if(party&&open(name)){party=false;burst(m.p)}
     const cut=room!==here;
     if(cut){if(room>=0&&!calm)fade=1;room=here}
@@ -45,14 +47,19 @@ function createFeel(){
     const zoom=Math.max(w/1536,h/1024,Math.min(w/1040,h/605))*push;
     lookX+=((calm||cut?0:m.vx*.24)-lookX)*ease(3);
     lookY+=((calm||cut?0:m.vy*.16)-lookY)*ease(3);
-    const jump=cut||Math.hypot(px-x,py-y)>620;
-    const k=jump?1:ease(7.5);
+    const jump=cut||Math.hypot(px-x,py-y)>900;
+    const k=jump?1:ease(talking?3.4:7.5);
     const halfW=w/zoom/2,halfH=h/zoom/2;
-    const goalX=clamp(px+lookX,halfW,Math.max(halfW,1536-halfW));
-    const goalY=offset+clamp(py-offset+lookY-h/zoom*.08,halfH,Math.max(halfH,1024-halfH));
+    // Frame the speaker and the traveller together, above the dialogue box.
+    const [fx,fy]=talking&&typeof dialogueFocus==='function'?dialogueFocus(m.p):[px,py];
+    const hidden=talking&&typeof speechShare==='function'?speechShare()*h/zoom:0;
+    const goalX=clamp(fx+lookX,halfW,Math.max(halfW,1536-halfW));
+    // The box covers the bottom of the screen, so the view may slide past the map's edge behind it.
+    const low=Math.max(halfH,1024-halfH)+hidden;
+    const goalY=offset+clamp(fy-offset+lookY+(talking?hidden/2-50:-h/zoom*.08),halfH,low);
     x+=(goalX-x)*k;y+=(goalY-y)*k;
     x=clamp(x,halfW,Math.max(halfW,1536-halfW));
-    y=offset+clamp(y-offset,halfH,Math.max(halfH,1024-halfH));
+    y=offset+clamp(y-offset,halfH,Math.max(low,talking?0:Math.min(y-offset,1024)));
 
     if(m.steps!==steps){
       const walked=m.steps>steps;steps=m.steps;
@@ -101,7 +108,8 @@ function createFeel(){
   }
 
   // Drawn over the characters, so lanterns warm whoever walks past them.
-  function air(ctx:CanvasRenderingContext2D,time:number,stage:number,upper:boolean){
+  function air(ctx:CanvasRenderingContext2D,time:number,stage:number,upper:boolean,p:Point){
+    if(speaking()&&typeof paintMood==='function')paintMood(ctx,p,time);
     const night=progressAt(stage)>=4&&progressAt(stage)<=7&&!upper;
     const t=calm?0:time/1000,lamp=lampGlow();
     ctx.save();ctx.globalCompositeOperation='lighter';

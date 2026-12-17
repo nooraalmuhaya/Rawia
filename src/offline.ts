@@ -17,6 +17,7 @@ function offlineWorld(canvas:HTMLCanvasElement,map:HTMLImageElement,sprites:HTML
   function actor([a,b,n,height]:number[],time:number){
     const {flip,moving,cycle,vx}=motion.state;
     const player=n<8,box=bounds[n],width=height*box[2]/box[3];
+    const pose=typeof actorPose==='function'?actorPose(n,time):null;
     ctx.save();ctx.translate(a,b);
     ctx.fillStyle='#24132e61';ctx.beginPath();ctx.ellipse(0,0,width*.39,7,0,0,7);ctx.fill();
     if(player){
@@ -24,6 +25,7 @@ function offlineWorld(canvas:HTMLCanvasElement,map:HTMLImageElement,sprites:HTML
       ctx.translate(0,moving?-Math.abs(Math.sin(cycle*Math.PI/2))*4:-Math.sin(time/410)*1.1);
       if(moving)ctx.rotate(Math.sin(cycle*Math.PI/2)*.03+(flip?-vx:vx)*.00014);
     }else ctx.scale(1,breathe(n,time));
+    if(pose){ctx.translate(0,-pose.lift);ctx.rotate(pose.tilt);ctx.scale(1,pose.tall)}
     ctx.drawImage(n>=18?(typeof storyfolk!=='undefined'?storyfolk:residents):n>=12?residents:sprites,box[0],box[1],box[2],box[3],-width/2,-height,width,height);
     ctx.restore();
   }
@@ -38,13 +40,16 @@ function offlineWorld(canvas:HTMLCanvasElement,map:HTMLImageElement,sprites:HTML
     if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
     const view=feel.follow(delta,m,w,h),{upper}=view;
     ({x,y,zoom}=view);
+    ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#101932';ctx.fillRect(0,0,w,h);
     ctx.setTransform(zoom,0,0,zoom,-x*zoom,-y*zoom);
     paintDistrict(ctx,map,time,stage,path,upper);
     feel.ground(ctx,time,upper);
     const n=walkFrame(m);
     const cast=props.filter((_,i)=>propVisible(i,stage)&&upper===(i>=castStart));
+    const guest=typeof storyGuest==='function'?storyGuest(p):null;
+    if(guest&&upper===guest[1]<gateY)cast.push(guest);
     cast.concat([[...p,n,116]]).sort((a,b)=>a[1]-b[1]).forEach(q=>actor(q,time));
-    feel.air(ctx,time,stage,upper);
+    feel.air(ctx,time,stage,upper,p);
     positionMarker(stage,p,w,h,x,y,zoom);
   }
   window.addEventListener('blur',()=>motion.keys.clear());

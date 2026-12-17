@@ -61,7 +61,7 @@ try{
  for(const p of people.slice(0,4))await p.act('circleView:shared');
  const five=people[4];
  await five.act('home');await five.act('begin');await five.act('worldIntroGo');await five.page.locator('#marker').waitFor();
- await five.act('missions');await five.act('side1');await five.page.locator('.panel.bank').waitFor({timeout:30000});
+ await five.act('missions');await five.act('side1');await five.act('briefGo');await five.page.locator('.panel.bank').waitFor({timeout:30000});
  await five.page.fill('#quantity','8');await five.act('check');await five.page.locator('.panel .receipt').waitFor();
  for(const p of people.slice(0,4))await until(async()=>Number(await points(p))===10,'shared points for '+p.i);
 

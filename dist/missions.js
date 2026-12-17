@@ -211,7 +211,7 @@ function worldIntroPage(){
   '<h2>'+tr(w.name)+'</h2>'+
   '<p class="world-intro-sub">'+tr(w.sub)+' · '+tr(w.theme)+'</p>'+
   '<p class="world-intro-copy">'+tr(worldIntros[w.id])+'</p>'+
-  (next?'<p class="world-intro-next"><strong>'+escapeText(next)+'</strong>'+(upcoming&&!target?' · '+escapeText(tr(upcoming.title)):'')+'</p>':'')+
+  (next?'<p class="world-intro-next"><strong>'+escapeText(next)+'</strong>'+(upcoming&&!target?' · '+escapeText(tr(upcoming.title)):'')+'</p>'+(upcoming?rewardChips(upcoming):''):'')+
   '<div class="world-intro-actions">'+labelButton('worldIntroGo',t('enterWorld'),'gold','play')+labelButton('back',dT('Back','رجوع'),'','close')+'</div>'+
   '</section>';
 }
@@ -230,7 +230,7 @@ function startQuest(){
   if(!worldSeen('jar')){showWorldIntro('jar',{returnTo:screen==='dashboard'?'dashboard':'home'});return true}
   save();enter();return true;
  }
- return guideTale(item.id);
+ return offerTale(item.id);
 }
 function worldIntroGo(){
  const world=introWorld,taleId=introTale;
@@ -247,13 +247,13 @@ function worldIntroGo(){
 function questAction(act){
  if(act==='questNext'){tone(392);if(startQuest())return true;show('play');return true}
  if(act==='worldIntroGo'){tone(494);worldIntroGo();return true}
- if(act.startsWith('taleGo:')){tone(392);const tale=taleById(act.slice(7));if(tale)guideTale(tale.id);return true}
+ if(act.startsWith('taleGo:')){tone(392);const tale=taleById(act.slice(7));if(tale)offerTale(tale.id);return true}
  if(act.startsWith('worldGo:')){
   tone(392);const w=worldById(act.slice(8));
   if(!worldOpen(w))return true;
   if(w.id==='jar')return startQuest();
   const next=nextTaleInWorld(w.id);
-  if(next)guideTale(next.id);
+  if(next)offerTale(next.id);
   return true;
  }
  return false;
@@ -306,8 +306,7 @@ function talePage(){
    }).join('')+'</div>'+
    (done?'<div class="tale-why" role="status"><strong>'+(run.picked===step.answer?dT('Yes, that is right.','نعم، هذا صحيح.'):dT('Not quite. The answer is ','ليس تمامًا. الإجابة هي ')+taleLetter(step.answer)+'.')+'</strong><p>'+taleSafeText(step.why)+'</p></div>'+btn('taleNext','taleNext','gold','play'):''),'asking');
  }
- const who=taleCast[step.who];
- return wrap('<div class="tale-speech"><div class="tale-face">'+portrait(who.face)+'</div><div><strong>'+tr(who.name)+'</strong><p>'+tr(step.text)+'</p></div></div>'+btn('taleNext','taleNext','gold','play'));
+ return '';
 }
 function taleAction(act){
  if(act.startsWith('tale:')){tone(392);startTale(act.slice(5));return true}
@@ -363,7 +362,7 @@ function taleListing(){
  const active=activeTale(),side=active&&!mainTaleIds.has(active.id)?active:null,list=nextSideTales().filter(x=>x!==active).slice(0,3);
  return '<h3>'+dT('Stories and knowledge','القصص والمعرفة')+'</h3>'+
   (side?labelButton('taleResume',dT('Resume: ','تابع: ')+tr(side.title),'gold','book')+btn('taleLeave','taleAside'):'')+
-  (list.length?list.map(x=>labelButton('taleGo:'+x.id,tr(x.title)+' · '+tr(worldById(x.world).name),'','book')).join(''):'<p class="side-empty">'+dT('More stories open as you explore the worlds.','تُفتح المزيد من القصص كلما استكشفت العوالم.')+'</p>')+
+  (list.length?list.map(x=>'<button class="side-job" data-act="taleGo:'+x.id+'"><span class="row-ico">'+dashIcon('book')+'</span><span class="row-text"><strong>'+escapeText(tr(x.title))+'</strong><small>'+tr(worldById(x.world).name)+'</small>'+rewardLine(x)+'</span></button>').join(''):'<p class="side-empty">'+dT('More stories open as you explore the worlds.','تُفتح المزيد من القصص كلما استكشفت العوالم.')+'</p>')+
   labelButton('dashMissions',dT('See all missions','اعرض كل المهام'),'plain','missions');
 }
 

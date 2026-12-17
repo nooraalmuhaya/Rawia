@@ -3,11 +3,11 @@
   "private": true,
   "scripts": {
     "build": "vite build",
-    "test": "node package.mjs && node test.mjs && node movement.test.mjs && node bridge.test.mjs && node render.test.mjs && node impact.test.mjs && node circle.test.mjs",
+    "test": "node package.mjs && node test.mjs && node movement.test.mjs && node bridge.test.mjs && node render.test.mjs && node impact.test.mjs && node circle.test.mjs && node dialogue.test.mjs && node voice.test.mjs",
     "dev": "vite",
     "preview": "vite preview",
     "standalone": "node package.mjs",
-    "test:browser": "node browser.test.mjs && node impact.browser.test.mjs && node journey.browser.test.mjs"
+    "test:browser": "node browser.test.mjs && node impact.browser.test.mjs && node journey.browser.test.mjs && node dialogue.browser.test.mjs"
   },
   "dependencies": {
     "@fontsource-variable/cairo": "^5.3.1",

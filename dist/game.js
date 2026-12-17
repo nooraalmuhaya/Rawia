@@ -35,7 +35,7 @@ const icon=name=>'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+ico
 const btn=(act,label,kind='',symbol='')=>'<button class="btn '+kind+'" data-act="'+act+'">'+(symbol?icon(symbol):'')+'<span>'+t(label)+'</span></button>';
 const tool=(id,sym,label=id)=>'<button class="tool" data-act="'+id+'" title="'+t(label)+'" aria-label="'+t(label)+'">'+icon(sym)+'</button>';
 function save(){
-  defaults(state);checkWorldUnlocks(state);unlockBadges(state);
+  defaults(state);checkWorldUnlocks(state);unlockBadges(state);soundBalance();
   try{
     // Every ten minutes the previous good save is kept as a spare copy.
     if(Date.now()-lastBackup>600000){
@@ -51,27 +51,12 @@ function notice(msg){
   timer=setTimeout(()=>$('notice').textContent='',3800);
 }
 function tone(freq=440,delay=0){
-  if(!state.sound||!window.AudioContext)return;
-  context??=new AudioContext();
+  if(!state.sound||!soundMix())return;
   if(context.state==='suspended')context.resume();
   const osc=context.createOscillator(),gain=context.createGain(),start=context.currentTime+delay;
-  osc.frequency.value=freq;osc.connect(gain);gain.connect(context.destination);
-  gain.gain.setValueAtTime(0,start);gain.gain.linearRampToValueAtTime(.085,start+.015);
+  osc.frequency.value=freq;osc.connect(gain);gain.connect(mix.ui);
+  gain.gain.setValueAtTime(0,start);gain.gain.linearRampToValueAtTime(.106,start+.015);
   gain.gain.exponentialRampToValueAtTime(.0001,start+.61);osc.start(start);osc.stop(start+.63);
-}
-// A soft scuff of filtered noise, far quieter than the interface tones.
-let scuff;
-function footstep(run){
-  if(!state.sound||!context||context.state!=='running')return;
-  if(!scuff){
-    scuff=context.createBuffer(1,Math.floor(context.sampleRate*.07),context.sampleRate);
-    const data=scuff.getChannelData(0);
-    for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*(1-i/data.length)**3;
-  }
-  const source=context.createBufferSource(),filter=context.createBiquadFilter(),gain=context.createGain();
-  source.buffer=scuff;source.playbackRate.value=.85+Math.random()*.3;
-  filter.type='lowpass';filter.frequency.value=run?1050:760;gain.gain.value=run?.075:.045;
-  source.connect(filter);filter.connect(gain);gain.connect(context.destination);source.start();
 }
 function reward(){
   [392,494,587,784].forEach((f,i)=>tone(f,.105*i));
@@ -110,6 +95,8 @@ function show(next,reset=false){
   defaults(state);rollover(state);currentProgress=state.stage;dayStop();bookStop();syncTale();
   if(next!=='bank')openJob=null;
   if(settleAll())save();
+  const talk=conversation(next);
+  if(!talk&&speech.now)speechEnd();
   if(harvestNews){harvestNews=false;notice(dT('Impact Goal reached! Your Circle unlocked a Harvest.','بلغتم هدف الأثر! فتحت حلقتك حصادًا جديدًا.'))}
   if(prev==='play'&&next!=='play'&&world?.state?.p){state.position=[...world.state.p];save()}
   if(next==='change'&&prev!=='change')draft={hero:state.hero,name:state.name,club:''};
@@ -117,32 +104,42 @@ function show(next,reset=false){
   screen=next;document.documentElement.lang=state.lang?'ar':'en';
   document.documentElement.dir=state.lang?'rtl':'ltr';
   game.dataset.screen=next;
-  const scene=tabs.includes(next)||['play','pause','dialog','reward','finish','puzzle','lights','bank','receipt','talk','water','rest','ihsan'].includes(next)||
+  const scene=tabs.includes(next)||['play','pause','dialog','reward','finish','puzzle','lights','bank','receipt','talk','bookTalk','water','rest','ihsan'].includes(next)||
+    (next==='brief'&&Boolean(world)&&brief?.type==='side')||
+    (['guide','settings'].includes(next)&&guideFrom==='play')||
     (next==='tale'&&Boolean(world)&&activeTale()?.world==='jar');
   canvas.hidden=!scene;$('dusk').hidden=scene;
-  canvas.setAttribute('aria-label',t('district'));ui.className=['dashboard','demo'].includes(next)?'dashScreen':next;toolbar();
+  canvas.setAttribute('aria-label',t('district'));ui.className=(['dashboard','demo'].includes(next)?'dashScreen':next)+(talk?' talking':'');toolbar();
+  game.dataset.talking=talk?'1':'';soundScene(next==='play'||Boolean(talk&&scene));
   if(next!=='play'){world?.stop();if(scene)world?.still(viewStage())}
   let html='';
-  if(next==='worldIntro')html=worldIntroPage();
+  if(talk){
+    html=dialoguePage(talk,prev!==next);
+    const spot=scene&&world&&speakerSpot(world.state.p);
+    if(spot)world.face?.(spot[0]);
+  }else if(next==='brief')html=briefPage();
+  else if(next==='guide')html=guidePage();
+  else if(next==='settings')html=settingsPage();
+  else if(next==='worldIntro')html=worldIntroPage();
   else if(next==='ihsan')html=bookPanel();
   else if(next==='tale')html=talePage();
   else if(next==='demo')html=demoPage();
   else if(impactScreens.includes(next))html=impactPage(next);
-  else if(['talk','water','rest'].includes(next))html=areaPanel(next);
+  else if(['water','rest'].includes(next))html=areaPanel(next);
   else if(next==='onlineCreate'||next==='onlineJoin')html=onlinePage(next);
   else if(['profiles','mode','circleMode','create','join'].includes(next)){
     html=setupPage(next);
   }else if(next==='home'){
     html='<section class="menu">'+title()+'<div class="actions">'+(state.hero===null?'':btn('begin','resumeJourney','gold','play')+'<p class="menu-where">'+escapeText(playerName(state))+' · '+dashNext().place+'</p>')+
       (state.hero===null?'':btn('dashboard','dashboard','','star'))+
-      btn('mode','fresh',state.hero===null?'gold':'','play')+(journey.profiles.length>1?btn('profiles','switchUser','','team'):'')+btn('help','help','plain','book')+btn('sponsorOpen','sponsorConsole','plain','team')+'</div></section>'+demoBanner();
+      btn('mode','fresh',state.hero===null?'gold':'','play')+(journey.profiles.length>1?btn('profiles','switchUser','','team'):'')+btn('settings','settings','plain','gear')+btn('help','help','plain','book')+btn('sponsorOpen','sponsorConsole','plain','team')+'</div></section>'+demoBanner();
   }else if(next==='help'){
     html=panel(t('help'),[['move','explore'],['act','tap'],['solve','hint']].map(([a,b])=>'<h3>'+t(a)+'</h3><p>'+t(b)+'</p>').join('')+btn('back','back','gold','close'));
   }else if(next==='choose'||next==='change'){
     const who=draft||{hero:0,name:''};
     html=panel(t('choose'),avatarPicker(who.hero??0,'hero')+'<label class="entry">'+dT('Display name','الاسم الظاهر')+'<input id="heroName" maxlength="22" dir="auto" autocomplete="off" placeholder="'+dT('Type a name','اكتب اسمًا')+'" value="'+impactEsc(who.name||'')+'"></label><p role="alert" id="problem"></p>'+btn('heroGo',next==='choose'?'start':'saveHero','gold','play'),'back','who-panel');
   }else if(next==='pause'){
-    html=panel(t('pause'),summary()+btn('play','resume','gold','play')+btn('resumeExit','dashboard','','star')+btn('change','change','','team')+btn('language','language','','globe')+btn('home','menu','','book'),'play');
+    html=panel(t('pause'),summary()+btn('play','resume','gold','play')+btn('resumeExit','dashboard','','star')+btn('change','change','','team')+btn('settings','settings','','gear')+btn('home','menu','','book'),'play');
   }else if(next==='dashboard'){
     html=dashboardPage();
   }else if(next==='play'){
@@ -151,20 +148,10 @@ function show(next,reset=false){
     const questTag=hasGoal?'<button type="button" class="quest" data-act="travel" title="'+t('go')+'">':'<div class="quest">';
     html=questTag+'<div class="avatar" aria-hidden="true">'+portrait(state.hero*4)+'</div><small>'+t('district')+' · '+(taleWalking()?tr(activeTale().title):reading()?tr(bookTitle):state.run?t('daily'):side>=0?t(side===sideJobs.length?'weekly':'extras'):s===endStage?t('finished'):tr(activeJob().title))+'</small><strong>'+objective()+'</strong>'+missionMeter()+(hasGoal?'</button>':'</div>')+currency();
     if(hasGoal&&!searching())html+='<button id="marker" data-act="travel" aria-label="'+objective()+'" title="'+objective()+'"><span>!</span></button>';
-    html+=dock();
+    html+='<button id="prompt" type="button" hidden data-act="travel"></button>'+dock();prompting='';
     world.start(viewStage(),state.hero,reset,false);
   }else if(tabs.includes(next)){
     html=info(next);
-  }else if(next==='dialog'||next==='reward'){
-    const win=next==='reward',night=state.stage>=4,market=!win&&state.stage%4===1;
-    if(state.stage>=8){
-      const line=storyText(),step=state.stage%4;
-      html=panel(tr(activeJob().title),(step===0?portrait(12+residentMission[Math.floor(state.stage/4)-2]):'')+'<p>'+tr(line[step===0?0:4])+'</p>'+btn('confirm',step===0?'agree':['packBread','takeSeeds','takeList','takeNotes'][Math.floor(state.stage/4)-2],'gold',step===0?'play':'bag'),'play','conversation');
-    }else if(night){
-      const image=market?'<div class="key-art" aria-hidden="true"><svg viewBox="0 0 100 100" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"><circle cx="68" cy="31" r="21"/><path d="M53 46L15 84M25 74L36 85M36 63L43 70"/></svg></div>':portrait(win?9:8);
-      html=panel(t(win?'restored':market?'market':'elder'),image+(win?receipt():'')+'<p>'+t(win?'lightStory':market?'keyFound':'favour')+'</p>'+btn('confirm',win?'next':market?'getKey':'yesLight','gold'),win?'':'play','conversation');
-    }else
-    html=panel(t(win?'reward':market?'market':'elder'),portrait(market?11:8)+(win?receipt():'')+'<p>'+t(win?'thanks':market?'crate':'request')+'</p>'+btn('confirm',win?'next':market?'take':'accept','gold')+(!market&&!win&&!state.book?.finished?bookInvite():'') ,win?'':'play','conversation');
   }else if(next==='bank'){
     resetChallenge(openJob||activeJob());html=bankPanel();
   }else if(next==='receipt'){
@@ -187,6 +174,7 @@ function show(next,reset=false){
   ui.innerHTML=html;
   if(next==='dashboard'&&prev!=='dashboard')ui.scrollTop=0;
   if(next==='bank'&&challenge.id==='chimes')challenge.answer.forEach((note,i)=>tone(330+note*66,i*.4));
+  if(talk)speechRun();
   if(next==='puzzle')paintTiles();
   if(next==='lights')drawLights();
   if(next!=='play'&&prev!==next)ui.querySelector('.cell,.amount,.entry input,.gold,.hero')?.focus({preventScroll:true});
@@ -206,7 +194,7 @@ function interact(){
   if(screen!=='play'||!world.ready())return;
   tone(494);
   if(taleWalking()){taleArrive();return}
-  if(reading()){show('ihsan');return}
+  if(reading()){meetBook(bookCurrentIndex()%2);return}
   if(state.run){resolveDaily();return}
   if(side>=0){show(state.health?'bank':'rest');return}
   if(!state.health&&state.stage>=8&&state.stage%4===2){show('rest');return}
@@ -233,14 +221,16 @@ function back(){
   else if(screen==='worldIntro')show(introReturn);
   else if(screen==='dashboard')show(demoMode?'demo':dashReturn==='pause'?'pause':'home');
   else if(screen==='change')show('pause');
+  else if(screen==='brief')briefLeave();
+  else if(screen==='guide'||screen==='settings')guideAction('guideBack');
   else if(screen==='onlineCreate'||screen==='onlineJoin')onlineAction('onlineBack');
   else if(screen==='bank'&&challenge?.book)show('ihsan');
-  else if(tabs.includes(screen)||['dialog','pause','reward','finish','puzzle','lights','bank','receipt','talk','water','rest','ihsan'].includes(screen))show('play');
+  else if(tabs.includes(screen)||['dialog','pause','reward','finish','puzzle','lights','bank','receipt','talk','bookTalk','water','rest','ihsan'].includes(screen))show('play');
   else if(['mode','circleMode','profiles','create','join','choose','help'].includes(screen))show('home');
 }
 function action(act){
   if(locked)return;
-  if(onlineAction(act)||taleAction(act)||demoAction(act)||impactAction(act)||questAction(act))return;
+  if(dialogueAction(act)||meetAction(act)||guideAction(act)||onlineAction(act)||taleAction(act)||demoAction(act)||impactAction(act)||questAction(act))return;
   if(bookAction(act)||areaAction(act)||jobAction(act))return;
   if(dashAction(act))return;
   if(screen==='lights'){
@@ -292,10 +282,10 @@ window.addEventListener('keydown',e=>{
   if(screen==='play'&&bindings[e.code]){e.preventDefault();world.keys.add(bindings[e.code]);return}
   if(e.repeat)return;
   if(e.key==='Escape')back();
+  else if(dialogueKey(e))return;
   if(e.code==='KeyE'||e.key.toLowerCase()==='e'){
-    if(screen==='play')action('travel');
+    if(screen==='play')action($('prompt')?.dataset.act&&prompting?$('prompt').dataset.act:'travel');
     else if(screen==='finish')action('play');
-    else if(['dialog','reward'].includes(screen))action('confirm');
   }
   if(screen==='tale'&&/^(Digit|Numpad)[1-3]$/.test(e.code))action('taleAnswer'+(+e.code.at(-1)-1));
   if(screen==='lights'&&/^(Digit|Numpad)[1-9]$/.test(e.code))toggleLight(+e.code.at(-1)-1);
@@ -308,6 +298,7 @@ window.addEventListener('keyup',e=>world?.keys.delete(bindings[e.code]));
 window.addEventListener('pagehide',()=>{if(screen==='play'&&world?.state){state.position=[...world.state.p];save()}});
 document.addEventListener('visibilitychange',()=>{
   if(!document.hidden)return;
+  if(voice.status==='playing')voiceToggle();
   if(screen==='play')show('pause');
   if(state.hero!==null)save();
 });

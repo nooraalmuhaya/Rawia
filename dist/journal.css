@@ -218,12 +218,6 @@ button.book-row:hover{background:#ffffff0d}
 .tale-top{display:flex;align-items:center;gap:15px;padding-inline-end:40px;margin-bottom:12px}
 .tale-top img{flex:none;width:132px;height:78px;object-fit:cover;border-radius:6px;border:1px solid #d5a35d}
 .panel .tale-top h2{margin:0;padding:0;text-align:start}
-.tale-speech{display:grid;grid-template-columns:104px 1fr;gap:18px;align-items:center;min-height:196px;margin-top:14px}
-.tale-face{align-self:end;height:176px;border-radius:8px;background:radial-gradient(ellipse at 50% 34%,#56607f,#1a2443 74%)}
-.tale-face .portrait{height:100%;width:100%}
-.tale-speech strong{color:#ffcd82}
-.tale-speech p{margin:6px 0 0;font-size:1.12rem;line-height:1.6}
-[dir=rtl] .tale-speech p{font-size:1.04rem;line-height:1.95}
 .tale-count{margin-top:14px}
 .panel .tale-question{margin:4px 0 14px;font-size:1.22rem;color:#fff0d2}
 .tale-options{display:grid;gap:9px}
@@ -299,16 +293,12 @@ button.book-row:hover{background:#ffffff0d}
  .milestones li,.members li{flex-wrap:wrap}
  .tale-panel{padding:16px 16px 20px}
  .tale-top img{width:74px;height:52px}
- .tale-speech{grid-template-columns:72px 1fr;gap:12px;align-items:start;min-height:0}
- .tale-face{height:118px;align-self:start}
  .tale-seal{width:54px;height:54px}
  .vote-result{gap:13px}
  .demo-voter{width:100%}
 }
 @media(max-height:540px) and (orientation:landscape){
  .tale-panel{width:min(800px,100%)}
- .tale-speech{min-height:0}
- .tale-face{height:118px}
  .home-hero-body{padding-top:30px}
  .avatar-pick .portrait{height:34vh}
  .menu-where{display:none}
@@ -467,3 +457,114 @@ button.quest-step:hover,button.quest-step:focus-visible{border-color:#b58850aa;b
 .online-leave{margin-top:14px;padding:12px 16px;border:1px solid #d2694f;border-radius:10px}
 .online-leave p{margin:0 0 10px}
 .online-panel .avatar-pick .portrait{height:clamp(84px,17vh,150px)}
+
+/* Conversations: a box along the bottom, with the world still in view above it */
+#ui.talking{align-items:flex-end;background:none;backdrop-filter:none;padding:0 max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.speech{position:relative;z-index:1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;width:min(980px,100%);max-height:62vh;padding:16px 22px 16px 16px;text-align:start;cursor:pointer;background:linear-gradient(170deg,#1f2d4ff5,#0e1730fa 70%);border:1px solid #e0ae68;border-radius:16px;box-shadow:inset 0 0 0 4px #111b37,inset 0 0 0 5px #d19a514f,0 14px 44px #040716a6;animation:speech .24s ease-out}
+[dir=rtl] .speech{padding:16px 16px 16px 22px}
+.speech.narrator{grid-template-columns:minmax(0,1fr);padding-inline:26px}
+@keyframes speech{from{opacity:0;transform:translateY(16px)}}
+.speech-face{width:112px;height:148px;align-self:end;overflow:hidden;border-radius:10px;border:1px solid #b5885080;background:radial-gradient(ellipse at 50% 34%,#56607f,#1a2443 74%)}
+.speech-face .portrait{height:210%;width:210%;margin:6px -55% 0;filter:none}
+.speech-body{display:flex;flex-direction:column;min-width:0;min-height:148px;overflow:auto}
+.speech-top{display:flex;align-items:center;gap:4px 12px}
+.speech-top>strong{color:#ffcd82;font-size:1.16rem;line-height:1.35}
+.speech-top>strong .icon{display:block}
+.speech-top small{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#bcc7d8}
+.speech-tools{display:flex;gap:4px;margin-inline-start:auto}
+.speech-tool{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:9px;color:#ffdca2}
+.speech-tool:hover{background:#ffffff17}
+.speech-tool b{font-size:1rem;line-height:1}
+.speech-tool[aria-pressed=false]{opacity:.55;text-decoration:line-through}
+.speech button:focus-visible{outline-offset:-3px}
+.speech-text{margin:5px 0 8px;font-size:1.2rem;line-height:1.55;color:#fff4df;overflow-wrap:anywhere}
+[dir=rtl] .speech-text{font-size:1.12rem;line-height:1.95}
+.narrator .speech-text{color:#e9dcc3;font-style:italic}
+[dir=rtl] .narrator .speech-text{font-style:normal}
+.speech-text.off{visibility:hidden}
+.unsaid{color:transparent}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.speech-foot{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px 14px;min-height:46px;margin-top:auto}
+.speech-more{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:4px 10px;border-radius:9px;color:#ffd188;font-weight:700}
+.speech-more i{width:0;height:0;border:7px solid transparent;border-top-color:currentColor;border-bottom:0;animation:more 1.1s ease-in-out infinite}
+@keyframes more{50%{transform:translateY(4px)}}
+.speech-choices{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px}
+.speech-choices .btn{min-height:46px;padding:6px 18px;font-size:1.02rem;text-align:start}
+.speech-scene{position:absolute;inset:0;overflow:hidden;background:#101932 center/cover;animation:scene 14s ease-out both}
+.speech-scene.ilm{background-image:linear-gradient(0deg,#080e26c7,transparent 60%),url(art/world-ilm.png)}
+.speech-scene.ard{background-image:linear-gradient(0deg,#080e26c7,transparent 60%),url(art/world-ard.png)}
+.speech-scene.jar{background-image:linear-gradient(0deg,#080e26c7,transparent 60%),url(art/world-jar.png)}
+@keyframes scene{from{transform:scale(1.07)}to{transform:none}}
+.speech-figure{position:absolute;inset-inline:0;bottom:200px;height:min(46vh,380px);filter:drop-shadow(0 14px 14px #03061688)}
+.speech-figure .portrait{width:100%;height:100%;filter:none}
+.speech-figure.happy{animation:happy .5s ease-in-out 2}
+.speech-figure.surprised{animation:happy .36s ease-out 1}
+.speech-figure.sad{transform:rotate(1.6deg) translateY(6px)}
+@keyframes happy{50%{transform:translateY(-12px)}}
+#prompt{position:absolute;left:50%;bottom:calc(max(15px,env(safe-area-inset-bottom)) + 100px);transform:translateX(-50%);display:flex;align-items:center;gap:10px;min-height:46px;max-width:calc(100% - 32px);padding:6px 18px;border:1px solid #e0ae68;border-radius:24px;background:#101932f2;color:#fff0d2;font-weight:700;box-shadow:0 4px 15px #0a102360;animation:fadein .18s}
+#prompt[hidden]{display:none}
+#prompt:active{scale:none}
+#prompt kbd{display:grid;place-items:center;min-width:26px;height:26px;border-radius:6px;background:#ffcf80;color:#3b2317;font:bold 15px var(--latin)}
+@keyframes fadein{from{opacity:0}}
+@media(pointer:coarse){#prompt kbd{display:none}}
+
+/* Rewards before a challenge, the rewards guide and settings */
+.reward-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:10px 0;padding:0;list-style:none}
+.reward-chips li{display:flex;align-items:center;gap:8px;min-height:38px;padding:4px 14px;border:1px solid #b5885080;border-radius:9px;background:#0c1530;color:#ffe9c4;font-weight:700}
+.reward-chips .icon{color:#ffcf80}
+.reward-chips .contribution .icon{color:#8ee9da}
+.speech .reward-chips{margin:0;margin-inline-end:auto;justify-content:flex-start}
+.ihsan-book .reward-chips{justify-content:flex-start}
+.coin-dot{flex:none;display:inline-block;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 36% 32%,#fff0b4,#f3b23f 58%,#b26f1c);box-shadow:inset 0 0 0 2px #a9661d80}
+.panel p.reward-done{color:#8ee9da;font-weight:700}
+#ui .row-text .reward-line{display:block;margin-top:2px;color:#ffd188;font-size:.84rem;line-height:1.45}
+.panel p.brief-hearts{display:flex;gap:10px;align-items:flex-start;margin:12px 0 0;text-align:start;font-size:.95rem;color:#d7e2f0}
+.brief-hearts .icon{flex:none;margin-top:2px;color:#ff8f9c}
+.panel.guide{width:min(640px,100%)}
+.guide-list{margin:0;padding:0;list-style:none;text-align:start}
+.guide-list li{display:flex;gap:14px;padding:11px 0;border-top:1px solid #ffffff1c}
+.guide-list li:first-child{border-top:0}
+.guide-ico{flex:none;display:grid;place-items:center;width:34px;height:34px;color:#ffcf80}
+.guide-list strong{color:#ffe1a7}
+.panel .guide-list p{margin:3px 0 0;font-size:.96rem;line-height:1.5}
+[dir=rtl] .panel .guide-list p{line-height:1.8}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:50px;padding:6px 4px;border-bottom:1px solid #ffffff1c;text-align:start}
+.set-row b{min-width:62px;padding:3px 10px;border-radius:14px;background:#ffffff14;color:#c9d2e2;text-align:center;font-size:.92rem}
+.set-row[aria-checked=true] b{background:#15534f;color:#c8fff2}
+.set-row:disabled{opacity:.5;cursor:default}
+.set-lang{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 18px}
+.set-lang button{min-height:48px;border:1px solid #b5885080;border-radius:9px;font-weight:700}
+.set-lang button[aria-pressed=true]{background:#ffcf80;color:#3b2317}
+.set-volume{display:flex;align-items:center;gap:16px;min-height:54px;text-align:start}
+.set-volume input{flex:1;min-width:0;height:32px;accent-color:#ffcf80}
+.panel p.set-note{margin:6px 0 0;font-size:.92rem;color:#bcc7d8}
+
+@media(max-width:560px){
+ #ui.talking{padding:0 8px max(8px,env(safe-area-inset-bottom))}
+ .speech,[dir=rtl] .speech{display:block;padding:12px;max-height:60vh;overflow:auto}
+ .speech.narrator{padding-inline:16px}
+ .speech-face{float:inline-start;width:60px;height:78px;margin:0 0 4px;margin-inline-end:12px}
+ .speech-body{display:block;min-height:0;overflow:visible}
+ .speech-foot{clear:both}
+ .speech-top{flex-wrap:wrap}
+ .speech-top small{display:none}
+ .speech-tools{gap:0}
+ .speech-text{font-size:1.1rem}
+ .speech-choices{flex:1 1 100%;display:flex;gap:8px}
+ .speech-choices .btn{flex:1 1 42%;padding:5px 10px;font-size:1rem;text-align:center}
+ .speech .reward-chips{flex:1 1 100%;justify-content:center;gap:6px}
+ .speech .reward-chips li{min-height:30px;padding:1px 9px;font-size:.92rem}
+ [dir=rtl] .speech-text{font-size:1.05rem;line-height:1.8}
+ .speech-figure{bottom:250px;height:36vh}
+ #prompt{bottom:calc(max(15px,env(safe-area-inset-bottom)) + 84px)}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .speech,[dir=rtl] .speech{max-height:58vh;padding:9px 12px;gap:12px}
+ .speech-face{width:62px;height:82px;align-self:start}
+ .speech-body{min-height:0}
+ .speech-text,[dir=rtl] .speech-text{font-size:1rem;line-height:1.5;margin:2px 0 4px}
+ .speech-tool{height:36px}
+ .speech-figure{bottom:38vh;height:56vh}
+ #prompt{bottom:62px}
+}
+@media(prefers-reduced-motion:reduce){.speech,.speech-scene,.speech-figure,.speech-more i,#prompt{animation:none!important}}
