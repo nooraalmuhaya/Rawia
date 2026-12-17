@@ -47,4 +47,31 @@ for(const lang of [0,1]){
  for(const html of [currency(),receipt(),bookPayoutText(payout),guidePage(),info('bag'),dashProfilePage(),rewardChips({difficulty:'easy'}),dashHome(),circleSharedView(circleOf())]){assert(!/coins?\\b(?!")|عملات|عملة/i.test(html.replace(/class="[^"]*"/g,'')),html.slice(0,200));assert(!/undefined|NaN/.test(html))}
 }
 `);
-console.log('Demo flow: missions feed the weekly theme and funding passed.');
+
+// 2. Roles come from the signed-in person, and nobody approves their own Circle.
+run(`
+const org=sub=>'orgConfirm:'+encodeURIComponent(sub.id);
+const report=(club,names)=>{const people=names.map(n=>join(club,n)),sub=impactSubmission(weekKey(),true,club);people.forEach(p=>{sub.members[impactMemberKey(p)]={challenges:['x','y']};sub.votes[impactMemberKey(p)]='i1'});sub.ideas.push({id:'i1',by:'m:a',name:'',text:'Idea'});sub.chosen='i1';sub.report={what:'Done',helpers:2,beneficiaries:3,photo:''};return sub};
+const hers=report('NOOR',['Amal','huda']),other=report('SOUQ',['Celine']);
+// Signed out, or as a player, every console leads to the sign-in page.
+action('sponsorOpen');assert.equal(screen,'login');clean();action(org(other));assert.equal(impactDb().verifications.length,0);
+action('session:player:'+journey.profiles[2].id);assert.equal(screen,'dashboard');assert.equal(state.name,'Celine');
+action('sponsorOpen');assert.equal(screen,'login');screen='sponsor';action(org(other));action('sponsorLaunch');assert.equal(impactDb().verifications.length,0);assert.equal(impactDb().campaigns.length,1);
+// The wrong role is refused even when the action is sent directly.
+for(const who of ['mariam','daniel']){action('session:'+who);assert.equal(screen,'sponsor');clean();action(org(other));assert.equal(impactDb().verifications.length,0,who);assert(!ui.innerHTML.includes('orgConfirm'))}
+action('session:daniel');action('sponsorRole:organiser');assert(!ui.innerHTML.includes('orgConfirm'),'there is no role switch');
+// Huda is in NOOR, so she sees the report without buttons and cannot decide in any way.
+action('session:huda');clean();assert(ui.innerHTML.includes(org(other)));assert(!ui.innerHTML.includes(org(hers)));
+for(const act of [org(hers),'orgReturn:'+encodeURIComponent(hers.id),'orgAdopt:NOOR'])action(act);
+assert.equal(impactDb().verifications.length,0);assert(!hers.returned);assert(!impactCircleRow('NOOR').organiser);
+action('session:faris');action(org(hers));assert.equal(impactDb().verifications.length,1,'another organiser may confirm');
+// Membership can also be declared, and it releases an earlier adoption.
+action('orgAdopt:SOUQ');action('orgMine:SOUQ');action(org(other));assert.equal(impactDb().verifications.length,1);assert.equal(impactCircleRow('SOUQ').organiser,'');
+action('session:huda');action(org(other));assert.equal(impactDb().verifications.length,2);
+// Staff see their console on the main menu, not the player's buttons. The choice survives a reload.
+action('home');assert(ui.innerHTML.includes('data-act="sponsorOpen"')&&!ui.innerHTML.includes('data-act="begin"'));
+for(const lang of [0,1]){state.lang=lang;for(const who of ['huda','mariam','daniel']){action('session:'+who);clean();action('sessionOpen');clean()}}
+assert.equal(JSON.parse(stored['rawiya.session.v1']).user,'daniel');
+action('sessionOut');assert.equal(screen,'home');assert(ui.innerHTML.includes('data-act="begin"'));
+`);
+console.log('Demo flow: missions feed the weekly theme and funding, and role locks passed.');

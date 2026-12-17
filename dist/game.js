@@ -130,9 +130,10 @@ function show(next,reset=false){
   else if(['profiles','mode','circleMode','create','join'].includes(next)){
     html=setupPage(next);
   }else if(next==='home'){
-    html='<section class="menu">'+title()+'<div class="actions">'+(state.hero===null?'':btn('begin','resumeJourney','gold','play')+'<p class="menu-where">'+escapeText(playerName(state))+' · '+dashNext().place+'</p>')+
+    html='<section class="menu">'+title()+'<div class="actions">'+(sessionStaff()?btn('sponsorOpen','myConsole','gold',sessionUser().role==='sponsor'?'star':'team')+'<p class="menu-where">'+escapeText(tr(sessionUser().name))+' · '+tr(sessionRole(sessionUser()).label)+'</p>':
+      (state.hero===null?'':btn('begin','resumeJourney','gold','play')+'<p class="menu-where">'+escapeText(playerName(state))+' · '+dashNext().place+'</p>')+
       (state.hero===null?'':btn('dashboard','dashboard','','star'))+
-      btn('mode','fresh',state.hero===null?'gold':'','play')+(journey.profiles.length>1?btn('profiles','switchUser','','team'):'')+btn('settings','settings','plain','gear')+btn('help','help','plain','book')+btn('sponsorOpen','sponsorConsole','plain','team')+'</div></section>'+demoBanner();
+      btn('mode','fresh',state.hero===null?'gold':'','play')+(journey.profiles.length>1?btn('profiles','switchUser','','team'):''))+btn('settings','settings','plain','gear')+btn('help','help','plain','book')+btn('sessionOpen','signIn','plain','team')+'</div></section>'+demoBanner();
   }else if(next==='help'){
     html=panel(t('help'),[['move','explore'],['act','tap'],['solve','hint']].map(([a,b])=>'<h3>'+t(a)+'</h3><p>'+t(b)+'</p>').join('')+btn('back','back','gold','close'));
   }else if(next==='choose'||next==='change'){

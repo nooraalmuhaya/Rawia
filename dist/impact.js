@@ -344,7 +344,7 @@ function legacyScore(club){
 }
 
 // ------------------------------------------------------------- Interface
-const impactScreens=['impactQuiz','sponsor'];
+const impactScreens=['impactQuiz','sponsor','login'];
 let impactMode='week',impactStep=null,impactWeekOpen='',impactLegacyOpen='',impactQuiz=null,impactOwner=null,impactPhoto='',impactDrafts={};
 const impactWeek=()=>impactWeekOpen||weekKey();
 const ibtn=(act,text,style='ghost',symbol='')=>'<button class="dash-btn '+style+'" data-act="'+act+'">'+(symbol?dashIcon(symbol):'')+'<span>'+text+'</span></button>';
@@ -474,7 +474,7 @@ function impactVerifiedView(week){
  const sub=impactSubmission(week),sure=sub&&impactVerification(sub.id);
  if(!sure)return '<p>'+(impactCanReach(4,week)
   ?dT('Your report is with the organiser. The sponsor’s pledge unlocks only after they confirm the activity.','تقريركم لدى الجهة المنظمة. لا يُفتح تعهّد الراعي إلا بعد تأكيدها للنشاط.')
-  :dT('A mosque or university organiser confirms your activity here, after your Circle sends its report.','هنا تؤكد جهة منظمة من مسجد أو جامعة نشاطكم بعد أن ترسل حلقتكم التقرير.'))+'</p>'+inote(dT('In this demo, open Sponsor console on the main menu and choose Organiser.','في هذه النسخة التجريبية، افتح «بوابة الرعاة» من القائمة الرئيسية واختر «الجهة المنظمة».'));
+  :dT('A mosque or university organiser confirms your activity here, after your Circle sends its report.','هنا تؤكد جهة منظمة من مسجد أو جامعة نشاطكم بعد أن ترسل حلقتكم التقرير.'))+'</p>'+iactions(ibtn('sessionOpen',dT('Switch user','بدّل المستخدم'),'ghost','profile'))+inote(dT('In this demo, sign in as an organiser who is not in your Circle.','في هذه النسخة التجريبية، سجّل الدخول بصفة جهة منظمة ليست من حلقتكم.'));
  const entries=impactDb().ledger.filter(e=>e.record===sub.id);
  return '<div class="impact-pills">'+dashPill(dT('Verified','موثّق'),'shield','teal')+dashPill(dashNum(sure.at.slice(0,10)),'clock','gold')+'</div><p>'+dT('Confirmed by ','أكّدته ')+impactEsc(impactNamed(impactOrganisers,sure.by))+'</p>'+impactReportView(sub)+entries.map(impactUnlockLine).join('')+
   (entries.length?'':inote(dT('Your impact is documented. No sponsor budget was available for it.','أثركم موثّق، ولم تكن هناك ميزانية متاحة من راعٍ لدعمه.')));
@@ -560,7 +560,7 @@ function impactTab(){
   '<div class="dash-filter-pills impact-choices" role="group" aria-label="'+dT('Weekly Impact sections','أقسام أثر الأسبوع')+'">'+modes.map(([id,label])=>'<button data-act="impactMode:'+id+'" class="'+(impactMode===id?'on':'')+'" aria-pressed="'+(impactMode===id)+'">'+label+'</button>').join('')+'</div></div><div class="impact-grid">'+pages[impactMode]()+'</div>';
 }
 function impactPage(next){
- if(next==='sponsor'){ui.className='dashScreen';return sponsorPage()}
+ if(next==='sponsor'||next==='login'){ui.className='dashScreen';return next==='login'?loginPage():sponsorPage()}
  return bankPanel();
 }
 
@@ -622,6 +622,7 @@ function impactQuizAction(act){
 const impactNeed=()=>{notice(dT('Please fill in every field correctly.','يرجى ملء كل الحقول بشكل صحيح.'));tone(175);return true};
 function impactAction(act){
  if(screen==='impactQuiz'&&impactQuizAction(act))return true;
+ if(sessionAction(act))return true;
  if(/^(sponsor|org|charity)/.test(act))return sponsorAction(act);
  if(act==='dashImpact'){
   if(state.hero===null){show('mode');return true}

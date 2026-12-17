@@ -83,7 +83,7 @@ for(const theme of impactThemes){
  for(const j of jobs){assert(!bank[j.id]);assert(j.answer.length);if(j.kind==='allocate')assert.equal(j.items.length,j.answer.length);if(j.kind==='match')assert.equal(j.items.length,6)}
 }
 `);
-for(const file of ['impact','sponsor']){
+for(const file of ['impact','sponsor','session']){
  const text=read(file);
  assert(!/d[T]\('[^']*'\)/.test(text),'missing Arabic in '+file);
  for(const [,en,ar] of text.matchAll(/dT\('((?:[^'\\]|\\.)*)','((?:[^'\\]|\\.)*)'\)/g)){
@@ -137,16 +137,16 @@ action('impactStep3');clean();put('impactWhat','Cooked');put('impactHelpers','0'
 put('impactHelpers','4');action('impactReport');assert.equal(sub.report.beneficiaries,9);assert.equal(impactStep,4);clean();
 assert.equal(impactDb().ledger.length,0);
 let demo=campaignUnlock(impactDb().campaigns[0],impactRecords());assert.equal(demo.unlocked,0);assert.equal(demo.pending,38);
-action('home');action('sponsorOpen');assert.equal(screen,'sponsor');clean();
-action('sponsorRole:organiser');clean();assert(!ui.innerHTML.includes('<img src=x'));
-action('orgAdopt:JAR');action('orgPick1');action('orgConfirm:'+encodeURIComponent(sub.id));assert.equal(impactDb().verifications.length,0,'only the adopting organiser may confirm');
-action('orgPick0');action('orgReturn:'+encodeURIComponent(sub.id));assert(sub.returned);
+action('home');action('sponsorOpen');assert.equal(screen,'login');clean();
+action('session:huda');clean();assert(!ui.innerHTML.includes('<img src=x'));
+action('orgAdopt:JAR');action('session:faris');action('orgConfirm:'+encodeURIComponent(sub.id));assert.equal(impactDb().verifications.length,0,'only the adopting organiser may confirm');
+action('session:huda');action('orgReturn:'+encodeURIComponent(sub.id));assert(sub.returned);
 be(b);assert(ui.innerHTML.includes('impactReport'));put('impactWhat','Cooked and delivered');put('impactHelpers','4');put('impactBenefit','9');action('impactReport');
-action('home');action('sponsorOpen');action('sponsorRole:organiser');
+action('home');action('sponsorOpen');action('session:huda');
 action('orgConfirm:'+encodeURIComponent(sub.id));action('orgConfirm:'+encodeURIComponent(sub.id));
 assert.equal(impactDb().verifications.length,1);assert.equal(impactDb().ledger.length,1);assert.equal(impactDb().ledger[0].amount,38);
-action('sponsorRole:charity');clean();action('charityPick1');action('charityDeliver:'+encodeURIComponent(impactDb().ledger[0].id));assert.equal(impactDb().ledger[0].deliveredAt,'');
-action('charityPick0');action('charityDeliver:'+encodeURIComponent(impactDb().ledger[0].id));assert(impactDb().ledger[0].deliveredAt);
+action('session:idris');clean();action('charityDeliver:'+encodeURIComponent(impactDb().ledger[0].id));assert.equal(impactDb().ledger[0].deliveredAt,'');
+action('session:mariam');action('charityDeliver:'+encodeURIComponent(impactDb().ledger[0].id));assert(impactDb().ledger[0].deliveredAt);
 be(a);assert(ui.innerHTML.includes('RM 38'));clean();
 // Later play never changes a confirmed amount.
 sub.members['m:late']={challenges:['x','y']};assert.equal(campaignUnlock(impactDb().campaigns[0],impactRecords()).unlocked,38);delete sub.members['m:late'];
@@ -167,11 +167,11 @@ assert.equal(JSON.stringify(legacyScore('JAR')),'{"approved":1,"reached":1,"sess
 be(a);impactLegacyOpen='malaysia';action('impactMode:legacy');
 put('impactDate','2099-01-01');put('impactPlace','Campus mosque');put('impactExpected','30');action('impactSessionSave');
 const project=impactLegacyProject('malaysia');assert(project.session);clean();
-action('home');action('sponsorOpen');action('sponsorRole:organiser');action('orgConfirm:'+encodeURIComponent(project.id));assert.equal(legacyScore('JAR').sessions,0,'a future session cannot be confirmed');
+action('home');action('sponsorOpen');action('session:huda');action('orgConfirm:'+encodeURIComponent(project.id));assert.equal(legacyScore('JAR').sessions,0,'a future session cannot be confirmed');
 project.session.date='2026-01-01';action('orgConfirm:'+encodeURIComponent(project.id));assert.equal(legacyScore('JAR').sessions,1);assert.equal(impactDb().ledger.length,2);
 
 // Campaign form, duplicate, end, sample data and reports.
-action('sponsorRole:sponsor');action('sponsorNew');clean();
+action('session:daniel');action('sponsorNew');clean();
 const form=(values)=>Object.entries(values).forEach(([k,v])=>put('sponsor'+k,v));
 form({Name:'=HYPERLINK("x")',Company:'Invented Co',Goal:'A goal',Seats:'10',Cap:'0',Learn:'1',Share:'1',Activity:'1',Charity:'books',Season:'ramadan'});
 action('sponsorLaunch');assert.equal(impactDb().campaigns.length,1);
@@ -196,7 +196,7 @@ for(const lang of [0,1])for(const p of [a,c]){
  for(const mode of ['week','record','support','legacy']){action('impactMode:'+mode);clean()}
  action('impactMode:week');for(let i=0;i<5;i++){action('impactStep'+i);clean()}
  action('impactStep0');action('impactLegacyPlay');clean();back();assert.equal(screen,'dashboard');back();assert.equal(screen,'home');
- action('sponsorOpen');for(const role of ['sponsor','organiser','charity']){action('sponsorRole:'+role);clean()}
+ action('sponsorOpen');for(const who of ['daniel','huda','mariam']){action('session:'+who);clean()}
  back();assert.equal(screen,'home');
  action('dashboard');action('dashHome');clean();back();
 }

@@ -8,7 +8,7 @@ const sponsorSeasons=[
  {id:'school',label:bi('Back to school','العودة إلى المدرسة')},
  {id:'flood',label:bi('Flood season','موسم الفيضانات')}
 ];
-let sponsorRole='sponsor',sponsorCampaign='',sponsorForm=false,sponsorThemes=impactThemes.map(theme=>theme.id),orgId='mosque',charityId='kitchen';
+let sponsorCampaign='',sponsorForm=false,sponsorThemes=impactThemes.map(theme=>theme.id);
 const sponsorMonth=()=>impactNow().slice(0,7);
 const sponsorChosen=()=>impactDb().campaigns.find(c=>c.id===sponsorCampaign)||impactDb().campaigns.at(-1);
 
@@ -156,44 +156,52 @@ function sponsorDashboard(){
  icard(dT('BUSINESS MODEL','نموذج العمل'),dT('How Rawiya could earn income','كيف يمكن لراوية أن تحقق دخلًا'),'<p>'+dT('Possible income comes from organisation subscriptions and campaign management fees. Donation money is always kept separate and transparent.','قد يأتي الدخل من اشتراكات المؤسسات ورسوم إدارة الحملات. أما أموال التبرعات فتبقى دائمًا منفصلة وواضحة.')+'</p>')+
  icard(dT('HONEST NOTE','توضيح'),dT('What is new here','ما الجديد هنا'),'<p>'+dT('Participation-based funding and matched giving already exist, and Rawiya does not claim to have invented them. What is new is combining them with group Islamic learning and reviewed local content.','الدعم المبني على المشاركة والتبرع المماثل نموذجان موجودان من قبل، ولا تدّعي راوية ابتكارهما. الجديد هو الجمع بينهما وبين التعلّم الإسلامي الجماعي والمحتوى المحلي المُراجَع.')+'</p>','wide');
 }
-const sponsorChoice=(act,list,current,label)=>'<div class="dash-filter-pills impact-choices impact-wide" role="group" aria-label="'+label+'">'+list.map((x,i)=>'<button data-act="'+act+i+'" class="'+(x.id===current?'on':'')+'" aria-pressed="'+(x.id===current)+'">'+tr(x.label)+'</button>').join('')+'</div>';
-function organiserPage(){
+function organiserPage(user){
+ const orgId=user.org,own=club=>sessionOwnCircle(club,user),ownNote=()=>inote(dT('This is your own Circle. An organiser from another group must confirm it.','هذه حلقتك. يجب أن تؤكدها جهة منظمة أخرى.'),'lock');
  const db=impactDb(),mine=club=>{const by=impactCircleRow(club).organiser;return !by||by===orgId};
  const rows=db.submissions.filter(r=>!r.sample&&mine(r.circle)&&!impactVerification(r.id));
  const reports=rows.filter(r=>r.type==='weekly'&&r.report&&!r.returned),sessions=rows.filter(r=>r.type==='legacy'&&r.session),items=db.submissions.filter(r=>r.type==='legacy-item'&&r.status==='pending');
- const clubs=[...new Set(journey.profiles.map(p=>p.club).filter(Boolean))];
+ const clubs=[...new Set([...journey.profiles.map(p=>p.club),...db.submissions.filter(r=>!r.sample).map(r=>r.circle)].filter(Boolean))];
  const empty=text=>'<p>'+text+'</p>';
- return sponsorChoice('orgPick',impactOrganisers,orgId,dT('Choose an organiser','اختر جهة منظمة'))+
- icard(dT('CONFIRM ACTIVITIES','توثيق الأنشطة'),dashNum(reports.length)+' '+dT('waiting','بالانتظار'),reports.length?reports.map(r=>{
+ return icard(dT('CONFIRM ACTIVITIES','توثيق الأنشطة'),dashNum(reports.length)+' '+dT('waiting','بالانتظار'),reports.length?reports.map(r=>{
   const id=encodeURIComponent(r.id);
-  return '<div class="impact-item"><h3><bdi>'+impactEsc(r.circle)+'</bdi> · '+tr(impactTheme(r.theme).title)+'</h3><blockquote class="impact-quote" dir="auto">'+impactEsc(r.ideas.find(x=>x.id===r.chosen)?.text||'')+'</blockquote>'+impactReportView(r)+iactions(ibtn('orgConfirm:'+id,dT('Confirm activity','أكّد النشاط'),'gold','shield'),ibtn('orgReturn:'+id,dT('Ask for more detail','اطلب تفاصيل أكثر')))+'</div>';
+  return '<div class="impact-item"><h3><bdi>'+impactEsc(r.circle)+'</bdi> · '+tr(impactTheme(r.theme).title)+'</h3><blockquote class="impact-quote" dir="auto">'+impactEsc(r.ideas.find(x=>x.id===r.chosen)?.text||'')+'</blockquote>'+impactReportView(r)+(own(r.circle)?ownNote():iactions(ibtn('orgConfirm:'+id,dT('Confirm activity','أكّد النشاط'),'gold','shield'),ibtn('orgReturn:'+id,dT('Ask for more detail','اطلب تفاصيل أكثر'))))+'</div>';
  }).join(''):empty(dT('Circle reports will appear here when they are ready to confirm.','ستظهر تقارير الحلقات هنا عندما تصبح جاهزة للتوثيق.')),'main')+
  icard(dT('CIRCLES','الحلقات'),dT('Adopt a Circle','تبنَّ حلقة'),(clubs.length?clubs.map(club=>{
-  const row=impactCircleRow(club),id=encodeURIComponent(club);
-  return '<div class="impact-line"><div><strong><bdi>'+impactEsc(club)+'</bdi></strong><small>'+dashNum(impactMembers(club).length+' / 5')+(row.organiser?' · '+impactNamed(impactOrganisers,row.organiser):'')+'</small></div>'+(row.organiser?(row.organiser===orgId?dashPill(dT('Adopted','متبنّاة'),'check','teal'):''):ibtn('orgAdopt:'+id,dT('Adopt','تبنَّ'),'ghost small'))+'</div>';
- }).join(''):empty(dT('There are no Circles on this browser yet.','لا توجد حلقات على هذا المتصفح بعد.')))+iactions(ibtn('create',t('create'),'ghost','plus'))+inote(dT('After you adopt a Circle, only you can confirm its activities.','بعد أن تتبنى حلقة، لا يستطيع غيرك توثيق أنشطتها.')))+
+  const row=impactCircleRow(club),id=encodeURIComponent(club),size=impactMembers(club).length;
+  return '<div class="impact-line"><div><strong><bdi>'+impactEsc(club)+'</bdi></strong><small>'+[size?dashNum(size+' / 5'):'',row.organiser?impactNamed(impactOrganisers,row.organiser):''].filter(Boolean).join(' · ')+'</small></div>'+(own(club)?dashPill(dT('Your Circle','حلقتك'),'lock','coral'):row.organiser?(row.organiser===orgId?dashPill(dT('Adopted','متبنّاة'),'check','teal'):''):'<div class="dash-actions">'+ibtn('orgAdopt:'+id,dT('Adopt','تبنَّ'),'ghost small')+ibtn('orgMine:'+id,dT('I am a member','أنا عضو فيها'),'ghost small')+'</div>')+'</div>';
+ }).join(''):empty(dT('There are no Circles on this browser yet.','لا توجد حلقات على هذا المتصفح بعد.')))+inote(dT('After you adopt a Circle, only you can confirm its activities. You can never confirm a Circle you belong to.','بعد أن تتبنى حلقة، لا يستطيع غيرك توثيق أنشطتها. ولا يمكنك أبدًا توثيق حلقة تنتمي إليها.')))+
  icard(dT('SHARING SESSIONS','جلسات المشاركة'),dT('Confirm a session','أكّد جلسة'),sessions.length?sessions.map(r=>{
   const ready=r.session.date<=today();
-  return '<div class="impact-item"><h3><bdi>'+impactEsc(r.circle)+'</bdi> · <span dir="auto">'+impactEsc(r.session.place)+'</span></h3><p>'+dashNum(r.session.date)+' · '+dashNum(r.session.expected)+' '+dT('expected','متوقعون')+'</p>'+(ready?iactions(ibtn('orgConfirm:'+encodeURIComponent(r.id),dT('Confirm it was held','أكّد إقامتها'),'gold','shield')):inote(dT('You can confirm it on or after its date.','يمكنك تأكيدها في يومها أو بعده.'),'clock'))+'</div>';
+  return '<div class="impact-item"><h3><bdi>'+impactEsc(r.circle)+'</bdi> · <span dir="auto">'+impactEsc(r.session.place)+'</span></h3><p>'+dashNum(r.session.date)+' · '+dashNum(r.session.expected)+' '+dT('expected','متوقعون')+'</p>'+(own(r.circle)?ownNote():ready?iactions(ibtn('orgConfirm:'+encodeURIComponent(r.id),dT('Confirm it was held','أكّد إقامتها'),'gold','shield')):inote(dT('You can confirm it on or after its date.','يمكنك تأكيدها في يومها أو بعده.'),'clock'))+'</div>';
  }).join(''):empty(dT('Planned sessions will appear here.','ستظهر الجلسات المخطط لها هنا.')),'main')+
- icard(dT('LEGACY QUESTIONS','أسئلة الأثر الممتد'),dT('Review a question','راجع سؤالًا'),items.length?items.map(r=>impactItemReview(r,'org')).join(''):empty(dT('Questions written by Circles will appear here.','ستظهر هنا الأسئلة التي تكتبها الحلقات.')));
+ icard(dT('LEGACY QUESTIONS','أسئلة الأثر الممتد'),dT('Review a question','راجع سؤالًا'),items.length?items.map(r=>own(r.circle)?'<div class="impact-item"><p dir="auto">'+impactEsc(r.prompt[0])+'</p>'+ownNote()+'</div>':impactItemReview(r,'org')).join(''):empty(dT('Questions written by Circles will appear here.','ستظهر هنا الأسئلة التي تكتبها الحلقات.')));
 }
-function charityPage(){
- const samples=impactDb().campaigns.filter(c=>c.sample).map(c=>c.id),rows=impactDb().ledger.filter(e=>e.charity===charityId&&!samples.includes(e.campaign));
- return sponsorChoice('charityPick',impactPartners,charityId,dT('Choose a charity partner','اختر شريكًا خيريًا'))+
- icard(dT('FUNDED ACTIVITIES','الأنشطة المدعومة'),dT('Confirm delivery','أكّد التسليم'),rows.length?rows.map(e=>'<div class="impact-line"><div><strong>'+impactRm(e.amount)+' · <bdi>'+impactEsc(e.sponsor)+'</bdi></strong><small>'+dT('Verified by ','أكّدته ')+impactNamed(impactOrganisers,e.verifiedBy)+' · '+dashNum(e.at.slice(0,10))+'</small></div>'+(e.deliveredAt?dashPill(dT('Delivered','سُلّم')+' '+dashNum(e.deliveredAt.slice(0,10)),'check','teal'):ibtn('charityDeliver:'+encodeURIComponent(e.id),dT('It happened. Mark as delivered','تم النشاط. سجّل التسليم'),'teal small','check'))+'</div>').join(''):'<p>'+dT('Pledges for your organisation will appear here after an organiser confirms an activity.','ستظهر التعهّدات المخصصة لجهتكم هنا بعد أن تؤكد جهة منظمة أحد الأنشطة.')+'</p>','wide')+charityHarvests();
+function charityPage(user){
+ const charityId=user.org,samples=impactDb().campaigns.filter(c=>c.sample).map(c=>c.id),rows=impactDb().ledger.filter(e=>e.charity===charityId&&!samples.includes(e.campaign));
+ return icard(dT('FUNDED ACTIVITIES','الأنشطة المدعومة'),dT('Confirm delivery','أكّد التسليم'),rows.length?rows.map(e=>'<div class="impact-line"><div><strong>'+impactRm(e.amount)+' · <bdi>'+impactEsc(e.sponsor)+'</bdi></strong><small>'+dT('Verified by ','أكّدته ')+impactNamed(impactOrganisers,e.verifiedBy)+' · '+dashNum(e.at.slice(0,10))+'</small></div>'+(e.deliveredAt?dashPill(dT('Delivered','سُلّم')+' '+dashNum(e.deliveredAt.slice(0,10)),'check','teal'):ibtn('charityDeliver:'+encodeURIComponent(e.id),dT('It happened. Mark as delivered','تم النشاط. سجّل التسليم'),'teal small','check'))+'</div>').join(''):'<p>'+dT('Pledges for your organisation will appear here after an organiser confirms an activity.','ستظهر التعهّدات المخصصة لجهتكم هنا بعد أن تؤكد جهة منظمة أحد الأنشطة.')+'</p>','wide')+charityHarvests();
 }
 // Harvest projects chosen by Circles. The partner moves them to Sent and Confirmed.
 function charityHarvests(){
  const rows=Object.values(journey.circles||{}).flatMap(c=>c.harvests.filter(h=>h.project));
  return icard(dT('HARVEST PROJECTS','مشاريع الحصاد'),dT('Update the impact record','حدّث سجل الأثر'),'<div class="impact-pills">'+dashSimulated()+'</div>'+(rows.length?rows.map(h=>'<div class="impact-line"><div><strong>'+impactRm(h.amount)+' · '+dTr(impactProject(h.project).title)+'</strong><small><bdi>'+impactEsc(h.id)+'</bdi> · '+dTr(impactProject(h.project).partner)+'</small></div>'+(h.status==='confirmed'?harvestPill(h):ibtn('charityHarvest:'+encodeURIComponent(h.id),h.status==='committed'?dT('Mark as sent','سجّله مُرسَلًا'):dT('Confirm with evidence','أكّده مع إثبات'),'teal small',h.status==='committed'?'arrow':'check'))+'</div>').join(''):'<p>'+dT('Projects chosen by Circles will appear here.','ستظهر هنا المشاريع التي تختارها الحلقات.')+'</p>'),'wide');
 }
+// The role comes from the signed-in person. There is no way to change it on this page.
 function sponsorPage(){
- const roles=[['sponsor',dT('Sponsor','الراعي')],['organiser',dT('Organiser','الجهة المنظمة')],['charity',dT('Charity partner','الشريك الخيري')]];
- const body=sponsorRole==='organiser'?organiserPage():sponsorRole==='charity'?charityPage():sponsorForm?sponsorFormPage():sponsorDashboard();
- return '<section class="dashboard" aria-label="'+t('sponsorConsole')+'"><div class="dash-bg" aria-hidden="true"></div><header class="dash-top"><span class="dash-brand-mark"><img src="'+(state.lang?'art/rawiya-ar.svg':'art/rawiya-en.svg')+'" alt="Rawiya"></span><div class="dash-top-actions"><button class="dash-chipbtn" data-act="language">'+dashIcon('globe')+'<span>'+(state.lang?'English':'العربية')+'</span></button><button class="dash-exitbtn" data-act="home" aria-label="'+dT('Main menu','القائمة الرئيسية')+'">'+dashIcon('exit')+'<span>'+dT('Main menu','القائمة الرئيسية')+'</span></button></div></header>'+
- '<main class="impact-console"><div class="dash-page-head"><div><p class="dash-kicker">'+dashIcon('hands')+'<span>'+dT('IMPACT CAMPAIGNS','حملات الأثر')+'</span></p><h1>'+t('sponsorConsole')+'</h1><p class="dash-sub">'+dT('Fund learning that leads to documented community action.','ادعم تعلّمًا يقود إلى عمل مجتمعي موثّق.')+'</p><div class="impact-pills">'+dashSimulated()+dashPill(dT('Pledges only, no payments','تعهّدات فقط دون مدفوعات'),'shield','gold')+'</div></div>'+
- '<div class="dash-filter-pills impact-choices" role="group" aria-label="'+dT('Choose your role','اختر دورك')+'">'+roles.map(([id,label])=>'<button data-act="sponsorRole:'+id+'" class="'+(id===sponsorRole?'on':'')+'" aria-pressed="'+(id===sponsorRole)+'">'+label+'</button>').join('')+'</div></div><div class="impact-grid">'+body+'</div></main></section>';
+ const user=sessionStaff();
+ if(!user)return loginPage();
+ const [kicker,heading,sub,body]={
+  organiser:[dT('ORGANISER','الجهة المنظمة'),dT('Confirm what really happened','أكّد ما حدث فعلًا'),dT('Your confirmation is what unlocks sponsor funding.','تأكيدك هو ما يفتح تمويل الراعي.'),organiserPage],
+  charity:[dT('CHARITY PARTNER','الشريك الخيري'),dT('Show where the support went','بيّن أين وصل الدعم'),dT('Record each delivery so the sponsor can see the result.','سجّل كل عملية تسليم ليرى الراعي النتيجة.'),charityPage],
+  sponsor:[dT('IMPACT CAMPAIGNS','حملات الأثر'),t('sponsorConsole'),dT('Fund learning that leads to documented community action.','ادعم تعلّمًا يقود إلى عمل مجتمعي موثّق.'),()=>sponsorForm?sponsorFormPage():sponsorDashboard()]
+ }[user.role];
+ return consoleShell(t('sponsorConsole'),kicker,heading,sub,body(user),moneyNote());
+}
+// One frame for sign-in and every console.
+function consoleShell(label,kicker,heading,sub,body,top=''){
+ const user=sessionUser(),who=user?'<div class="login-now"><span class="row-ico">'+dashIcon(sessionRole(user).icon)+'</span><span class="row-text"><strong><bdi>'+escapeText(tr(user.name))+'</bdi> · '+tr(sessionRole(user).label)+'</strong><small>'+sessionOrg(user)+'</small></span>'+(screen==='login'?'':ibtn('sessionOpen',dT('Switch user','بدّل المستخدم'),'ghost small','profile'))+'</div>':'';
+ return '<section class="dashboard" aria-label="'+label+'"><div class="dash-bg" aria-hidden="true"></div>'+demoBanner()+'<header class="dash-top"><span class="dash-brand-mark"><img src="'+(state.lang?'art/rawiya-ar.svg':'art/rawiya-en.svg')+'" alt="Rawiya"></span><div class="dash-top-actions"><button class="dash-chipbtn" data-act="language">'+dashIcon('globe')+'<span>'+(state.lang?'English':'العربية')+'</span></button><button class="dash-exitbtn" data-act="home" aria-label="'+dT('Main menu','القائمة الرئيسية')+'">'+dashIcon('exit')+'<span>'+dT('Main menu','القائمة الرئيسية')+'</span></button></div></header>'+
+ '<main class="impact-console">'+top+'<div class="dash-page-head"><div><p class="dash-kicker">'+dashIcon('hands')+'<span>'+kicker+'</span></p><h1>'+heading+'</h1><p class="dash-sub">'+sub+'</p></div>'+who+'</div><div class="impact-grid">'+body+'</div></main></section>';
 }
 const sponsorFields=['Name','Company','Goal','Seats','Cap','Learn','Share','Activity','Charity','Season'];
 function sponsorLaunch(){
@@ -212,10 +220,14 @@ function sponsorLaunch(){
 }
 function sponsorAction(act){
  const [name,raw='']=act.split(':'),id=decodeURIComponent(raw),digit=Number(name.match(/\d+$/)?.[0]??-1);
- if(name==='sponsorOpen'){tone(392);sponsorForm=false;show('sponsor');ui.scrollTop=0;impactPull();return true}
+ if(name==='sponsorOpen'){tone(392);sponsorForm=false;show(sessionStaff()?'sponsor':'login');ui.scrollTop=0;impactPull();return true}
  if(screen!=='sponsor')return false;
  tone(392);
- if(name==='sponsorRole'){sponsorRole=['sponsor','organiser','charity'].includes(id)?id:'sponsor';sponsorForm=false;impactRedraw(true);return true}
+ // Each action belongs to one role. The check is here, not only in what is drawn.
+ const user=sessionStaff(),needs=name.startsWith('org')?'organiser':name.startsWith('charity')?'charity':'sponsor';
+ if(user?.role!==needs){notice(dT('Your role cannot do this.','دورك لا يسمح بهذا الإجراء.'));impactRedraw(true);return true}
+ const orgId=user.org,charityId=user.org,ownCircle=club=>sessionOwnCircle(club,user);
+ const refuseOwn=()=>{notice(dT('You cannot decide for your own Circle.','لا يمكنك اتخاذ القرار بشأن حلقتك.'));tone(175);return true};
  if(name==='sponsorLaunch')return sponsorLaunch();
  if(name==='sponsorReport'){sponsorReport(sponsorChosen());return true}
  if(name==='sponsorPick')sponsorCampaign=id;
@@ -236,14 +248,20 @@ function sponsorAction(act){
   if(!c.closedAt&&!c.sample){c.closedAt=impactNow();impactTouch(c);impactSave()}
  }else if(name==='sponsorSample'){sponsorLoadSample();impactSave()}
  else if(name==='sponsorSampleOff'){sponsorRemoveSample();impactSave()}
- else if(/^orgPick\d$/.test(name))orgId=impactOrganisers[digit]?.id||orgId;
- else if(/^charityPick\d$/.test(name))charityId=impactPartners[digit]?.id||charityId;
- else if(name==='orgAdopt'){
+ else if(name==='orgMine'){
+  // Membership is declared once and stays. Their organisation also lets go of the Circle.
+  const row=impactCircleRow(id,true);
+  row.staff=[...new Set([...(row.staff||[]),user.id])];
+  if(row.organiser===orgId)row.organiser='';
+  impactTouch(row);impactSave();
+ }else if(name==='orgAdopt'){
+  if(ownCircle(id))return refuseOwn();
   const row=impactCircleRow(id,true);
   if(!row.organiser){row.organiser=orgId;impactTouch(row);impactSave()}
  }else if(name==='orgConfirm'||name==='orgReturn'){
   const row=impactRow(id),by=row&&impactCircleRow(row.circle).organiser;
   if(!row||(by&&by!==orgId)||impactVerification(id))return true;
+  if(ownCircle(row.circle))return refuseOwn();
   if(name==='orgReturn'){if(row.type==='weekly'&&row.report){row.returned=true;impactTouch(row);impactSave()}}
   else if(row.type!=='legacy'||(row.session&&row.session.date<=today())){
    const entries=impactConfirm(row,orgId);
@@ -255,6 +273,7 @@ function sponsorAction(act){
   }
  }else if(name==='orgItemApprove'||name==='orgItemReject'){
   const item=impactRow(id);
+  if(item&&ownCircle(item.circle))return refuseOwn();
   if(item?.status==='pending'){item.status=name==='orgItemApprove'?'approved':'rejected';item.reviewedBy=orgId;impactTouch(item);impactSave()}
  }else if(name==='charityHarvest'){
   const c=Object.values(journey.circles||{}).find(x=>x.harvests.some(y=>y.id===id)),h=c?.harvests.find(x=>x.id===id);

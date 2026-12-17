@@ -18,7 +18,7 @@ try{
   await page.route(/^https?:/,r=>r.abort());
   const act=id=>page.locator('[data-act="'+id+'"]:visible').first().click();
   const fits=async name=>{
-   const wide=await page.evaluate(()=>{const view=document.documentElement.clientWidth;return [...document.querySelectorAll('#ui .impact-grid *,#ui .dash-page-head *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&!e.closest('.impact-scroll')&&(r.right>view+1||r.left<-1)}).map(e=>e.tagName+'.'+e.className).slice(0,4)});
+   const wide=await page.evaluate(()=>{const view=document.documentElement.clientWidth;return [...document.querySelectorAll('#ui .impact-grid *,#ui .dash-page-head *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&!e.closest('.impact-scroll')&&!e.ownerSVGElement&&(r.right>view+1||r.left<-1)}).map(e=>e.tagName+'.'+e.className).slice(0,4)});
    assert.deepEqual(wide,[],name+' is wider than '+width);
   };
   const shot=async name=>{await fits(name);await page.screenshot({path:'test-results/impact-'+name+width+'.png'})};
@@ -48,10 +48,10 @@ try{
   await page.fill('#impactWhat','We cooked and delivered dinner.');await page.fill('#impactHelpers','4');await page.fill('#impactBenefit','6');await act('impactReport');
   const size=await page.evaluate(()=>impactSubmission(weekKey()).report.photo.length);assert(size>1000&&size<=300*1024);
   // A reload keeps everything, and Escape leads back.
-  await page.reload();await act('sponsorOpen');await act('sponsorRole:organiser');await shot('organiser');
+  await page.reload();await act('sessionOpen');await shot('login');await act('session:huda');await shot('organiser');
   await act('orgConfirm:'+encodeURIComponent(await page.evaluate(()=>impactSubmission(weekKey()).id)));
-  await act('sponsorRole:charity');await shot('charity');
-  await act('sponsorRole:sponsor');await act('sponsorNew');await shot('form');await act('sponsorCancel');
+  await act('sessionOpen');await act('session:mariam');await shot('charity');
+  await act('sessionOpen');await act('session:daniel');await act('sponsorNew');await shot('form');await act('sponsorCancel');
   await act('sponsorSample');await full('sponsor');
   const [download,popup]=await Promise.all([page.waitForEvent('download'),context.waitForEvent('page'),act('sponsorReport')]);
   await popup.waitForLoadState();assert((await popup.textContent('h1')).includes('Knowledge for Good'));
@@ -59,7 +59,8 @@ try{
   if(width===1366)await popup.screenshot({path:'test-results/impact-report.png',fullPage:true});
   await popup.close();await act('sponsorSampleOff');
   await page.keyboard.press('Escape');await page.locator('.menu').waitFor();
-  await act('dashboard');await act('dashMyImpact');await act('dashImpact');await full('verified');
+  assert.equal(await page.locator('[data-act=dashboard]').count(),0,'a sponsor has no player menu');
+  await act('sessionOpen');await page.locator('[data-act^="session:player"]').first().click();await act('dashMyImpact');await act('dashImpact');await full('verified');
   await act('impactMode:record');await shot('record');await act('impactMode:legacy');await full('legacy');
   await act('impactLegacyPlay');await page.keyboard.press('Escape');await page.locator('.impact-grid').waitFor();
   await page.keyboard.press('Escape');await page.locator('.menu').waitFor();
