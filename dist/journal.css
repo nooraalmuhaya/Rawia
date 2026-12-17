@@ -242,7 +242,9 @@ button.book-row:hover{background:#ffffff0d}
 /* Presenter demo */
 .demo-banner{position:relative;z-index:31;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 16px;width:100%;padding:8px 16px;background:repeating-linear-gradient(135deg,#4b2039,#4b2039 14px,#5b2945 14px,#5b2945 28px);color:#ffeccb;font-size:.92rem;line-height:1.4}
 .demo-banner button{min-height:36px;padding:4px 14px;border:1px solid #ffd188;border-radius:7px;font-weight:700}
-.home>.demo-banner{position:absolute;inset-inline:0;bottom:0}
+.home>.demo-banner{position:fixed;inset-inline:0;bottom:0}
+#ui.home:has(>.demo-banner){padding-bottom:64px}
+@media(max-width:500px){#ui.home:has(>.demo-banner){padding-bottom:108px}}
 .demo-no{display:inline-grid;place-items:center;width:30px;height:30px;margin-inline-end:10px;border-radius:50%;background:#ffcf80;color:#3b2317;font-size:1rem}
 .demo-members li{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:11px 0;border-bottom:1px solid #ffffff14}
 .demo-members label{flex:1;min-width:150px}

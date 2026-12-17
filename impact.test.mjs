@@ -83,7 +83,7 @@ for(const theme of impactThemes){
  for(const j of jobs){assert(!bank[j.id]);assert(j.answer.length);if(j.kind==='allocate')assert.equal(j.items.length,j.answer.length);if(j.kind==='match')assert.equal(j.items.length,6)}
 }
 `);
-for(const file of ['impact','sponsor','session']){
+for(const file of ['impact','sponsor','session','showcase']){
  const text=read(file);
  assert(!/d[T]\('[^']*'\)/.test(text),'missing Arabic in '+file);
  for(const [,en,ar] of text.matchAll(/dT\('((?:[^'\\]|\\.)*)','((?:[^'\\]|\\.)*)'\)/g)){

@@ -128,7 +128,7 @@ function impactThemeFor(week=weekKey()){
 // ---------------------------------------------------------- Shared store
 // Campaigns, Circle work, confirmations and pledges live apart from profiles.
 // The store is written only after an Impact action, never while loading.
-const impactKey=demoMode?'rawiya.demo.impact.v1':'rawiya.impact.v1';
+const impactKey=demoMode?'rawiya.demo.impact.v1':showcaseMode?'rawiya.showcase.impact.v1':'rawiya.impact.v1';
 const impactTables=['campaigns','submissions','verifications','ledger'];
 let impactData=null;
 const impactSeed=()=>({version:1,submissions:[],verifications:[],ledger:[],campaigns:[{
@@ -416,7 +416,7 @@ function impactCreditLine(){
  if(!c||!payout||c.payout!==payout)return '';
  const theme=impactTheme(c.theme),need=theme.learn.length;
  return '<div class="impact-credit"><p>'+dT('This mission counts toward this week’s theme: ','تُحتسب هذه المهمة ضمن موضوع هذا الأسبوع: ')+'<strong>'+impactEsc(tr(theme.title))+'</strong> · '+tr(impactSteps[0].label)+' '+dashNum(Math.min(c.learned,need)+' / '+need)+'</p>'+
-  (c.added>0?'<p>'+dT('Sponsor funding added: ','تمويل الراعي المضاف: ')+'<strong>'+impactRm(c.added)+'</strong></p>':'')+impactLive()+'</div>';
+  (c.added>0?'<p>'+dT('Sponsor funding added: ','تمويل الراعي المضاف: ')+'<strong>'+impactRm(c.added)+'</strong></p>':'')+impactLive()+labelButton('dashImpact',dT('See this week’s theme','اعرض موضوع هذا الأسبوع'),'','team')+'</div>';
 }
 function impactTracker(current,done){
  return '<div class="impact-steps" role="group" aria-label="'+dT('Five steps to documented impact','خمس خطوات نحو أثر موثّق')+'">'+impactSteps.map((step,i)=>
@@ -649,7 +649,8 @@ function impactAction(act){
  if(/^(sponsor|org|charity)/.test(act))return sponsorAction(act);
  if(act==='dashImpact'){
   if(state.hero===null){show('mode');return true}
-  impactStep=null;impactWeekOpen='';tone(392);impactRedraw(true,'dashboard');impactPull();return true;
+  if(clearFinishedTale())save();
+  impactStep=null;impactWeekOpen='';impactMode='week';tone(392);impactRedraw(true,'dashboard');impactPull();return true;
  }
  if(!act.startsWith('impact'))return false;
  tone(392);
@@ -760,15 +761,27 @@ function impactDraw(paint){
  ctx.fillText('SAMPLE · نموذج',240,309);
  return paper.toDataURL('image/jpeg',.72);
 }
+// Four scenes: a meal, a reading evening, planting, and food boxes.
 const impactSampleBoard=(tone=0)=>impactDraw(ctx=>{
+ const scene=tone%4;
  ctx.fillStyle=['#f2c98a','#a9d3c4','#e9b7a0'][tone%3];ctx.fillRect(0,0,480,320);
  ctx.fillStyle='#8a4b30';ctx.fillRect(30,190,420,22);ctx.fillRect(60,212,18,74);ctx.fillRect(402,212,18,74);
  [80,160,240,320,400].forEach((x,i)=>{
-  ctx.fillStyle=['#1f6f70','#c4703f','#6b3b5c'][(i+tone)%3];ctx.beginPath();ctx.arc(x,168,27,0,Math.PI);ctx.fill();ctx.fillRect(x-27,160,54,9);
-  ctx.fillStyle='#fff8e6';ctx.beginPath();ctx.ellipse(x,160,27,7,0,0,Math.PI*2);ctx.fill();
-  ctx.strokeStyle='#fff8e6';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x,140);ctx.quadraticCurveTo(x+12,124,x,108);ctx.stroke();
+  const colour=['#1f6f70','#c4703f','#6b3b5c'][(i+tone)%3];ctx.fillStyle=colour;
+  if(scene===0){
+   ctx.beginPath();ctx.arc(x,168,27,0,Math.PI);ctx.fill();ctx.fillRect(x-27,160,54,9);
+   ctx.fillStyle='#fff8e6';ctx.beginPath();ctx.ellipse(x,160,27,7,0,0,Math.PI*2);ctx.fill();
+   ctx.strokeStyle='#fff8e6';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x,140);ctx.quadraticCurveTo(x+12,124,x,108);ctx.stroke();
+  }else if(scene===1){
+   ctx.fillRect(x-24,112,48,78);ctx.fillStyle='#fff8e6';ctx.fillRect(x-14,126,28,6);ctx.fillRect(x-14,138,28,6);ctx.fillRect(x+18,116,4,70);
+  }else if(scene===2){
+   ctx.fillRect(x-20,158,40,32);ctx.fillStyle='#2f7a45';
+   for(const [dx,dy] of [[-14,-10],[14,-10],[0,-28]]){ctx.beginPath();ctx.ellipse(x+dx,150+dy,13,18,0,0,Math.PI*2);ctx.fill()}
+  }else{
+   ctx.fillStyle='#c79a5f';ctx.fillRect(x-30,136,60,54);ctx.fillStyle=colour;ctx.fillRect(x-5,136,10,54);ctx.fillRect(x-30,136,60,6);
+  }
  });
- ctx.fillStyle='#1b2440';ctx.font='bold 26px sans-serif';ctx.textAlign='center';ctx.direction='ltr';ctx.fillText('Community meal',240,58);
+ ctx.fillStyle='#1b2440';ctx.font='bold 26px sans-serif';ctx.textAlign='center';ctx.direction='ltr';ctx.fillText(['Community meal','Reading evening','Planting day','Food boxes'][scene],240,58);
 });
 const impactSampleReceipt=(amount,date,from)=>impactDraw(ctx=>{
  ctx.fillStyle='#cdb994';ctx.fillRect(0,0,480,320);ctx.fillStyle='#fffdf6';ctx.fillRect(96,14,288,266);
@@ -811,7 +824,7 @@ async function impactAccount(){
  return roles?.length?{cloud,...roles[0]}:null;
 }
 async function impactPush(){
- if(!window.rawiyaCloud)return;
+ if(!window.rawiyaCloud||showcaseMode)return;
  try{
   const account=await impactAccount();
   if(!account)return;
@@ -836,7 +849,7 @@ async function impactPush(){
  }catch(error){console.warn('Impact sync is offline',error)}
 }
 async function impactPull(){
- if(impactPulled||!window.rawiyaCloud)return;
+ if(impactPulled||!window.rawiyaCloud||showcaseMode)return;
  impactPulled=true;
  try{
   const account=await impactAccount();

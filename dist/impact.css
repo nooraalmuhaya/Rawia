@@ -75,7 +75,7 @@
 .impact-live .dash-pill{white-space:normal}
 .impact-credit{margin:10px 0;text-align:center}
 .impact-credit p{margin:5px 0!important;font-size:.95rem!important}
-.money-note{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 14px;padding:8px 14px;border:1px dashed #e0a7c6;border-radius:8px;background:#43213a;color:#ffe3f1;font-weight:700;font-size:.9rem;line-height:1.4}
+.money-note{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 16px!important;padding:8px 14px;border:1px dashed #e0a7c6;border-radius:8px;background:#43213a;color:#ffe3f1;font-weight:700;font-size:.9rem;line-height:1.4}
 .money-note .d-ico{flex:none;width:18px;height:18px}
 .home-live{display:block;width:100%;margin:0 0 16px;padding:12px 16px;border:1px solid var(--d-line);border-radius:10px;background:rgba(22,19,20,.42);color:var(--d-text);text-align:start}
 .home-live .impact-live{margin-bottom:0}
@@ -102,3 +102,4 @@
 .proof-none{display:grid;place-items:center;height:150px;border-radius:8px;background:rgba(105,77,43,.2);color:var(--d-dim)}
 .proof figcaption{margin-top:8px;color:var(--d-text);font-size:.84rem;line-height:1.55;overflow-wrap:anywhere}
 .impact-table td:first-child{white-space:nowrap}
+.impact-line .dash-pill{white-space:normal;max-width:100%}

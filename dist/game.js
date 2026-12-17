@@ -312,8 +312,9 @@ for(const p of journey.profiles){defaults(p);clearFinishedTale(p)}
   for(const p of journey.profiles){memberKey(p);circleOf(p)}
   for(const id of older)circleUnlock(journey.circles[id]);
 }
+showcaseStart();
 restoreSide();
-show(demoMode?'demo':'home');
+show(demoMode?'demo':showcaseMode&&!sessionUser()?'login':'home');
 onlineRefresh();
 
 // A move toggles the selected lamp and its orthogonal neighbours.

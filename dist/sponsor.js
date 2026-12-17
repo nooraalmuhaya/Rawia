@@ -64,7 +64,7 @@ const sponsorReceipts=campaign=>sponsorMetrics(campaign).ledger.filter(e=>e.rece
  .map(e=>({...e.receipt,pledge:e.amount,charity:impactNamed(impactPartners,e.charity)}));
 const sponsorLedgerRows=campaign=>[...sponsorMetrics(campaign).ledger].sort((a,b)=>b.at.localeCompare(a.at)).map(e=>[e.at.slice(0,10),e.amount,impactNamed(impactPartners,e.charity),impactNamed(impactOrganisers,e.verifiedBy),e.receipt?.date||(e.deliveredAt?e.deliveredAt.slice(0,10):dT('Not yet','ليس بعد')),e.receipt?e.receipt.amount:'–']);
 const sponsorLedgerHead=()=>[dT('Released','تاريخ الفتح'),'RM',dT('Charity partner','الشريك الخيري'),dT('Verified by','أكّدته'),dT('Delivered','تاريخ التسليم'),dT('Receipt (RM)','الإيصال (RM)')];
-const sponsorBanner=campaign=>campaign.sample?dT('SAMPLE DATA. These results are invented for the demo.','بيانات نموذجية. هذه النتائج مختلقة لأغراض العرض.'):dT('Demo data. Amounts are pledges, not payments.','بيانات تجريبية. المبالغ تعهّدات وليست مدفوعات.');
+const sponsorBanner=campaign=>t('simulatedMoney')+'. '+(campaign.sample||showcaseMode?dT('SAMPLE DATA. These results are invented for the demo.','بيانات نموذجية. هذه النتائج مختلقة لأغراض العرض.'):dT('Demo data. Amounts are pledges, not payments.','بيانات تجريبية. المبالغ تعهّدات وليست مدفوعات.'));
 function sponsorCsv(campaign){
  // A leading quote stops spreadsheets from running user text as a formula.
  const cell=value=>{const text=String(value);return '"'+(/^[=+\-@\t\r]/.test(text)?"'":'')+text.replaceAll('"','""')+'"'};
@@ -155,7 +155,7 @@ function sponsorFormPage(){
 }
 function sponsorDashboard(){
  const db=impactDb(),campaign=sponsorChosen();
- const manage=iactions(ibtn('sponsorNew',dT('New campaign','حملة جديدة'),'gold','plus'),db.campaigns.some(c=>c.sample)?ibtn('sponsorSampleOff',dT('Remove sample data','أزل البيانات النموذجية')):ibtn('sponsorSample',dT('Load sample data','حمّل بيانات نموذجية')));
+ const manage=iactions(ibtn('sponsorNew',dT('New campaign','حملة جديدة'),'gold','plus'),showcaseMode?'':db.campaigns.some(c=>c.sample)?ibtn('sponsorSampleOff',dT('Remove sample data','أزل البيانات النموذجية')):ibtn('sponsorSample',dT('Load sample data','حمّل بيانات نموذجية')));
  const pick='<div class="dash-filter-pills impact-choices impact-wide" role="group" aria-label="'+dT('Choose a campaign','اختر حملة')+'">'+db.campaigns.map(c=>'<button data-act="sponsorPick:'+encodeURIComponent(c.id)+'" class="'+(c===campaign?'on':'')+'" aria-pressed="'+(c===campaign)+'"><bdi>'+impactEsc(c.name)+'</bdi></button>').join('')+'</div>';
  const m=sponsorMetrics(campaign),result=campaignUnlock(campaign,impactRecords(db)),used=campaign.cap?Math.round(result.unlocked/campaign.cap*100):0;
  const status=campaign.closedAt?dashPill(dT('Ended','انتهت'),'','coral'):dashPill(dT('Active','نشطة'),'check','teal');

@@ -27,7 +27,7 @@ const onlineErrors={
  offline:bi('Could not reach the Circle. Check your connection and try again.','تعذّر الوصول إلى الحلقة. تحقق من اتصالك وحاول مجددًا.'),
  other:bi('Something went wrong on the server. Try again soon.','حدث خطأ في الخادم. حاول مجددًا بعد قليل.')
 };
-const onlineReady=()=>!demoMode&&Boolean(window.rawiyaCloud);
+const onlineReady=()=>!demoMode&&!showcaseMode&&Boolean(window.rawiyaCloud);
 // connected: the live channel is open. here: ids of the members who are online now.
 const online={uid:'',channel:null,topic:'',connected:false,here:new Set(),sending:false,retry:0,timer:0,busy:false,leaving:false,again:false};
 const onlineOwner=()=>journey.profiles.find(p=>p.online);

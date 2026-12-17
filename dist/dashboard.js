@@ -182,7 +182,7 @@ function dashHome(){
   '<button class="home-strip" data-act="dashMyImpact"><span class="home-strip-head">'+dashIcon('hands')+'<strong>'+dT('What we helped create','ما ساهمنا في صنعه')+'</strong></span>'+
    (latest?'<span class="home-impact">'+dashIcon(impactProject(latest.project).icon)+'<span><strong>'+dTr(impactProject(latest.project).title)+'</strong><small>'+dT('Harvests completed: ','الحصاد المكتمل: ')+totals.milestones+'</small></span>'+harvestPill(latest)+'</span>':
     '<span class="home-impact empty">'+dashIcon('gift')+'<span><small>'+dT('Missions earn Circle points. Enough points unlock a Harvest, and your Circle chooses a project to support.','تمنحك المهام نقاطًا للحلقة، والنقاط تفتح الحصاد، ثم تختار حلقتك مشروعًا تدعمه.')+'</small></span></span>')+
-   '<span class="home-strip-foot"><span>'+dT('Sponsor funding unlocked','تمويل الراعي الذي فُتح')+' '+dashSimulated()+'</span><strong>'+impactRm(totals.funding)+'</strong></span></button></div>';
+   '<span class="home-strip-foot"><span>'+dT('Sponsor funding unlocked','تمويل الراعي الذي فُتح')+' '+dashSimulated()+'</span><strong>'+impactRm(totals.funding)+'</strong></span></button></div>'+moneyNote();
 }
 
 // -------------------------------------------------------------------- Journey
@@ -394,7 +394,7 @@ function dashboardPage(){
   '<button class="dash-iconbtn" data-act="audio" aria-label="'+t('audio')+'" aria-pressed="'+state.sound+'">'+dashIcon(state.sound?'sound':'mute')+'</button>'+
   '<button class="dash-chipbtn" data-act="language">'+dashIcon('globe')+'<span>'+(state.lang?'English':'العربية')+'</span></button>'+
   '<button class="dash-exitbtn" data-act="home" aria-label="'+t('menu')+'">'+dashIcon('exit')+'<span>'+dT('Main menu','القائمة الرئيسية')+'</span></button></div></header>'+
-  '<main class="dash-main book-main '+dashTab+'" id="dash-main">'+content+'</main></section>';
+  '<main class="dash-main book-main '+dashTab+'" id="dash-main">'+(['dashCircle','dashMyImpact','dashImpact'].includes(dashTab)?moneyNote():'')+content+'</main></section>';
 }
 function dashShow(tab,top=true){
  const from=dashReturn,inside=screen==='dashboard',place=ui.scrollTop;

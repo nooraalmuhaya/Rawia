@@ -21,7 +21,7 @@ const sessionPeople=[
  {id:'salma',role:'charity',org:'relief',name:bi('Salma','سلمى')},
  {id:'daniel',role:'sponsor',org:'',name:bi('Daniel','دانيال')}
 ];
-const sessionKey=demoMode?'rawiya.demo.session.v1':'rawiya.session.v1';
+const sessionKey=demoMode?'rawiya.demo.session.v1':showcaseMode?'rawiya.showcase.session.v1':'rawiya.session.v1';
 // Read every time, so a change of user in another tab takes effect here at once.
 function sessionUser(){
  let id='';
@@ -52,13 +52,14 @@ function loginPage(){
   return '<section class="dash-card impact-card login-role"><h2>'+dashIcon(role.icon)+tr(role.label)+'</h2><p>'+tr(role.does)+'</p><div class="login-cards">'+cards+'</div></section>';
  };
  return consoleShell(t('signIn'),dT('DEMO SIGN-IN','دخول تجريبي'),dT('Who is using Rawiya?','من يستخدم راوية؟'),dT('Pick a person. You will see only what their role allows.','اختر شخصًا، وسترى ما يسمح به دوره فقط.'),
-  sessionRoles.map(group).join('')+'<div class="impact-wide">'+inote(dT('This is a demo without passwords. The choice is kept in this browser.','هذا عرض تجريبي بلا كلمات مرور، ويُحفظ الاختيار في هذا المتصفح.'),'shield')+(now?iactions(ibtn('sessionOut',dT('Sign out','تسجيل الخروج'))):'')+'</div>');
+  (demoMode?'':icard(dT('PRESENTING?','هل تقدّم عرضًا؟'),showcaseMode?dT('The demo is loaded','حُمّل العرض'):dT('Fill the app with one click','املأ التطبيق بنقرة واحدة'),'<p>'+dT('A campaign called Knowledge for Good with RM 5,000 and 500 seats, three Circles, confirmed activities and delivery receipts. Your own saves stay as they are.','حملة «المعرفة من أجل الخير» بميزانية RM 5,000 و500 مقعد، وثلاث حلقات، وأنشطة موثّقة وإيصالات تسليم. يبقى حفظك الخاص كما هو.')+'</p><div class="impact-pills">'+moneyPill()+'</div>'+iactions(ibtn('sessionLoad',showcaseMode?dT('Start the demo again','ابدأ العرض من جديد'):dT('Load demo','حمّل العرض'),showcaseMode?'ghost':'gold','play')),'wide'))+sessionRoles.map(group).join('')+'<div class="impact-wide">'+inote(dT('This is a demo without passwords. The choice is kept in this browser.','هذا عرض تجريبي بلا كلمات مرور، ويُحفظ الاختيار في هذا المتصفح.'),'shield')+(now?iactions(ibtn('sessionOut',dT('Sign out','تسجيل الخروج'))):'')+'</div>');
 }
 function sessionAction(act){
  if(!act.startsWith('session'))return false;
  tone(392);
  if(act==='sessionOpen'){show('login');ui.scrollTop=0;return true}
  if(act==='sessionOut'){sessionSet('');show('home');return true}
+ if(act==='sessionLoad'||act==='sessionClear'){showcaseLoad(act==='sessionLoad');return true}
  const [,who='',profile='']=act.split(':');
  if(who==='player'){
   if(!sessionSet('player'))return true;

@@ -2,6 +2,9 @@
 // Numeric fields in rewards are independent. Week keys are Mondays in UTC.
 // The demo route (#demo) keeps its own saves, so a presentation can never touch a real journey.
 const demoMode=typeof location!=='undefined'&&/[#?&]demo\b/.test(location.hash+location.search);
+// "Load demo" (showcase.js) also has its own saves. The flag is read once, when the page opens.
+const showcaseFlag='rawiya.showcase.v1';
+const showcaseMode=!demoMode&&(()=>{try{return JSON.parse(localStorage.getItem(showcaseFlag))?.showcase===true}catch{return false}})();
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 // Turns on once saved journeys are loaded. Until then nothing is credited to a Circle.
 let journeyLive=false,harvestNews=false;
@@ -78,7 +81,7 @@ function jot(p,type,id,reward){
   p.journal.push(entry);
   if(p.journal.length>240)p.journal.splice(0,p.journal.length-240);
 }
-const profilesKey=demoMode?'rawiya.demo.profiles.v1':'rawiya.al-jar.profiles.v2';
+const profilesKey=demoMode?'rawiya.demo.profiles.v1':showcaseMode?'rawiya.showcase.profiles.v1':'rawiya.al-jar.profiles.v2';
 const backupKey=profilesKey+'.backup';
 function readJourney(key){
   try{
@@ -96,7 +99,7 @@ function loadJourney(){
       data.profiles.forEach(p=>{if(!p.seeded)p.carried=p.contribution||0;rollover(p)});
       return data;
     }
-    if(demoMode)return {profiles:[],active:-1};
+    if(demoMode||showcaseMode)return {profiles:[],active:-1};
     const old=JSON.parse(localStorage.getItem('rawiya.al-jar.web.v1'));
     if(old&&[0,1].includes(old.hero)&&Number.isInteger(old.stage)){
       const p=player(old.hero,old.lang===0?0:1,old.sound!==false);

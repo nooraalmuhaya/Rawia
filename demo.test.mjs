@@ -138,4 +138,51 @@ action('session:faris');action('orgConfirm:'+encodeURIComponent(two.id));assert.
 state=a;action('session:player:'+a.id);assert(ui.innerHTML.includes('Your participation unlocked')&&ui.innerHTML.includes('RM 55'));
 for(const lang of [0,1]){state.lang=lang;action('session:daniel');clean();assert(!/undefined|NaN/.test(sponsorReportHtml(c)+sponsorCsv(c)))}
 `);
-console.log('Demo flow: missions feed the weekly theme and funding, role locks, evidence, receipts, custom themes and milestones passed.');
+
+// 5. "Load demo" fills its own storage, plays through, and leaves real saves untouched.
+for(const lang of [0,1]){
+ const stored=run(`const p=join('HOME','Real');state.lang=${lang};save();impactSave();action('sessionOpen');assert(ui.innerHTML.includes('sessionLoad'));clean();action('sessionLoad')`);
+ const real=()=>JSON.stringify(Object.entries(stored).filter(([k])=>!k.includes('showcase')).sort()),before=real();
+ run(`
+ assert(showcaseMode);assert.equal(screen,'login');assert.equal(state.lang,${lang});clean();assert(ui.innerHTML.includes('demo-banner'));
+ assert.equal(journey.profiles.length,4);const c=impactDb().campaigns[0];
+ assert.equal(impactDb().campaigns.length,1);assert.equal(c.name,'Knowledge for Good');assert.equal(c.cap,5000);assert.equal(c.seats,500);
+ const m=sponsorMetrics(c),r=campaignUnlock(c,impactRecords());
+ assert.equal(new Set(impactDb().submissions.map(x=>x.circle)).size,3);assert.equal(m.verifiedActivities,10);assert.equal(m.used,r.unlocked);assert(r.unlocked>1500&&r.unlocked<4000);
+ assert.equal(m.participants,13);assert(m.retention>90);assert.equal(m.organisations,1);assert.equal(impactDb().ledger.filter(e=>e.receipt).length,9);assert.equal(impactDb().ledger.filter(e=>!e.deliveredAt).length,1);
+ for(const e of impactDb().ledger){assert.equal(e.amount,r.byRecord[e.record].unlocked);assert(e.at>=c.from&&e.at<=impactNow());if(e.receipt)assert(e.receipt.date<=today()&&e.receipt.amount<=e.amount)}
+ for(const who of ['daniel','mariam','faris','huda']){action('session:'+who);clean();assert(ui.innerHTML.includes('demo-banner')&&ui.innerHTML.includes(t('simulatedMoney')))}
+ assert(sponsorReportHtml(c).includes(t('simulatedMoney')));for(const name of ['NUR','CAMPUS LIGHTS','KAMPUNG'])assert(!(sponsorReportHtml(c)+sponsorCsv(c)).includes(name));
+ // The three-minute story, with the real actions.
+ const amal=journey.profiles[0],solve=()=>{const j=challenge;if(j.kind==='math')$('quantity').value=String(j.answer[0]);else if(j.kind==='match')j.answer.forEach((v,i)=>{action('pick'+i);action('pick'+v)});else if(j.kind==='allocate')j.answer.forEach((v,i)=>{for(let k=0;k<v;k++)action('pick'+(i*2+1))});else j.answer.forEach(v=>action('pick'+v));action('check')};
+ action('session:player:'+amal.id);assert.equal(state,amal);clean();
+ action('dashWorld:ard');action('taleGo:ard-pipes');assert.equal(screen,'brief');
+ finish(amal,'ard-pipes');action('dashImpact');assert.equal(impactStep??impactSuggestedStep(weekKey()),0);
+ action('impactLearn0');solve();assert(impactLearnDone(weekKey()));
+ action('impactStep1');put('impactIdea','Soup for the street');action('impactIdeaSave');action('impactVote1');action('impactStart');
+ const sub=impactSubmission(weekKey());assert(sub.chosen);
+ action('impactStep3');put('impactWhat','Cooked');put('impactHelpers','4');put('impactBenefit','12');put('impactNote','Twelve bowls');action('impactReport');clean();
+ const was=impactEarned();assert(was.pending>0);
+ action('session:huda');action('orgConfirm:'+encodeURIComponent(sub.id));assert(!impactVerification(sub.id),'her own Circle');
+ action('session:faris');action('orgConfirm:'+encodeURIComponent(sub.id));assert(impactVerification(sub.id));
+ assert.equal(impactEarned('NUR CIRCLE').unlocked,was.unlocked+was.pending);
+ const pledge=impactDb().ledger.at(-1);action('session:mariam');action('charityReceipt:'+encodeURIComponent(pledge.id));impactPhoto='data:image/jpeg;base64,QUJD';put('receiptAmount',String(pledge.amount));put('receiptDate',today());action('charityDeliver:'+encodeURIComponent(pledge.id));assert(pledge.receipt);
+ action('session:daniel');assert(ui.innerHTML.includes('Twelve bowls'));clean();
+ `,stored);
+ assert.equal(real(),before,'real saves are untouched');
+ // A reload keeps the demo where it was. Starting again resets it, and leaving restores the real app.
+ run(`assert(showcaseMode);assert.equal(sessionUser().id,'daniel');assert.equal(impactDb().ledger.length,11);action('sessionLoad')`,stored);
+ run(`assert.equal(impactDb().ledger.length,10);assert.equal(screen,'login');action('sessionClear')`,stored);
+ assert(!Object.keys(stored).some(k=>k.includes('showcase')));assert.equal(real(),before);
+ run(`assert(!showcaseMode);assert.equal(state.name,'Real');assert.equal(impactDb().submissions.length,0);assert(!demoBanner())`,stored);
+}
+// 6. Every screen that shows sponsor funding carries the label, in both languages.
+run(`
+const p=join('NOOR','Amal');
+for(const lang of [0,1]){
+ state.lang=lang;
+ for(const act of ['dashHome','dashCircle','circleView:members','circleView:shared','circleView:vote','circleView:history','dashMyImpact','actView:overview','actView:projects','actView:history','dashImpact','impactMode:week','impactMode:record','impactMode:support','impactMode:legacy','guide','session:daniel','sponsorNew','session:huda','session:mariam']){action(act);assert(ui.innerHTML.includes(t('simulatedMoney')),act);clean()}
+ const solo=join('','Solo'+lang);solo.lang=lang;for(const act of ['dashHome','dashCircle','dashMyImpact','dashImpact']){action(act);assert(ui.innerHTML.includes(t('simulatedMoney')),'solo '+act)}state=p;
+}
+`);
+console.log('Demo flow: missions feed the weekly theme, role locks, evidence, receipts, milestones, Load demo and money labels passed.');
