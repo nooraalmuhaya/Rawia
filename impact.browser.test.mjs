@@ -54,7 +54,8 @@ try{
   await act('sessionOpen');await act('session:mariam');await shot('charity');
   await page.locator('[data-act^="charityReceipt:"]').click();await act('charitySample');await page.locator('#impactPreview img').waitFor();await shot('receipt');
   await page.locator('[data-act^="charityDeliver:"]').click();assert.equal(await page.locator('[data-act^="charityReceipt:"]').count(),0);
-  await act('sessionOpen');await act('session:daniel');assert.equal(await page.locator('.proof img').count(),2,'one activity photo and one receipt');await full('evidence');await act('sponsorNew');await shot('form');await act('sponsorCancel');
+  await act('sessionOpen');await act('session:daniel');assert.equal(await page.locator('.proof img').count(),2,'one activity photo and one receipt');await full('evidence');await act('sponsorNew');await full('form');await page.fill('#sponsorTitleEn','Kind streets');await page.fill('#sponsorGoal','Warm meals for neighbours');await page.fill('#sponsorSeats','4');await act('sponsorLaunch');
+  assert((await page.locator('.impact-grid').textContent()).includes('Kind streets'));await full('campaign');
   await act('sponsorSample');await full('sponsor');
   const [download,popup]=await Promise.all([page.waitForEvent('download'),context.waitForEvent('page'),act('sponsorReport')]);
   await popup.waitForLoadState();assert((await popup.textContent('h1')).includes('Knowledge for Good'));assert((await popup.textContent('body')).includes(lang?'إيصالات التسليم':'Delivery receipts'));

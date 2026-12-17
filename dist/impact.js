@@ -252,7 +252,7 @@ function impactRecords(db=impactDb()){
   const base={id:row.id,type:row.type,circle:row.circle,theme:row.theme,week:row.week,sample:row.sample||'',
    people:people.flatMap(([key,m])=>(m.weeks||[row.week]).map(week=>({key:row.circle+'/'+key,week}))),
    group:(db.submissions.find(x=>x.type==='circle'&&x.circle===row.circle)||{}).group||''};
-  if(sure)return {...base,challenges:sure.challenges,shared:sure.shared,activity:sure.activity,beneficiaries:sure.beneficiaries,verified:true,verifiedAt:sure.at};
+  if(sure)return {...base,confirmed:sure.people,challenges:sure.challenges,shared:sure.shared,activity:sure.activity,beneficiaries:sure.beneficiaries,verified:true,verifiedAt:sure.at};
   if(row.type==='weekly'){
    const done=impactProgress(row).done;
    return {...base,challenges:people.reduce((sum,[,m])=>sum+m.challenges.length,0),shared:done[2],activity:done[3],beneficiaries:0,verified:false,verifiedAt:''};
@@ -269,11 +269,13 @@ function impactCounts(campaign,record){
 }
 // Pure. Amounts are added in whole sen so that sums stay exact. Each tier
 // needs the one before it. Nothing is unlocked until an organiser confirms;
-// until then the same amount is reported as pending. The cap always holds.
+// until then the same amount is reported as pending. Milestones add a bonus once
+// enough of the target number of people took part. The cap always holds.
 function campaignUnlock(campaign,records){
  const sen=value=>Math.max(0,Math.round((Number(value)||0)*100));
  const cap=sen(campaign.cap),byTier=[0,0,0],pendingByTier=[0,0,0],byRecord={};
- let left=cap;
+ let left=cap,next=0,bonus=0,pendingBonus=0;
+ const people=new Set(),goals=(campaign.milestones||[]).filter(m=>sen(m.bonus)>0).sort((a,b)=>a.at-b.at);
  const counted=records.filter(record=>impactCounts(campaign,record));
  const order=(a,b)=>a.verifiedAt.localeCompare(b.verifiedAt)||a.id.localeCompare(b.id);
  const run=(list,totals,field)=>{
@@ -281,14 +283,21 @@ function campaignUnlock(campaign,records){
    const learn=record.challenges>0,shared=learn&&record.shared,activity=shared&&record.activity;
    const tiers=[learn?record.challenges*sen(campaign.rateLearn):0,shared?sen(campaign.rateShare):0,activity?sen(campaign.rateActivity):0];
    const paid=tiers.map((amount,i)=>{const part=Math.min(amount,left);left-=part;totals[i]+=part;return part/100});
-   byRecord[record.id]={unlocked:0,pending:0,tiers:paid,[field]:paid.reduce((a,b)=>a+Math.round(b*100),0)/100};
+   if(learn)for(const key of record.confirmed||(record.people||[]).map(p=>p.key))people.add(key);
+   let extra=0;
+   while(next<goals.length&&campaign.seats>0&&people.size*100>=goals[next].at*campaign.seats){
+    const part=Math.min(sen(goals[next].bonus),left);
+    left-=part;extra+=part;next++;
+   }
+   if(field==='unlocked')bonus+=extra;else pendingBonus+=extra;
+   byRecord[record.id]={unlocked:0,pending:0,tiers:paid,bonus:extra/100,[field]:(paid.reduce((a,b)=>a+Math.round(b*100),0)+extra)/100};
   }
  };
  run(counted.filter(r=>r.verified).sort(order),byTier,'unlocked');
- const unlocked=cap-left,remaining=left/100;
+ const unlocked=cap-left,remaining=left/100,reached=people.size,milestones=next;
  run(counted.filter(r=>!r.verified).sort(order),pendingByTier,'pending');
  const tiers=list=>({1:list[0]/100,2:list[1]/100,3:list[2]/100});
- return {unlocked:unlocked/100,remaining,byTier:tiers(byTier),pending:pendingByTier.reduce((a,b)=>a+b)/100,pendingByTier:tiers(pendingByTier),byRecord};
+ return {unlocked:unlocked/100,remaining,byTier:tiers(byTier),bonus:bonus/100,reached,milestones,pending:(pendingByTier.reduce((a,b)=>a+b)+pendingBonus)/100,pendingByTier:tiers(pendingByTier),byRecord};
 }
 // An organiser's confirmation freezes the record and writes the pledges.
 function impactConfirm(row,organiser,at=impactNow()){
@@ -297,7 +306,7 @@ function impactConfirm(row,organiser,at=impactNow()){
  const record=impactRecords(db).find(r=>r.id===row.id);
  if(!record||!record.challenges||!record.shared||!record.activity)return [];
  db.verifications.push({id:row.id,type:row.type,circle:row.circle,theme:row.theme,week:row.week,sample:row.sample||'',
-  challenges:record.challenges,shared:true,activity:true,participants:Object.keys(row.members).length,group:record.group,
+  challenges:record.challenges,shared:true,activity:true,participants:Object.keys(row.members).length,people:[...new Set(record.people.map(p=>p.key))],group:record.group,
   beneficiaries:row.report?.beneficiaries||0,by:organiser,at});
  const records=impactRecords(db),entries=[];
  for(const campaign of db.campaigns){
@@ -305,7 +314,7 @@ function impactConfirm(row,organiser,at=impactNow()){
   const already=db.ledger.filter(e=>e.campaign===campaign.id).reduce((sum,e)=>sum+Math.round(e.amount*100),0);
   const amount=(Math.round(result.unlocked*100)-already)/100;
   if(amount<=0)continue;
-  entries.push({id:campaign.id+'|'+row.id,campaign:campaign.id,record:row.id,circle:row.circle,amount,tiers:result.byRecord[row.id]?.tiers||[],
+  entries.push({id:campaign.id+'|'+row.id,campaign:campaign.id,record:row.id,circle:row.circle,amount,tiers:result.byRecord[row.id]?.tiers||[],bonus:result.byRecord[row.id]?.bonus||0,
    sponsor:campaign.sponsor,charity:campaign.charity,at,verifiedBy:organiser,deliveredAt:'',deliveredBy:''});
  }
  db.ledger.push(...entries);
@@ -379,6 +388,16 @@ function impactJoinPrompt(){
  return '<p>'+dT('This step is for a Circle. Create one or join one to share ideas, choose together and make a real difference.','هذه الخطوة للحلقات. أنشئ حلقة أو انضم إلى واحدة لتتبادلوا الأفكار وتختاروا معًا وتصنعوا أثرًا حقيقيًا.')+'</p>'+
   iactions(ibtn('create',t('create'),'gold','circle'),ibtn('join',t('join')),ibtn('circleMode',dT('How Circles work','كيف تعمل الحلقات')))+
   inote(dT('A Circle uses its own player profile. Your solo journey stays safe under Switch player.','للحلقة ملف لاعب مستقل. تبقى رحلتك الفردية محفوظة ضمن «تبديل اللاعب».'));
+}
+// A sponsor may give the campaign its own theme title. The lessons stay the reviewed ones.
+const campaignTitle=c=>c?.title?.some(Boolean)?impactEsc(tr([c.title[0]||c.title[1],c.title[1]||c.title[0]])):'';
+// How far the campaign is from each bonus, counted in people with a confirmed activity.
+function campaignMilestones(c,result){
+ const goals=(c.milestones||[]).filter(m=>m.bonus>0).sort((a,b)=>a.at-b.at);
+ return goals.length?'<h3>'+dT('Milestone bonuses','مكافآت المحطات')+'</h3>'+goals.map((m,i)=>{
+  const need=Math.max(1,Math.ceil(m.at*c.seats/100)),on=i<result.milestones;
+  return '<div class="dash-progress-row"><span>'+dashNum(m.at+'%')+' · '+dashNum(Math.min(result.reached,need)+' / '+need)+' '+dT('people','شخص')+'</span><strong>'+(on?'✓ ':'')+'+'+impactRm(m.bonus)+'</strong></div>'+dashBar(result.reached/need*100,on?'teal':'gold');
+ }).join(''):'';
 }
 // The label every screen that shows sponsor funding must carry.
 const moneyPill=()=>dashPill(t('simulatedMoney'),'shield','plum sim');
@@ -495,7 +514,7 @@ function impactSupport(theme,recordId){
  return campaigns.map(c=>{
   const result=campaignUnlock(c,records),mine=result.byRecord[recordId];
   return icard(dT('THIS WEEK IS SUPPORTED BY','هذا الأسبوع بدعم من'),'<bdi>'+impactEsc(c.sponsor)+'</bdi>',
-   '<p><strong dir="auto">'+impactEsc(c.name)+'</strong></p><p dir="auto">'+impactEsc(c.goal)+'</p><div class="dash-progress-row"><span>'+dT('Unlocked by verified activities','فتحته الأنشطة الموثّقة')+'</span><strong>'+impactRm(result.unlocked)+' '+dT('of','من')+' '+impactRm(c.cap)+'</strong></div>'+dashBar(c.cap?result.unlocked/c.cap*100:0,'teal')+
+   (campaignTitle(c)?'<div class="impact-pills">'+dashPill(dT('Campaign theme: ','موضوع الحملة: ')+'<bdi>'+campaignTitle(c)+'</bdi>','spark','gold')+'</div>':'')+'<p><strong dir="auto">'+impactEsc(c.name)+'</strong></p><p dir="auto">'+impactEsc(c.goal)+'</p><div class="dash-progress-row"><span>'+dT('Unlocked by verified activities','فتحته الأنشطة الموثّقة')+'</span><strong>'+impactRm(result.unlocked)+' '+dT('of','من')+' '+impactRm(c.cap)+'</strong></div>'+dashBar(c.cap?result.unlocked/c.cap*100:0,'teal')+campaignMilestones(c,result)+
    (state.club?'<h3>'+dT('Your Circle','حلقتكم')+'</h3>'+impactTierBar(record)+(mine?.pending?'<p>'+impactRm(mine.pending)+' '+dT('is waiting for an organiser to confirm your activity.','بانتظار أن تؤكد الجهة المنظمة نشاطكم.')+'</p>':''):'')+
    '<div class="impact-pills">'+dashPill(dT('Sponsor’s pledge','تعهّد الراعي'),'coins','gold')+dashSimulated()+'</div>'+
    inote(dT('This is the sponsor’s pledge, kept in its own ledger. It is not your virtual points, and it is not money you donated.','هذا تعهّد من الراعي، ومسجّل في سجل خاص به. ليس من نقاطك الافتراضية ولا من مالٍ تبرعت به.')));
@@ -504,9 +523,9 @@ function impactSupport(theme,recordId){
 function impactWeekPage(){
  const week=impactWeek(),theme=impactThemeFor(week),step=impactStep??impactSuggestedStep(week);
  const views=[()=>impactLearnView(week,theme),()=>impactApplyView(week,theme),()=>impactShareView(week),()=>impactCollaborateView(week),()=>impactVerifiedView(week)];
- const group=state.club?impactCircleRow(state.club).group:'x';
+ const group=state.club?impactCircleRow(state.club).group:'x',custom=campaignTitle(impactActiveCampaigns(theme.id).findLast(c=>campaignTitle(c)));
  const choose=group?'':icard(dT('ABOUT YOUR CIRCLE','عن حلقتكم'),dT('Who is in your Circle?','من هم أعضاء حلقتكم؟'),'<p>'+dT('Sponsors see only the number of people in each group, never names.','لا يرى الرعاة إلا عدد الأشخاص في كل فئة، ولا تظهر لهم الأسماء أبدًا.')+'</p>'+iactions(...impactGroups.map((g,i)=>ibtn('impactGroup'+i,tr(g.label),'ghost small'))),'wide');
- return '<div class="impact-wide">'+impactLive()+'</div>'+choose+'<article class="dash-card impact-card main"><div class="dash-card-head"><div><span class="dash-eyebrow">'+(impactWeekOpen?dT('WEEK OF ','أسبوع ')+dashNum(week):dT('THIS WEEK’S THEME','موضوع هذا الأسبوع'))+'</span><h2>'+tr(theme.title)+'</h2></div>'+dashIcon(theme.icon)+'</div>'+
+ return '<div class="impact-wide">'+impactLive()+'</div>'+choose+'<article class="dash-card impact-card main"><div class="dash-card-head"><div><span class="dash-eyebrow">'+(impactWeekOpen?dT('WEEK OF ','أسبوع ')+dashNum(week):dT('THIS WEEK’S THEME','موضوع هذا الأسبوع'))+'</span><h2>'+(custom?'<bdi>'+custom+'</bdi>':tr(theme.title))+'</h2>'+(custom?'<p>'+dT('Lessons: ','الدروس: ')+tr(theme.title)+'</p>':'')+'</div>'+dashIcon(theme.icon)+'</div>'+
   impactTracker(step,impactStepsDone(week))+'<div class="impact-body"><h3>'+dashNum(step+1)+' · '+tr(impactSteps[step].label)+'</h3>'+views[step]()+'</div>'+
   (impactWeekOpen?iactions(ibtn('impactThisWeek',dT('Back to this week','عد إلى هذا الأسبوع'))):'')+'</article><div class="impact-side">'+impactSupport(theme.id,'weekly:'+state.club+':'+week)+'</div>';
 }

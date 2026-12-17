@@ -103,4 +103,39 @@ for(const lang of [0,1]){
 // A photo sent before the form promised the sponsor would see it stays with the organiser.
 delete sub.report.forSponsor;assert.equal(sponsorEvidence(c).length,0);
 `);
-console.log('Demo flow: missions feed the weekly theme and funding, role locks, evidence and receipts passed.');
+
+// 4. Custom themes and milestone bonuses, always under the cap.
+run(`
+const base={id:'c',themes:['a'],seats:4,cap:1000,rateLearn:1,rateShare:0,rateActivity:0,from:'',closedAt:'',milestones:[{at:100,bonus:50},{at:50,bonus:20}]};
+const rec=(id,people,extra={})=>({id:'r'+id,theme:'a',sample:'',challenges:1,shared:true,activity:true,verified:true,verifiedAt:'2026-12-1'+id,confirmed:people,people:[],...extra});
+let r=campaignUnlock(base,[rec(1,['a'])]);assert.equal(r.unlocked,1);assert.equal(r.bonus,0);assert.equal(r.reached,1);
+r=campaignUnlock(base,[rec(1,['a']),rec(2,['a','b'])]);assert.equal(r.unlocked,22);assert.equal(r.byRecord.r2.bonus,20);assert.equal(r.milestones,1);
+r=campaignUnlock(base,[rec(1,['a','b','c','d'])]);assert.equal(r.unlocked,71,'one activity may pass both points');
+// Waiting activities show the bonus as pending only.
+r=campaignUnlock(base,[rec(1,['a']),rec(2,['b'],{verified:false,verifiedAt:'',confirmed:undefined,people:[{key:'b'}]})]);assert.equal(r.unlocked,1);assert.equal(r.pending,21);assert.equal(r.reached,1);
+for(const cap of [0,.5,1,10,21,22,60,71,500]){r=campaignUnlock({...base,cap},[rec(1,['a','b']),rec(2,['c','d']),rec(3,['e'],{verified:false})]);assert(r.unlocked+r.pending<=cap+1e-9&&r.remaining>=0);assert.equal(Math.round((r.unlocked+r.remaining)*100),cap*100)}
+// Through the form: validation, the player's view and the live line.
+state.lang=0;action('session:daniel');action('sponsorNew');clean();
+const form=v=>Object.entries(v).forEach(([k,x])=>put('sponsor'+k,x));
+form({Name:'Local',Company:'Acme',Goal:'Goal',Seats:'2',Cap:'60',Learn:'5',Share:'10',Activity:'20',TitleEn:'<i>Kind</i> streets',TitleAr:'شوارع لطيفة',At1:'50',Bonus1:'15',At2:'50',Bonus2:'30'});
+const count=impactDb().campaigns.length;action('sponsorLaunch');assert.equal(impactDb().campaigns.length,count,'two bonuses at one point');
+put('sponsorAt2','101');action('sponsorLaunch');assert.equal(impactDb().campaigns.length,count);
+put('sponsorAt2','100');action('sponsorLaunch');assert.equal(impactDb().campaigns.length,count+1);
+const c=impactDb().campaigns.at(-1);impactDb().campaigns=[c];clean();assert(ui.innerHTML.includes('&lt;i&gt;Kind'));
+action('sponsorDuplicate');assert.equal(impactDrafts.sponsorBonus2,'30');assert.equal(impactDrafts.sponsorTitleAr,'شوارع لطيفة');action('sponsorCancel');
+const a=join('NOOR','Amal');finish(a,'jar-harira');finish(a,'ilm-page');
+action('session:player:'+a.id);action('dashImpact');clean();assert(ui.innerHTML.includes('&lt;i&gt;Kind')&&!ui.innerHTML.includes('<i>Kind'));
+state.lang=1;action('dashImpact');assert(ui.innerHTML.includes('شوارع لطيفة'));state.lang=0;
+assert.equal(impactEarned().pending,25,'two missions and the 50% bonus');
+const sub=impactSubmission(weekKey());sub.ideas.push({id:'i1',by:'m:amal',name:'',text:'x'});sub.votes['m:amal']='i1';sub.chosen='i1';sub.report={what:'x',helpers:1,beneficiaries:1,photo:'',forSponsor:true};
+action('session:faris');action('orgConfirm:'+encodeURIComponent(sub.id));
+assert.equal(impactDb().ledger[0].amount,55);assert.equal(impactDb().ledger[0].bonus,15);
+// Someone who joins the week later cannot move a milestone or a released amount.
+sub.members['m:late']={challenges:['x']};assert.equal(campaignUnlock(c,impactRecords()).unlocked,55);
+// A second Circle passes 100%, but only what is left under the cap is released.
+const b=join('SOUQ','Badr');finish(b,'jar-harira');const two=impactSubmission(weekKey());Object.assign(two,{chosen:'i1',ideas:[{id:'i1',by:'m:badr',name:'',text:'x'}],votes:{'m:badr':'i1'},report:{what:'x',helpers:1,beneficiaries:1,photo:''}});
+action('session:faris');action('orgConfirm:'+encodeURIComponent(two.id));assert.equal(impactDb().ledger[1].amount,5);assert.equal(campaignUnlock(c,impactRecords()).unlocked,60);
+state=a;action('session:player:'+a.id);assert(ui.innerHTML.includes('Your participation unlocked')&&ui.innerHTML.includes('RM 55'));
+for(const lang of [0,1]){state.lang=lang;action('session:daniel');clean();assert(!/undefined|NaN/.test(sponsorReportHtml(c)+sponsorCsv(c)))}
+`);
+console.log('Demo flow: missions feed the weekly theme and funding, role locks, evidence, receipts, custom themes and milestones passed.');
