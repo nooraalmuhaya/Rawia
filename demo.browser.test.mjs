@@ -47,7 +47,7 @@ try{
   await act('impactLearn0');await solve();
   // Apply, share and collaborate.
   await act('impactStep1');await page.fill('#impactIdea',lang?'نطبخ حساءً للجيران':'Cook soup for the street');await act('impactIdeaSave');
-  await act('impactVote1');await act('impactStart');
+  await act('impactVote0');await act('impactStart');
   await act('impactSample');await page.fill('#impactWhat',lang?'طبخنا ووزعنا':'We cooked and shared soup.');await page.fill('#impactHelpers','4');await page.fill('#impactBenefit','12');
   await page.fill('#impactNote',lang?'اثنا عشر طبقًا ساخنًا':'Twelve hot bowls shared.');await page.locator('#impactPreview').scrollIntoViewIfNeeded();await shot('evidence');await act('impactReport');await shot('reported');
   // Documented impact: Huda may not confirm her own Circle. Faris may.

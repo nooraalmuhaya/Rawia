@@ -137,7 +137,7 @@ function journalLine(e){
   place:()=>({icon:'pin',what:dT('Place discovered','مكان جديد'),title:tr(siteNames[e.id]||siteNames[0])}),
   badge:()=>({icon:'medal',what:dT('Achievement','إنجاز'),title:dTr(dashBadges[e.id]?.title||dashBadges[0].title)}),
   harvest:()=>({icon:'gift',what:dT('Circle milestone','محطة في مسيرة الحلقة'),title:dT('Harvest unlocked ','فُتح الحصاد ')+code}),
-  vote:()=>({icon:'heart',what:dT('Your vote was counted','سُجّل صوتك'),title:code})
+  vote:()=>({icon:'heart',what:dT('Your vote was counted','سُجّل صوتك'),title:dT('Vote on a Circle project','تصويت على مشروع الحلقة')})
  }[e.type]||(()=>({icon:'spark',what:'',title:code})))();
 }
 

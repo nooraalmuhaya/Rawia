@@ -87,7 +87,7 @@ function showcaseBuild(lang){
   Object.assign(entry,{deliveredAt:when,deliveredBy:charity.id,receipt:{amount:entry.amount,date,photo:impactSampleReceipt(entry.amount,date,charity.label[0])}});
  }
  // This week is under way: Badr has finished his part, and Amal has not started.
- const week=weekKey(),now=impactSubmission(week,true,club),badr=mine[1],learned=impactThemeFor(week).learn.map(x=>x.job.id),idea=tr(impactThemeFor(week).apply.example).replace(/^[^:]+:\s*/,'');
+ const week=weekKey(),now=impactSubmission(week,true,club),badr=mine[1],learned=impactThemeFor(week).learn.map(x=>x.job.id),idea=dT('Cook one extra pot and share it with our street.','نطبخ قدرًا إضافيًا ونتقاسمه مع أهل شارعنا.');
  now.members[badr]={challenges:learned};now.votes[badr]='i1';now.ideas.push({id:'i1',by:badr,name:people[1].name,text:idea,at:impactNow()});
  impactPersonal(week,people[1]).learn.push(...learned);
  people[1].impact.ideas.push({week,theme:impactThemeFor(week).id,text:idea});people[1].impact.votes[week]='i1';
