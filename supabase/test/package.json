@@ -3,6 +3,12 @@
   "private": true,
   "type": "module",
   "description": "Runs the Circle database rules on a real local Postgres. Kept apart so the game does not install it.",
-  "scripts": {"test": "node circle.sql.test.mjs"},
-  "dependencies": {"embedded-postgres": "17.6.0-beta.15", "pg": "^8.16.0"}
+  "scripts": {
+    "test": "node circle.sql.test.mjs && node circle.browser.test.mjs"
+  },
+  "dependencies": {
+    "embedded-postgres": "17.6.0-beta.15",
+    "pg": "^8.16.0",
+    "ws": "^8.23.3"
+  }
 }

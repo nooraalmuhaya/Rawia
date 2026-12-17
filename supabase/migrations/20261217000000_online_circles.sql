@@ -14,7 +14,7 @@ create table public.circle_rewards (
   per_answer int not null default 0,
   max_answers int not null default 0
 );
--- Printed by `node rewards.mjs`. online.test.mjs fails if the game and this list differ.
+-- Printed by `node rewards.mjs`. test/circle.sql.test.mjs fails if the game and this list differ.
 insert into public.circle_rewards (activity, repeat, points, per_answer, max_answers) values
  ('mission:house', 'once', 18, 0, 0),
  ('mission:lantern', 'once', 30, 0, 0),

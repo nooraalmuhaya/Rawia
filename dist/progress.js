@@ -30,7 +30,7 @@ function rollover(p,week=weekKey()){
   if(p.week!==week){p.week=week;p.contribution=0;p.rounds=0;p.weekly=false}
 }
 function group(p,profiles){
-  const members=p.club?profiles.filter(m=>m.club===p.club):[p];
+  const members=p.online?circleProfiles(circleOf(p)):p.club?profiles.filter(m=>m.club===p.club):[p];
   const week=weekKey();
   members.forEach(m=>rollover(m,week));
   return {members,target:balance.targets[members.length-1],total:members.reduce((sum,m)=>sum+m.contribution,0)};
@@ -55,7 +55,9 @@ function pay(p,payout,type,id){
   for(const field of ['coins','diamonds','xp','contribution'])p[field]+=payout[field]||0;
   noteWorldProgress(p,type,id,payout);
   jot(p,type,id,payout);
-  if(journeyLive&&circleCredit(p,payout.contribution||0).length)harvestNews=true;
+  // An online Circle's points are decided and added by the server.
+  if(journeyLive&&p.online)onlineEarn(p,type,id);
+  else if(journeyLive&&circleCredit(p,payout.contribution||0).length)harvestNews=true;
 }
 function noteWorldProgress(p,type,id,payout){
   if(type!=='tale'||typeof taleById!=='function')return;

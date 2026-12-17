@@ -64,11 +64,12 @@ function summary(){
 function receipt(){
   return payout?'<div class="receipt">'+[[payout.coins,'coins'],[payout.diamonds,'gems'],[payout.xp,'personal'],[payout.contribution,'circlePoints']].filter(([v])=>v).map(([v,k])=>'<span>+'+v+' '+t(k)+'</span>').join('')+'</div>':'';
 }
-const profileName=p=>playerName(p)+' · '+(p.club||t('solo'));
+const groupName=p=>p.online?circleOf(p).name||t('circleMode'):p.club||t('solo');
+const profileName=p=>playerName(p)+' · '+groupName(p);
 function setupPage(page){
-  if(page==='profiles')return panel(t('switchUser'),'<div class="who-list">'+journey.profiles.map((p,i)=>'<button class="book-row'+(i===journey.active?' on':'')+'" data-act="user'+i+'">'+dashAvatar((p.hero?1:0)*4,'sm')+'<span class="row-text"><strong>'+escapeText(playerName(p))+'</strong><small>'+escapeText(p.club||t('solo'))+' · '+dT('Level ','المستوى ')+dashLevel(p)+'</small></span></button>').join('')+'</div>','home');
+  if(page==='profiles')return panel(t('switchUser'),'<div class="who-list">'+journey.profiles.map((p,i)=>'<button class="book-row'+(i===journey.active?' on':'')+'" data-act="user'+i+'">'+dashAvatar((p.hero?1:0)*4,'sm')+'<span class="row-text"><strong>'+escapeText(playerName(p))+'</strong><small>'+escapeText(groupName(p))+' · '+dT('Level ','المستوى ')+dashLevel(p)+'</small></span></button>').join('')+'</div>','home');
   if(page==='mode')return panel(t('mode'),btn('solo','solo','gold','play')+btn('circleMode','circleMode','','team'),'home');
-  if(page==='circleMode')return panel(t('circleMode'),'<p>'+t('local')+'</p>'+btn('create','create','gold','team')+btn('join','join','','team'),'mode');
+  if(page==='circleMode')return panel(t('circleMode'),onlineChoices()+'<p>'+t('local')+'</p>'+btn('create','create',onlineReady()?'':'gold','team')+btn('join','join','','team'),'mode');
   return panel(t(page),'<p>'+t('local')+'</p>'+['code','nickname'].map(id=>'<label class="entry">'+t(id)+'<input id="'+id+'" maxlength="22" dir="auto" autocomplete="off"></label>').join('')+'<p role="alert" id="problem"></p>'+btn('register',page,'gold','team'),'circleMode');
 }
 function setupAction(act){
@@ -121,8 +122,8 @@ function info(id){
   else if(id==='team'){
     const g=tally();
     const c=circleOf();
-    body='<h3>'+escapeText(state.club||t('solo'))+'</h3>'+summary()+'<div class="who-list">'+
-      g.members.map(m=>'<div class="book-row still">'+dashAvatar((m.hero?1:0)*4,'sm')+'<span class="row-text"><strong>'+escapeText(playerName(m))+'</strong><small>'+t('circlePoints')+' · '+(c.members[m.id]?.points||0)+'</small></span></div>').join('')+'</div>'+labelButton('dashCircle',dT('Open Circle','افتح الحلقة'),circleAlerts().length?'gold':'','team')+pantry()+'<p>'+t('weekNote')+'</p>'+btn('profiles','switchUser','','team')+'<small>'+t('local')+'</small>';
+    body='<h3>'+escapeText(groupName(state))+'</h3>'+summary()+'<div class="who-list">'+
+      g.members.map(m=>'<div class="book-row still">'+dashAvatar((m.hero?1:0)*4,'sm')+'<span class="row-text"><strong>'+escapeText(playerName(m))+'</strong><small>'+t('circlePoints')+' · '+(c.members[m.id]?.points||0)+'</small></span></div>').join('')+'</div>'+labelButton('dashCircle',dT('Open Circle','افتح الحلقة'),circleAlerts().length?'gold':'','team')+pantry()+'<p>'+t('weekNote')+'</p>'+btn('profiles','switchUser','','team')+'<small>'+t(state.online?'onlineAbout':'local')+'</small>';
   }else if(id==='bag'){
     const s=state.stage;
     body='<h3>'+t('coins')+' · '+state.coins+'<br>'+t('gems')+' · '+state.diamonds+'</h3>'+(s===2?portrait(11):'')+'<p>'+(state.run?.carry?tr(parcels[state.run.who]):s>=8&&s<endStage&&s%4>=2?tr(storyText()[s%4+2]):t(s===2?'tilesHeld':s===6?'brass':'emptyBag'))+'</p>';

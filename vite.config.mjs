@@ -25,6 +25,6 @@ export default {
     const scripts=names.flatMap(n=>n==='engine'?['motion','feel','offline','district'].map(x=>'src/'+x+'.ts'):'dist/'+n+'.js');
     return 'export default function launch(Phaser){\n'+scripts.map(read).join('\n')+'\n}';
   },
-  writeBundle(){cpSync('dist/art','web-build/art',{recursive:true})}
+  writeBundle(){cpSync('dist/art',(process.env.RAWIYA_OUT||'web-build')+'/art',{recursive:true})}
  }]
 };

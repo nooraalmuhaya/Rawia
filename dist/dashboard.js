@@ -247,19 +247,19 @@ function dashJourneyPage(){
 }
 
 // --------------------------------------------------------------------- Circle
-const circleTitle=c=>c.id.startsWith('solo:')?dT('My Circle (solo)','حلقتي (فردية)'):'<bdi>'+escapeText(c.id)+'</bdi>';
+const circleTitle=c=>c.online?'<bdi>'+escapeText(c.name)+'</bdi>':c.id.startsWith('solo:')?dT('My Circle (solo)','حلقتي (فردية)'):'<bdi>'+escapeText(c.id)+'</bdi>';
 const harvestPill=h=>{const s=harvestSteps[harvestStep(h)];return dashPill(dTr(s.label),s.icon,s.tone)};
 const dashSimTag=p=>p.sim?dashPill(dT('Simulated member','عضو محاكاة'),'','plum sim'):'';
 function circleMembersView(c){
  const people=circleProfiles(c),solo=c.id.startsWith('solo:'),lead=c.leader===state.id;
- return '<section class="book-part wide"><h2>'+dT('Members','الأعضاء')+' · '+dashNum(people.length+' / '+circleConfig.maxMembers)+'</h2><ul class="members">'+people.map(p=>{
+ return '<section class="book-part wide"><h2>'+dT('Members','الأعضاء')+' · '+dashNum(people.length+' / '+circleConfig.maxMembers)+(people.length>=circleConfig.maxMembers?' '+dashPill(dT('Circle full','الحلقة مكتملة'),'check','teal'):'')+'</h2>'+(c.online?onlineStatus(c):'')+'<ul class="members">'+people.map(p=>{
   const m=c.members[p.id]||{points:0,missions:0,last:''};
-  return '<li>'+dashFace(p,'md')+'<div class="row-text"><strong>'+dashWho(p)+(p===state?' <em>('+dT('you','أنت')+')</em>':'')+'</strong><div class="impact-pills">'+(p.id===c.leader?dashPill(dT('Leader','القائد'),'star','gold'):'')+dashSimTag(p)+'</div><small>'+dashAgo(m.last)+'</small></div>'+
+  return '<li>'+dashFace(p,'md')+'<div class="row-text"><strong>'+dashWho(p)+(p===state?' <em>('+dT('you','أنت')+')</em>':'')+'</strong><div class="impact-pills">'+(p.id===c.leader?dashPill(dT('Leader','القائد'),'star','gold'):'')+(c.online?dashPill(onlineHere(p)?dT('Online','متصل'):dT('Offline','غير متصل'),'',onlineHere(p)?'teal':''):'')+dashSimTag(p)+'</div><small>'+dashAgo(m.last)+'</small></div>'+
    '<dl><div><dt>'+dT('Circle points','نقاط الحلقة')+'</dt><dd>'+dashNum(m.points)+'</dd></div><div><dt>'+dT('Missions','المهام')+'</dt><dd>'+dashNum(m.missions)+'</dd></div></dl>'+
-   (p===state?'':'<div class="dash-actions">'+ibtn('dashSwitch:'+p.id,dT('Switch to this player','انتقل إلى هذا اللاعب'),'ghost small')+(lead?ibtn('circleLead:'+p.id,dT('Make Leader','عيّنه قائدًا'),'ghost small'):'')+'</div>')+'</li>';
- }).join('')+'</ul>'+(solo?'<div class="open-circle"><h3>'+dT('Invite others','ادعُ آخرين')+'</h3><p>'+dT('Name your Circle so up to four more players can join. You keep every point you have earned.','سمِّ حلقتك لينضم إليها حتى أربعة لاعبين آخرين، وتحتفظ بكل نقاطك.')+'</p><div class="impact-pair">'+ifield('circleName',t('code'),{max:22})+ifield('circleNick',t('nickname'),{max:22,value:state.name})+'</div><p id="problem" role="alert"></p>'+iactions(ibtn('circleOpen',dT('Open my Circle','افتح حلقتي'),'gold','circle'))+'</div>':
+   (p===state?'':'<div class="dash-actions">'+(c.online?'':ibtn('dashSwitch:'+p.id,dT('Switch to this player','انتقل إلى هذا اللاعب'),'ghost small'))+(lead?ibtn('circleLead:'+p.id,dT('Make Leader','عيّنه قائدًا'),'ghost small'):'')+'</div>')+'</li>';
+ }).join('')+'</ul>'+(c.online?onlineLeaving()+inote(dT('Each member plays on their own device. Points, votes and Harvests update for everyone.','يلعب كل عضو على جهازه، وتتحدّث النقاط والأصوات والحصاد لدى الجميع.'),'shield')+'</section>':onlineInvite()+(solo?'<div class="open-circle"><h3>'+dT('Invite others','ادعُ آخرين')+'</h3><p>'+dT('Name your Circle so up to four more players can join. You keep every point you have earned.','سمِّ حلقتك لينضم إليها حتى أربعة لاعبين آخرين، وتحتفظ بكل نقاطك.')+'</p><div class="impact-pair">'+ifield('circleName',t('code'),{max:22})+ifield('circleNick',t('nickname'),{max:22,value:state.name})+'</div><p id="problem" role="alert"></p>'+iactions(ibtn('circleOpen',dT('Open my Circle','افتح حلقتي'),'gold','circle'))+'</div>':
   people.length<circleConfig.maxMembers&&!demoMode?iactions(ibtn('join',dT('Add a player on this device','أضف لاعبًا على هذا الجهاز'),'ghost','plus')):'')+
-  inote(dT('Members share this browser and take turns. There is no online connection in this build.','يتشارك الأعضاء هذا المتصفح ويتناوبون على اللعب. لا يوجد اتصال عبر الإنترنت في هذه النسخة.'),'shield')+'</section>';
+  inote(dT('Members of this Circle share this browser and take turns.','يتشارك أعضاء هذه الحلقة هذا المتصفح ويتناوبون على اللعب.'),'shield')+'</section>');
 }
 function circleSharedView(c){
  const g=circleProgress(c),count=c.harvests.length,missions=Object.values(c.members).reduce((s,m)=>s+m.missions,0),week=tally(),rounds=week.members.reduce((s,m)=>s+m.rounds,0);
@@ -267,7 +267,7 @@ function circleSharedView(c){
  return '<section class="book-part wide"><h2>'+dT('On the way to Harvest ','في الطريق إلى الحصاد ')+dashNum(count+1)+'</h2><div class="goal-line"><strong>'+dashNum(g.into)+'</strong><span>'+dT('of ','من ')+dashNum(g.goal)+' '+dT('points for the Impact Goal','نقطة لبلوغ هدف الأثر')+'</span></div>'+dashBar(g.pct,'teal big',dT('Impact Goal','هدف الأثر'))+
   '<p class="goal-left">'+dT('Points still needed: ','النقاط المتبقية: ')+dashNum(g.left)+'</p>'+inote(dT('Points never expire. Extra points carry over to the next Harvest.','النقاط لا تنتهي صلاحيتها، وما يزيد منها ينتقل إلى الحصاد التالي.'),'shield')+
   '<dl class="facts"><div><dt>'+dT('Total Circle points','مجموع نقاط الحلقة')+'</dt><dd>'+dashNum(g.total)+'</dd></div><div><dt>'+dT('Missions completed','المهام المكتملة')+'</dt><dd>'+dashNum(missions)+'</dd></div><div><dt>'+dT('Pantry deliveries this week','توصيلات المخزن هذا الأسبوع')+'</dt><dd>'+dashNum(rounds+' / '+week.members.length*balance.rounds)+'</dd></div></dl></section>'+
-  '<section class="book-part wide"><h2>'+dT('Upcoming milestones','المحطات القادمة')+'</h2><ol class="milestones">'+[1,2,3].map(i=>'<li><span class="row-ico">'+dashIcon('gift')+'</span><span class="row-text"><strong>'+dT('Harvest ','الحصاد ')+dashNum(count+i)+'</strong><small>'+dT('Sponsor funding to direct: ','تمويل الراعي الذي ستوجّهونه: ')+impactRm(amount)+' '+dashSimulated()+'</small></span><span class="row-state">'+dT('Total points: ','مجموع النقاط: ')+dashNum(circleSpent(c)+g.goal*i)+'</span></li>').join('')+'</ol></section>';
+  '<section class="book-part wide"><h2>'+dT('Upcoming milestones','المحطات القادمة')+'</h2><ol class="milestones">'+[1,2,3].map(i=>'<li><span class="row-ico">'+dashIcon('gift')+'</span><span class="row-text"><strong>'+dT('Harvest ','الحصاد ')+dashNum(count+i)+'</strong><small>'+dT('Sponsor funding to direct: ','تمويل الراعي الذي ستوجّهونه: ')+impactRm(amount)+' '+dashSimulated()+'</small></span><span class="row-state">'+dT('Total points: ','مجموع النقاط: ')+dashNum(circleSpent(c)+g.goal*i)+'</span></li>').join('')+'</ol></section>'+(c.online?onlineAchievements(c):'');
 }
 const projectPicks=(list,act)=>'<div class="vote-grid" role="group" aria-label="'+dT('Impact projects','مشاريع الأثر')+'">'+list.map(p=>'<button class="vote-card '+p.tone+(dashPick===p.id?' on':'')+'" data-act="'+act+':'+p.id+'" aria-pressed="'+(dashPick===p.id)+'"><span class="row-ico">'+dashIcon(p.icon)+'</span><strong>'+dTr(p.title)+'</strong><small>'+dTr(p.text)+'</small></button>').join('')+'</div>';
 function voteTime(h){
@@ -276,9 +276,9 @@ function voteTime(h){
 }
 function voteBallots(c,h){
  return '<ul class="voters">'+h.voters.map(id=>{
-  const p=journey.profiles.find(x=>x.id===id),voted=h.votes[id];
+  const p=circlePerson(c,id),voted=h.votes[id];
   if(!p)return '';
-  return '<li>'+dashFace(p,'sm')+'<span>'+dashWho(p)+'</span>'+(voted?dashPill(h.project||h.leaderMustChoose?dTr(impactProject(voted).title):dT('Voted','صوّت'),'check','teal'):h.status==='ready'&&!h.leaderMustChoose?dashPill(dT('Waiting','بالانتظار'),'clock',''):dashPill(dT('Did not vote','لم يصوّت'),'',''))+(p!==state&&!voted&&h.status==='ready'&&!h.leaderMustChoose?ibtn('dashSwitch:'+p.id,dT('Switch','انتقل'),'ghost small'):'')+'</li>';
+  return '<li>'+dashFace(p,'sm')+'<span>'+dashWho(p)+'</span>'+(voted?dashPill(h.project||h.leaderMustChoose?dTr(impactProject(voted).title):dT('Voted','صوّت'),'check','teal'):h.status==='ready'&&!h.leaderMustChoose?dashPill(dT('Waiting','بالانتظار'),'clock',''):dashPill(dT('Did not vote','لم يصوّت'),'',''))+(!c.online&&p!==state&&!voted&&h.status==='ready'&&!h.leaderMustChoose?ibtn('dashSwitch:'+p.id,dT('Switch','انتقل'),'ghost small'):'')+'</li>';
  }).join('')+'</ul>';
 }
 function voteResult(h){
@@ -286,7 +286,7 @@ function voteResult(h){
  return '<div class="vote-result '+project.tone+'"><span class="tale-seal">'+dashIcon(project.icon)+'</span><div><small>'+dT('Your Circle chose','اختارت حلقتك')+'</small><h2>'+dTr(project.title)+'</h2><p>'+dT('Simulated sponsor funding committed: ','تمويل الراعي الملتزَم به (محاكاة): ')+impactRm(h.amount)+'</p></div></div><div class="vote-count">'+Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([id,n])=>'<div class="dash-progress-row"><span>'+dTr(impactProject(id).title)+'</span><strong>'+dashNum(n+' / '+h.voters.length)+'</strong></div>'+dashBar(n/h.voters.length*100,id===h.project?'gold':'')).join('')+'</div>'+(h.tieBroken?inote(dT('The vote was tied, and the Circle Leader made the final choice.','تعادلت الأصوات فحسم قائد الحلقة الاختيار.'),'star'):'');
 }
 function circleVotingView(c){
- const h=openHarvests(c)[0],lead=journey.profiles.find(p=>p.id===c.leader);
+ const h=openHarvests(c)[0],lead=circlePerson(c,c.leader);
  const fresh=c.harvests.filter(x=>x.project&&x.voters.includes(state.id)&&!dashSeen.includes(x.id)).at(-1);
  const shown=fresh?'<section class="book-part wide">'+voteResult(fresh)+iactions(ibtn('dashRecord:'+fresh.id,dT('Open the impact record','افتح سجل الأثر'),'teal','book'))+'</section>':'';
  if(!h){
@@ -297,11 +297,11 @@ function circleVotingView(c){
  let body;
  if(h.leaderMustChoose){
   const tied=h.tied.map(impactProject);
-  body='<p>'+(count?dT('The vote is tied between these projects.','تعادلت الأصوات بين هذه المشاريع.'):dT('Nobody voted in time, so the Leader chooses.','لم يصوّت أحد في الوقت المحدد، لذلك يختار القائد.'))+'</p>'+(c.leader===state.id?projectPicks(tied,'votePick')+iactions(ibtn('voteLead:'+h.id,dT('Confirm the final choice','أكّد الاختيار الأخير'),'gold','star')):'<p>'+dT('Waiting for the Leader: ','بانتظار القائد: ')+(lead?dashWho(lead):'')+'</p>'+iactions(ibtn('dashSwitch:'+c.leader,dT('Switch to the Leader','انتقل إلى القائد'),'ghost')));
+  body='<p>'+(count?dT('The vote is tied between these projects.','تعادلت الأصوات بين هذه المشاريع.'):dT('Nobody voted in time, so the Leader chooses.','لم يصوّت أحد في الوقت المحدد، لذلك يختار القائد.'))+'</p>'+(c.leader===state.id?projectPicks(tied,'votePick')+iactions(ibtn('voteLead:'+h.id,dT('Confirm the final choice','أكّد الاختيار الأخير'),'gold','star')):'<p>'+dT('Waiting for the Leader: ','بانتظار القائد: ')+(lead?dashWho(lead):'')+'</p>'+(c.online?'':iactions(ibtn('dashSwitch:'+c.leader,dT('Switch to the Leader','انتقل إلى القائد'),'ghost'))));
  }else if(h.votes[state.id]){
   body='<div class="vote-mine">'+dashIcon('check')+'<span>'+dT('Your vote: ','صوتك: ')+'<strong>'+dTr(impactProject(h.votes[state.id]).title)+'</strong></span></div>';
  }else if(h.voters.includes(state.id)){
-  body='<p>'+dT('Choose one project. Each member has one vote, and it cannot be changed.','اختر مشروعًا واحدًا. لكل عضو صوت واحد لا يمكن تغييره.')+'</p>'+projectPicks(ballot(),'votePick')+iactions(ibtn('voteCast:'+h.id,dashPick?dT('Confirm my vote: ','أكّد صوتي: ')+dTr(impactProject(dashPick).title):dT('Choose a project first','اختر مشروعًا أولًا'),dashPick?'gold':'ghost','heart'));
+  body='<p>'+dT('Choose one project. Each member has one vote, and it cannot be changed.','اختر مشروعًا واحدًا. لكل عضو صوت واحد لا يمكن تغييره.')+'</p>'+projectPicks(ballot(c),'votePick')+iactions(ibtn('voteCast:'+h.id,dashPick?dT('Confirm my vote: ','أكّد صوتي: ')+dTr(impactProject(dashPick).title):dT('Choose a project first','اختر مشروعًا أولًا'),dashPick?'gold':'ghost','heart'));
  }else body='<p>'+dT('You joined after this Harvest was unlocked. You can vote in the next one.','انضممت بعد فتح هذا الحصاد. يمكنك التصويت في الحصاد القادم.')+'</p>';
  return shown+'<section class="book-part wide"><div class="vote-head"><div><small><bdi>'+escapeText(h.id)+'</bdi></small><h2>'+dT('Where should this Harvest go?','إلى أين يذهب هذا الحصاد؟')+'</h2></div>'+dashSimulated()+'</div>'+body+
   '<div class="dash-progress-row"><span>'+dT('Votes','الأصوات')+' · '+voteTime(h)+'</span><strong>'+dashNum(count+' / '+h.voters.length)+'</strong></div>'+dashBar(count/h.voters.length*100,'gold',dT('Voting progress','تقدّم التصويت'))+voteBallots(c,h)+
@@ -310,7 +310,7 @@ function circleVotingView(c){
 // One Harvest, with everything recorded about it.
 function harvestRecord(c,h){
  const p=h.project?impactProject(h.project):null,open=dashOpen===h.id,now=harvestStep(h);
- const people=Object.entries(h.shares).map(([id,n])=>{const x=journey.profiles.find(y=>y.id===id);return '<span>'+(x?dashWho(x):dT('Former member','عضو سابق'))+' '+dashNum(n)+'</span>'}).join('');
+ const people=Object.entries(h.shares).map(([id,n])=>{const x=circlePerson(c,id);return '<span>'+(x?dashWho(x):dT('Former member','عضو سابق'))+' '+dashNum(n)+'</span>'}).join('');
  const row=(label,value)=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>',none=dT('Not yet','ليس بعد');
  const votes=Object.entries(tally48(h)).map(([id,n])=>dTr(impactProject(id).title)+' '+dashNum(n)).join(dT(', ','، '));
  return '<article class="record-card"><button class="record-head" data-act="dashRecord:'+h.id+'" aria-expanded="'+open+'"><span class="row-ico">'+dashIcon(p?.icon||'gift')+'</span><span class="row-text"><strong>'+(p?dTr(p.title):dT('Project not chosen yet','لم يُختر المشروع بعد'))+'</strong><small><bdi>'+escapeText(h.id)+'</bdi> · '+dashDate(h.at)+'</small></span>'+harvestPill(h)+'</button>'+
@@ -346,11 +346,11 @@ function impactOverview(c){
 }
 function projectStatus(c,p){
  const last=c.harvests.findLast(h=>h.project===p.id);
- return last?harvestPill(last):projectFunded(p.id)>=p.goal?dashPill(dT('Fully funded','اكتمل تمويله'),'check','teal'):dashPill(dT('Open for votes','متاح للتصويت'),'heart','gold');
+ return last?harvestPill(last):projectFunded(p.id,c)>=p.goal?dashPill(dT('Fully funded','اكتمل تمويله'),'check','teal'):dashPill(dT('Open for votes','متاح للتصويت'),'heart','gold');
 }
 function impactProjectsView(c){
  return '<div class="projects">'+impactProjects.map(p=>{
-  const funded=projectFunded(p.id);
+  const funded=projectFunded(p.id,c);
   return '<article class="project '+p.tone+'"><div class="project-head"><span class="row-ico">'+dashIcon(p.icon)+'</span><h2>'+dTr(p.title)+'</h2>'+projectStatus(c,p)+'</div><p>'+dTr(p.text)+'</p><div class="dash-progress-row"><span>'+dT('Funding progress','تقدّم التمويل')+' '+dashSimulated()+'</span><strong>'+impactRm(funded)+' '+dT('of','من')+' '+impactRm(p.goal)+'</strong></div>'+dashBar(funded/p.goal*100,p.tone)+
    '<dl class="record-facts"><div><dt>'+dT('Expected impact','الأثر المتوقع')+'</dt><dd>'+dashNum(Math.floor(p.goal/p.cost))+' '+dTr(p.unit)+'</dd></div><div><dt>'+dT('Partner','الشريك')+'</dt><dd>'+dTr(p.partner)+'</dd></div></dl></article>';
  }).join('')+'</div>'+inote(dT('Goals, partners and amounts are fictional and SIMULATED for this build.','الأهداف والشركاء والمبالغ خيالية، وهي محاكاة في هذه النسخة.'),'shield');
@@ -367,10 +367,10 @@ const avatarPicker=(current,act)=>'<div class="avatar-pick" role="group" aria-la
 function dashProfilePage(){
  const into=state.xp%100,c=circleOf();
  const facts=[[dT('Personal XP','الخبرة الشخصية'),state.xp],[dT('Chapters','الفصول'),chaptersDone(state)+' / '+chapterCount],[dT('Story and knowledge missions','مهام القصة والمعرفة'),taleCount(state)+' / '+tales.length],[dT('Puzzles and main missions','الألغاز والمهام الرئيسية'),state.done.length],[dT('Places found','الأماكن المكتشفة'),state.found.length+' / '+siteNames.length],[dT('Circle points earned','نقاط الحلقة المكتسبة'),c.members[state.id]?.points||0],[t('coins'),state.coins],[t('gems'),state.diamonds]];
- return dashHead('profile',dT('PROFILE','الملف الشخصي'),dashWho(state),dT('Level ','المستوى ')+dashNum(dashLevel(state))+(state.club?' · '+circleTitle(c):''))+
+ return dashHead('profile',dT('PROFILE','الملف الشخصي'),dashWho(state),dT('Level ','المستوى ')+dashNum(dashLevel(state))+(state.club||state.online?' · '+circleTitle(c):''))+
  '<div class="book-cols"><section class="book-part"><h2>'+dT('Your traveller','مسافرك')+'</h2><p>'+dT('Choose any picture and any name. They do not depend on each other.','اختر أي صورة وأي اسم. لا علاقة بينهما.')+'</p>'+avatarPicker(state.hero,'dashHero')+'<div class="name-edit">'+ifield('travellerName',dT('Display name','الاسم الظاهر'),{max:22,value:state.name})+ibtn('dashNameSave',dT('Save name','احفظ الاسم'),'gold','check')+'</div><p id="problem" role="alert"></p></section>'+
  '<section class="book-part"><h2>'+dT('Progress','التقدّم')+'</h2><div class="dash-progress-row"><span>'+dT('To level ','إلى المستوى ')+dashNum(dashLevel(state)+1)+'</span><strong>'+dashNum(into+' / 100')+'</strong></div>'+dashBar(into,'gold')+'<dl class="record-facts">'+facts.map(([a,b])=>'<div><dt>'+a+'</dt><dd>'+dashNum(b)+'</dd></div>').join('')+'</dl></section>'+
- '<section class="book-part"><h2>'+dT('Saving','الحفظ')+'</h2><p>'+(storage?dT('Your progress saves automatically after every step, in this browser on this device. You can leave for days and continue later.','يُحفظ تقدّمك تلقائيًا بعد كل خطوة، في هذا المتصفح وعلى هذا الجهاز. يمكنك الغياب أيامًا ثم المتابعة.'):t('offline'))+'</p>'+inote(dT('It does not sync to the cloud or to other devices. Clearing browser data removes it.','لا تتم المزامنة مع السحابة أو الأجهزة الأخرى. ويؤدي مسح بيانات المتصفح إلى حذفه.'),'shield')+'</section>'+
+ '<section class="book-part"><h2>'+dT('Saving','الحفظ')+'</h2><p>'+(storage?dT('Your progress saves automatically after every step, in this browser on this device. You can leave for days and continue later.','يُحفظ تقدّمك تلقائيًا بعد كل خطوة، في هذا المتصفح وعلى هذا الجهاز. يمكنك الغياب أيامًا ثم المتابعة.'):t('offline'))+'</p>'+inote(state.online?dT('Only your online Circle is kept on the server. Your own journey stays in this browser, and clearing its data removes it.','تُحفظ حلقتك عبر الإنترنت وحدها على الخادم. أما رحلتك فتبقى في هذا المتصفح، ويؤدي مسح بياناته إلى حذفها.'):dT('It does not sync to the cloud or to other devices. Clearing browser data removes it.','لا تتم المزامنة مع السحابة أو الأجهزة الأخرى. ويؤدي مسح بيانات المتصفح إلى حذفه.'),'shield')+'</section>'+
  '<section class="book-part"><h2>'+dT('Settings','الإعدادات')+'</h2><div class="dash-actions">'+ibtn('language',state.lang?'English':'العربية','ghost','globe')+ibtn('audio',state.sound?dT('Sound on','الصوت مفعّل'):dT('Sound off','الصوت مغلق'),'ghost',state.sound?'sound':'mute')+ibtn('dashNotify',state.notifications?dT('Notifications on','الإشعارات مفعّلة'):dT('Notifications off','الإشعارات مغلقة'),'ghost','bell')+(journey.profiles.length>1?ibtn('profiles',t('switchUser'),'ghost','profile'):'')+'</div></section></div>';
 }
 
@@ -470,11 +470,11 @@ function dashAction(act){
   if(ok){save();reward();notice(h.project?dT('The vote is complete.','اكتمل التصويت.'):dT('Your vote is saved.','حُفظ صوتك.'))}
   return dashShow('dashCircle',!h.project);
  }
- if(/^dashHero[01]$/.test(act)){state.hero=+act.at(-1);save();return dashShow('dashProfile',false)}
+ if(/^dashHero[01]$/.test(act)){state.hero=+act.at(-1);save();onlineProfile(state);return dashShow('dashProfile',false)}
  if(act==='dashNameSave'){
   const problem=renamePlayer(state,ivalue('travellerName'));
   if(problem){$('problem').textContent=t(problem);return true}
-  iclear('travellerName');save();impactSave();dashShow('dashProfile',false);notice(dT('Name saved.','حُفظ الاسم.'));return true;
+  iclear('travellerName');save();impactSave();onlineProfile(state);dashShow('dashProfile',false);notice(dT('Name saved.','حُفظ الاسم.'));return true;
  }
  if(act==='dashNotify'){state.notifications=!state.notifications;save();return dashShow('dashProfile',false)}
  return false;

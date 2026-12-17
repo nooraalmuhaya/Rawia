@@ -257,8 +257,9 @@ function sponsorAction(act){
   const item=impactRow(id);
   if(item?.status==='pending'){item.status=name==='orgItemApprove'?'approved':'rejected';item.reviewedBy=orgId;impactTouch(item);impactSave()}
  }else if(name==='charityHarvest'){
-  const h=Object.values(journey.circles||{}).flatMap(c=>c.harvests).find(x=>x.id===id);
-  if(h&&advanceHarvest(h)){save();reward()}
+  const c=Object.values(journey.circles||{}).find(x=>x.harvests.some(y=>y.id===id)),h=c?.harvests.find(x=>x.id===id);
+  if(c?.online)onlineChange('circle_advance',{p_harvest:id}).then(()=>{if(screen==='sponsor')impactRedraw()});
+  else if(h&&advanceHarvest(h)){save();reward()}
  }else if(name==='charityDeliver'){
   const entry=impactDb().ledger.find(e=>e.id===id);
   if(entry&&!entry.deliveredAt&&entry.charity===charityId){entry.deliveredAt=impactNow();entry.deliveredBy=charityId;impactSave();reward()}

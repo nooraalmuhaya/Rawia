@@ -1,8 +1,9 @@
 'use strict';
 // Circle rules: lasting points, Impact Goals, Harvests, votes and simulated funding.
 // Records live inside the journey save (journey.circles), so a player's XP and the
-// Circle's points are always written together. There is no server: members share
-// one browser and take turns. Nothing here moves real money.
+// Circle's points are always written together. The rules here run local Circles, whose
+// members share one browser. An online Circle is a copy of the server's (see online.js):
+// it is read here but never changed. Nothing here moves real money.
 
 // ---------------------------------------------------------------- Settings
 const circleConfig={
@@ -80,8 +81,11 @@ function renamePlayer(p,text){
 }
 
 // ------------------------------------------------------------- Circle records
-const circleId=p=>p.club||'solo:'+p.id;
-const circleProfiles=c=>journey.profiles.filter(p=>circleId(p)===c.id);
+const circleId=p=>p.online?'online:'+p.online.id:p.club||'solo:'+p.id;
+// Other online members are light records, not journeys stored in this browser.
+const circleEveryone=c=>c.online?c.people.map(m=>journey.profiles.find(p=>p.id===m.id)||m):journey.profiles;
+const circleProfiles=c=>c.online?circleEveryone(c).filter((_,i)=>!c.people[i].gone):journey.profiles.filter(p=>circleId(p)===c.id);
+const circlePerson=(c,id)=>circleEveryone(c).find(p=>p.id===id);
 const circleSize=c=>Math.max(1,Math.min(circleConfig.maxMembers,circleProfiles(c).length));
 const circleTotal=c=>Object.values(c.members).reduce((sum,m)=>sum+m.points,0);
 const circleSpent=c=>c.harvests.reduce((sum,h)=>sum+h.goal,0);
@@ -89,6 +93,7 @@ const circleGoal=c=>c.goal||circleConfig.goals[circleSize(c)-1];
 function circleOf(p=state){
  journey.circles??={};
  const id=circleId(p);
+ if(p.online)return journey.circles[id]??={id,online:true,name:'',code:'',leader:'',goal:0,people:[{id:p.id}],members:{[p.id]:{points:0,missions:0,last:''}},harvests:[]};
  const c=journey.circles[id]??={id,created:new Date().toISOString(),leader:p.id,goal:0,members:{},harvests:[]};
  if(!c.members[p.id]){
   // A journey from before lasting totals starts with everything it can prove it earned.
@@ -136,11 +141,13 @@ function circleUnlock(c,lastId='',now=Date.now()){
 }
 
 // -------------------------------------------------------------------- Voting
-const projectFunded=id=>Object.values(journey.circles||{}).reduce((sum,c)=>sum+c.harvests.reduce((s,h)=>s+(h.project===id?h.amount:0),0),0);
+// Local Circles share one simulated fund. Each online Circle has its own, kept by the server.
+const fundCircles=c=>c?.online?[c]:Object.values(journey.circles||{}).filter(x=>!x.online);
+const projectFunded=(id,c)=>fundCircles(c).reduce((sum,c)=>sum+c.harvests.reduce((s,h)=>s+(h.project===id?h.amount:0),0),0);
 const fundUsed=()=>impactProjects.reduce((sum,p)=>sum+projectFunded(p.id),0);
 // A fully funded project leaves the ballot unless every project is full.
-function ballot(){
- const open=impactProjects.filter(p=>projectFunded(p.id)<p.goal);
+function ballot(c){
+ const open=impactProjects.filter(p=>projectFunded(p.id,c)<p.goal);
  return open.length?open:impactProjects;
 }
 function tally48(h){
@@ -191,7 +198,7 @@ function advanceHarvest(h,now=Date.now()){
 }
 function settleAll(now=Date.now()){
  let changed=false;
- for(const c of Object.values(journey.circles||{}))for(const h of c.harvests)if(settleHarvest(c,h,now))changed=true;
+ for(const c of Object.values(journey.circles||{}))if(!c.online)for(const h of c.harvests)if(settleHarvest(c,h,now))changed=true;
  return changed;
 }
 
@@ -215,7 +222,7 @@ function impactTotals(c){
 // A solo traveller can open their own Circle to others and keep every point.
 function nameCircle(p,text,name){
  const club=cleanName(text).toUpperCase(),who=cleanName(name);
- if(p.club)return 'taken';
+ if(p.club||p.online)return 'taken';
  if(!club||!who)return 'needName';
  if(club.startsWith('SOLO:')||journey.profiles.some(m=>m.club===club)||journey.circles?.[club])return 'taken';
  const c=circleOf(p),old=c.id;

@@ -129,6 +129,7 @@ function show(next,reset=false){
   else if(next==='demo')html=demoPage();
   else if(impactScreens.includes(next))html=impactPage(next);
   else if(['talk','water','rest'].includes(next))html=areaPanel(next);
+  else if(next==='onlineCreate'||next==='onlineJoin')html=onlinePage(next);
   else if(['profiles','mode','circleMode','create','join'].includes(next)){
     html=setupPage(next);
   }else if(next==='home'){
@@ -232,13 +233,14 @@ function back(){
   else if(screen==='worldIntro')show(introReturn);
   else if(screen==='dashboard')show(demoMode?'demo':dashReturn==='pause'?'pause':'home');
   else if(screen==='change')show('pause');
+  else if(screen==='onlineCreate'||screen==='onlineJoin')onlineAction('onlineBack');
   else if(screen==='bank'&&challenge?.book)show('ihsan');
   else if(tabs.includes(screen)||['dialog','pause','reward','finish','puzzle','lights','bank','receipt','talk','water','rest','ihsan'].includes(screen))show('play');
   else if(['mode','circleMode','profiles','create','join','choose','help'].includes(screen))show('home');
 }
 function action(act){
   if(locked)return;
-  if(taleAction(act)||demoAction(act)||impactAction(act)||questAction(act))return;
+  if(onlineAction(act)||taleAction(act)||demoAction(act)||impactAction(act)||questAction(act))return;
   if(bookAction(act)||areaAction(act)||jobAction(act))return;
   if(dashAction(act))return;
   if(screen==='lights'){
@@ -272,7 +274,7 @@ function action(act){
       defaults(state);restoreSide();memberKey(state);circleOf(state);
       draft=null;save();
       if(!worldSeen('jar'))showWorldIntro('jar',{returnTo:'home'});else enter();
-    }else{state.hero=draft.hero;draft=null;save();show('play')}
+    }else{state.hero=draft.hero;draft=null;save();onlineProfile(state);show('play')}
   }else if(act==='back')back();
   else if(act==='retry')location.reload();
   else if(act==='confirm'){
@@ -320,6 +322,7 @@ for(const p of journey.profiles){defaults(p);clearFinishedTale(p)}
 }
 restoreSide();
 show(demoMode?'demo':'home');
+onlineRefresh();
 
 // A move toggles the selected lamp and its orthogonal neighbours.
 // Toggling twice cancels, so every solution is a subset of nine moves.

@@ -346,6 +346,7 @@ function impactStory(item){
   dashPill(made?dT('Fictional story','قصة خيالية'):'<bdi>'+impactEsc(item.source)+'</bdi>','book','teal')+impactReview(item)+'</div>';
 }
 function impactJoinPrompt(){
+ if(state.online)return inote(dT('Weekly Impact sharing works in Circles that share one device. Your online Circle has its own weekly mission, the pantry.','مشاركة أثر الأسبوع متاحة في الحلقات التي تتشارك جهازًا واحدًا. لحلقتك عبر الإنترنت مهمتها الأسبوعية، وهي المخزن.'),'circle');
  return '<p>'+dT('This step is for a Circle. Create one or join one to share ideas, choose together and make a real difference.','هذه الخطوة للحلقات. أنشئ حلقة أو انضم إلى واحدة لتتبادلوا الأفكار وتختاروا معًا وتصنعوا أثرًا حقيقيًا.')+'</p>'+
   iactions(ibtn('create',t('create'),'gold','circle'),ibtn('join',t('join')),ibtn('circleMode',dT('How Circles work','كيف تعمل الحلقات')))+
   inote(dT('A Circle uses its own player profile. Your solo journey stays safe under Switch player.','للحلقة ملف لاعب مستقل. تبقى رحلتك الفردية محفوظة ضمن «تبديل اللاعب».'));
@@ -695,7 +696,8 @@ async function impactAccount(){
  const cloud=window.rawiyaCloud;
  if(!cloud)return null;
  const {data}=await cloud.auth.getSession();
- if(!data?.session)return null;
+ // Guests of an online Circle have no impact role.
+ if(!data?.session||data.session.user.is_anonymous)return null;
  const {data:roles,error}=await cloud.from('impact_roles').select('role,circle').eq('user_id',data.session.user.id);
  if(error)throw error;
  return roles?.length?{cloud,...roles[0]}:null;
