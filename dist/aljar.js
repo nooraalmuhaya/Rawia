@@ -31,6 +31,7 @@ function defaults(p){
   }
   p.impact??={themeWeek:'',steps:{},ideas:[],votes:{},legacy:[]};
   p.side??=-1;p.intros??={};
+  p.unlockedWorlds??=['jar'];p.worldNews??=[];p.worldProgress??={};p.activeWorld??='jar';
   p.notifications??=true;p.world='al-jar';p.area??=0;
   if(p.run&&p.run.date!==today())p.run=null;
   return p;

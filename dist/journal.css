@@ -384,7 +384,41 @@ button.quest-step:hover,button.quest-step:focus-visible{border-color:#b58850aa;b
 .finish-next{margin:12px 0 4px}
 .finish-next .btn{width:100%}
 .finish-complete{color:#8ee9da!important}
+.finish-chapter{margin:8px 0!important;color:#ffdca2!important;font-size:.92rem!important}
 .quest-all-done{color:#8ee9da;font-weight:700;align-self:center}
+
+/* Contextual learning, chapter notes and world unlocking. */
+.tale-context{display:flex;gap:10px;align-items:flex-start;margin:10px 0 14px;padding:11px 12px;border:1px solid #8ee9ca55;border-radius:9px;background:#0f2a2a66;text-align:start}
+.tale-context-icon{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#19625f;color:#eafff8}
+.tale-context strong{display:block;color:#9af0e4;font-size:.88rem;margin-bottom:2px}
+.tale-context p{margin:0 0 4px!important;color:#f2eadb;font-size:.94rem!important;line-height:1.55}
+.tale-context small{display:block;color:#b9c7d9;font-size:.78rem;line-height:1.4}
+.world-status{margin:2px 0 12px;padding:13px 14px;border:1px solid #b5885066;border-radius:10px;background:#0d173066;text-align:start}
+.world-status.locked{border-style:dashed;background:#0d173044}
+.world-status-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.world-status-head strong{font-size:1.08rem;color:#ffe5b8}
+.world-status-progress{margin:6px 0;color:#e9e1d2;font-size:.9rem;line-height:1.55}
+.world-requirements,.world-preview-note{margin:4px 0!important;color:#c5cfdf!important;font-size:.84rem!important;line-height:1.5}
+.world-requirements{color:#ffd188!important}
+.world-status .dash-btn{margin-top:8px;max-width:100%;height:auto;white-space:normal;text-align:start}
+.world-status .dash-btn span,.world-unlock-card .dash-btn span{min-width:0;overflow-wrap:anywhere}
+.world-picks button.locked{opacity:.88;border-style:dashed}
+.world-picks button.locked .world-pic{filter:saturate(.55) brightness(.78)}
+.world-picks button.locked small{color:#ffd188}
+.world-unlock-banner{display:grid;gap:8px;margin:12px 0}
+.world-unlock-card{display:flex;align-items:center;gap:11px;flex-wrap:wrap;padding:11px 13px;border:1px solid #ffd18888;border-radius:10px;background:#3a2a1566;text-align:start}
+.world-unlock-card .world-pic{flex:none;width:64px;height:48px;border-radius:6px;background-size:cover}
+.world-unlock-card>div{flex:1;min-width:150px}
+.world-unlock-card strong{display:block;color:#ffe5b8;font-size:.95rem}
+.world-unlock-card small{display:block;color:#c5cfdf;font-size:.8rem;margin-top:2px}
+.world-unlock-card .dash-btn{margin:0;max-width:100%;white-space:normal}
+.chapter-note{margin:0 0 8px!important;color:#c5cfdf!important;font-size:.86rem!important}
+@media(max-width:560px){
+ .tale-context{padding:9px 10px}
+ .world-status{padding:10px 11px}
+ .world-unlock-card .world-pic{width:48px;height:40px}
+ .world-unlock-card .dash-btn{width:100%}
+}
 
 /* Book of Ihsan journal styling. */
 .ihsan-groups{margin-top:18px;padding:14px 4px 4px;border-top:1px solid #b5885040}

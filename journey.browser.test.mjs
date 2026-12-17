@@ -40,7 +40,7 @@ try{
   for(const a of [0,2,0]){await act('taleAnswer'+a);await act('taleNext')}
   await page.locator('.tale-end').waitFor();await shot('end');await act('taleJourney');await page.locator('#marker').waitFor();
   // Open the other worlds, then a puzzle from each.
-  await page.evaluate(()=>{state.stage=4;save()});
+  await page.evaluate(()=>{state.stage=12;state.xp=Math.max(state.xp,100);state.tales['jar-hammer']={i:taleById('jar-hammer').steps.length,found:[],right:0,picked:-1,done:new Date().toISOString()};save()});
   await act('pause');await act('resumeExit');await full('home');
   await act('dashJourney');await full('worlds');await act('dashWorld:ard');await full('ard');await act('taleGo:ard-pipes');await page.locator('.world-intro-panel').waitFor();await shot('world-intro-ard');await act('worldIntroGo');await act('taleNext');await shot('pipes');
   for(const [i,n] of [1,3,0,2,1,1,3,1,1].entries())for(let k=0;k<n;k++)await act('pick'+i);

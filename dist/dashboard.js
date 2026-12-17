@@ -153,6 +153,14 @@ function dashAlert(){
  }[alert.type];
  return '<button class="home-alert" data-act="dashVote">'+dashIcon('gift')+'<span><strong>'+text[0]+'</strong><small>'+text[1]+'</small></span><b>'+text[2]+dashIcon('arrow')+'</b></button>';
 }
+function worldUnlockNotice(){
+ const news=(state.worldNews||[]).filter(id=>worlds.some(w=>w.id===id));
+ if(!news.length)return '';
+ return '<section class="world-unlock-banner" role="status" aria-label="'+dT('World unlocked','فُتح عالم')+'">'+news.map(id=>{
+  const w=worldById(id);
+  return '<div class="world-unlock-card"><span class="world-pic '+w.id+'"></span><div><strong>'+dT('New world unlocked: ','فُتح عالم جديد: ')+tr(w.name)+'</strong><small>'+tr(w.sub)+' · '+tr(w.theme)+'</small></div><button class="dash-btn gold" data-act="dashWorld:'+w.id+'">'+dashIcon('map')+'<span>'+dT('View world','اعرض العالم')+'</span></button></div>';
+ }).join('')+'</section>';
+}
 function dashHome(){
  const next=dashNext(),c=circleOf(),goal=circleProgress(c),people=circleProfiles(c),totals=impactTotals(c);
  const last=[...state.journal].reverse().find(e=>e.at&&e.type!=='badge'),done=chaptersDone(state);
@@ -166,6 +174,7 @@ function dashHome(){
   '<div class="home-lamps" role="img" aria-label="'+dT('Chapters complete: ','الفصول المكتملة: ')+done+' / '+chapterCount+'">'+mainJobs.map((_,i)=>'<span class="'+(i<done?'lit':i===done?'now':'')+'">'+dashIcon('lantern')+'</span>').join('')+'</div>'+
   (last?'<p class="home-last">'+dT('Last time: ','آخر ما أنجزته: ')+journalLine(last).title+'</p>':'')+
   '<div class="dash-actions"><button class="dash-btn gold home-go" data-act="'+go+'">'+dashIcon('play')+'<span>'+goLabel+'</span></button>'+ibtn('dashMissions',dT('Choose a mission','اختر مهمة'),'ghost','map')+'</div></div></section>'+
+  worldUnlockNotice()+
   dashAlert()+
   '<div class="home-strips"><button class="home-strip" data-act="dashCircle"><span class="home-strip-head">'+dashIcon('circle')+'<strong>'+circleTitle(c)+'</strong></span>'+
    '<span class="dash-avatar-stack">'+people.map(p=>dashFace(p,'sm')).join('')+'</span>'+dashBar(goal.pct,'teal',dT('Progress to the next Harvest','التقدّم نحو الحصاد التالي'))+
@@ -182,12 +191,15 @@ function dashMission(act,symbol,title,note,status,tone=''){
  return act?'<button class="book-row" data-act="'+act+'">'+inner+'</button>':'<div class="book-row still">'+inner+'</div>';
 }
 function dashWorldPage(){
- const w=worldById(dashWorld),open=worldOpen(w),mine=tales.filter(x=>x.world===w.id),done=mine.filter(x=>taleDone(state,x.id)).length;
- const pick='<div class="world-picks" role="group" aria-label="'+dT('Choose a world','اختر عالمًا')+'">'+worlds.map(x=>'<button data-act="dashWorld:'+x.id+'" class="'+(x===w?'on':'')+'" aria-pressed="'+(x===w)+'"><span class="world-pic '+x.id+'"></span><span><strong>'+tr(x.name)+'</strong><small>'+(worldOpen(x)?tr(x.sub):dT('Opens after chapter 1','يُفتح بعد الفصل الأول'))+'</small></span>'+(worldOpen(x)?'':dashIcon('lock'))+'</button>').join('')+'</div>';
+ const w=worldById(dashWorld),open=worldOpen(w),mine=tales.filter(x=>x.world===w.id),done=mine.filter(x=>taleDone(state,x.id)).length,stat=worldProgress(w);
+ const pick='<div class="world-picks" role="group" aria-label="'+dT('Choose a world','اختر عالمًا')+'">'+worlds.map(x=>{
+  const unlocked=worldOpen(x);
+  return '<button data-act="dashWorld:'+x.id+'" class="'+(x===w?'on':'')+' '+(unlocked?'open':'locked')+'" aria-pressed="'+(x===w)+'"><span class="world-pic '+x.id+'"></span><span><strong>'+tr(x.name)+'</strong><small>'+(unlocked?tr(x.sub):worldRequirementText(x))+'</small></span>'+(unlocked?'':dashIcon('lock'))+'</button>';
+ }).join('')+'</div>';
  let main='';
  if(w.id==='jar'){
   const step=chaptersDone(state);
-  main='<section class="book-part"><h2>'+dT('Main story','القصة الرئيسية')+'</h2><ol class="chapters">'+mainJobs.map((job,i)=>'<li class="'+(i<step?'done':i===step?'now':'')+'"><span>'+(i<step?dashIcon('check'):i+1)+'</span><strong>'+tr(job.title)+'</strong></li>').join('')+'</ol>'+
+  main='<section class="book-part"><h2>'+dT('Main story','القصة الرئيسية')+'</h2><p class="chapter-note">'+dT('Chapter ','الفصل ')+dashNum(Math.min(step+1,chapterCount)+' / '+chapterCount)+' · '+dT('Finish a chapter to unlock the next part of the story.','أكمل الفصل لفتح الجزء التالي من القصة.')+'</p><ol class="chapters">'+mainJobs.map((job,i)=>'<li class="'+(i<step?'done':i===step?'now':'')+'"><span>'+(i<step?dashIcon('check'):i+1)+'</span><strong>'+tr(job.title)+'</strong></li>').join('')+'</ol>'+
    (currentQuest()?iactions(ibtn('questNext',dT('Continue main quest','تابع المهمة الرئيسية'),'teal','play')):'')+'</section>';
  }
  const groups=taleKinds.map(kind=>{
@@ -201,8 +213,16 @@ function dashWorldPage(){
    dashMission('dashWalk','basket',tr(weeklyJob().title),dT('Cooperative mission, new every Monday','مهمة تعاونية تتجدد كل اثنين'),dashNum(state.rounds+' / '+balance.rounds)));
   return '<section class="book-part"><h2>'+tr(kind.label)+'</h2>'+rows.join('')+'</section>';
  }).join('');
- return pick+'<div class="world-intro"><p>'+tr(w.theme)+'</p><small>'+tr(worldIntros[w.id])+'</small>'+dashPill(dT('Missions: ','المهام: ')+dashNum(done+' / '+mine.length),'check','teal')+'</div>'+
-  (open?'':inote(dT('Finish the first chapter of Al-Jar to open this world.','أكمل الفصل الأول من الجار لتفتح هذا العالم.'),'lock'))+'<div class="book-cols">'+main+groups+'</div>';
+ const resume=open?(mine.find(x=>state.tales?.[x.id]&&!taleDone(state,x.id))||mine.find(x=>!taleDone(state,x.id))):null;
+ const status='<div class="world-status '+(open?'open':'locked')+'"><div class="world-status-head"><strong>'+tr(w.name)+'</strong><span class="dash-pill '+(open?'teal':'coral')+'">'+dashIcon(open?'check':'lock')+(open?dT('Unlocked','مفتوح'):dT('Locked','مغلق'))+'</span></div><div class="world-status-progress">'+
+  (w.id==='jar'?dT('Chapters: ','الفصول: ')+dashNum(stat.chapters+' / '+stat.totalChapters)+' · ':'')+
+  dT('Missions: ','المهام: ')+dashNum(stat.missions+' / '+stat.totalMissions)+
+  (stat.xp?' · '+dT('Progress points earned here: ','نقاط التقدّم هنا: ')+dashNum(stat.xp):'')+'</div>'+
+  (open?'<p class="world-preview-note">'+dT('This world saves its own mission progress and XP. Continue a mission below or switch worlds whenever you choose.','يحفظ هذا العالم تقدّم مهامه ونقاط خبرته. تابع مهمة أدناه أو بدّل العوالم متى شئت.')+'</p>':'<p class="world-requirements">'+dT('To unlock: ','للفتح: ')+worldRequirementText(w)+'</p><p class="world-preview-note">'+dT('Preview only. Browsing a locked world does not enter it or move your journey.','معاينة فقط. تصفّح العالم المغلق لا يدخله ولا ينقل رحلتك.')+'</p>')+
+  (open&&resume?'<button class="dash-btn teal" data-act="taleGo:'+resume.id+'">'+dashIcon('play')+'<span>'+dT('Continue mission: ','تابع المهمة: ')+tr(resume.title)+'</span></button>':'')+
+  '</div>';
+ return pick+status+'<div class="world-intro"><p>'+tr(w.theme)+'</p><small>'+tr(worldIntros[w.id])+'</small>'+dashPill(dT('Missions: ','المهام: ')+dashNum(done+' / '+mine.length),'check','teal')+'</div>'+
+  (open?'':inote(dT('Locked. ','مغلقة. ')+worldRequirementText(w)+' '+dT('Complete the requirements to enter this world.','أكمل الشروط لدخول هذا العالم.'),'lock'))+'<div class="book-cols">'+main+groups+'</div>';
 }
 function dashJournal(){
  const all=[...state.journal].reverse(),list=all.slice(0,dashLong?240:20);
@@ -413,7 +433,14 @@ function dashAction(act){
  if(act==='dashMain'){setSide(-1);state.tale='';state.run=null;if(state.book)state.book.active=false;save();enter();return true}
  if(act==='dashWalk'){setSide(-1);state.tale='';save();enter().then(()=>{if(screen==='play')show('missions')});return true}
  if(name==='dashView'){dashJourneyView=id;return dashShow('dashJourney',false)}
- if(name==='dashWorld'){dashWorld=worldById(id).id;return dashShow('dashJourney',false)}
+ if(name==='dashWorld'){
+  const w=worldById(id);dashWorld=w.id;
+  if(worldOpen(w)){
+   state.activeWorld=w.id;
+   if(state.worldNews?.includes(w.id)){state.worldNews=state.worldNews.filter(x=>x!==w.id);save()}
+  }
+  return dashShow('dashJourney',false);
+ }
  if(act==='dashMore'){dashLong=true;return dashShow('dashJourney',false)}
  if(name==='circleView'&&['members','shared','vote','history'].includes(id)){dashCircleView=id;dashPick='';dashSeen=[...state.seen];return dashShow('dashCircle',false)}
  if(name==='actView'&&['overview','projects','history'].includes(id)){dashImpactView=id;return dashShow('dashMyImpact',false)}

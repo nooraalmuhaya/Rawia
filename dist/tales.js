@@ -13,9 +13,11 @@
 // They are never presented as quotations. reviewStatus stays 'needs-review' until a
 // qualified person approves the mission.
 const worlds=[
- {id:'jar',icon:'heart',tone:'coral',needs:0,name:bi('Al-Jar','الجار'),sub:bi('The Neighbourhood of Kindness','حيّ اللطف'),theme:bi('Neighbours, adab and community care','الجيرة والأدب ورعاية المجتمع')},
- {id:'ilm',icon:'book',tone:'gold',needs:4,name:bi('Al-Ilm','العلم'),sub:bi('The City of Knowledge','مدينة المعرفة'),theme:bi('Seerah, heritage and careful thinking','السيرة والتراث والتفكير المتأنّي')},
- {id:'ard',icon:'leaf',tone:'sage',needs:4,name:bi('Al-Ard','الأرض'),sub:bi('The Living Oasis','الواحة الحيّة'),theme:bi('Water, planting and caring for the earth','الماء والغرس والعناية بالأرض')}
+// unlock keeps world opening data-driven: chapters completed in Al-Jar,
+// personal progress points (XP), and one completed main story mission.
+ {id:'jar',icon:'heart',tone:'coral',needs:0,unlock:{chapters:0,points:0,mainMission:''},name:bi('Al-Jar','الجار'),sub:bi('The Neighbourhood of Kindness','حيّ اللطف'),theme:bi('Neighbours, adab and community care','الجيرة والأدب ورعاية المجتمع')},
+ {id:'ilm',icon:'book',tone:'gold',needs:4,unlock:{chapters:2,points:60,mainMission:'jar-hammer'},name:bi('Al-Ilm','العلم'),sub:bi('The City of Knowledge','مدينة المعرفة'),theme:bi('Seerah, heritage and careful thinking','السيرة والتراث والتفكير المتأنّي')},
+ {id:'ard',icon:'leaf',tone:'sage',needs:4,unlock:{chapters:3,points:100,mainMission:'jar-hammer'},name:bi('Al-Ard','الأرض'),sub:bi('The Living Oasis','الواحة الحيّة'),theme:bi('Water, planting and caring for the earth','الماء والغرس والعناية بالأرض')}
 ];
 const taleKinds=[
  {id:'story',icon:'book',label:bi('Story missions','مهام القصة')},

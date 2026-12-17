@@ -134,7 +134,7 @@ function solveTask(){
  action('check');
 }
 for(const lang of [0,1])for(const stage of [0,4,9,24]){
- const p=join('','Reader');p.lang=lang;p.stage=stage;
+ const p=join('','Reader');p.lang=lang;p.stage=stage;p.unlockedWorlds=['jar','ilm','ard'];
  for(const tale of tales){
   if(!worldOpen(worldById(tale.world))){action('tale:'+tale.id);assert.equal(state.tale,'');continue}
   const before=circleOf().members[p.id].points,xp=p.xp;
@@ -169,7 +169,7 @@ assert(p.book.pages.includes('ihsan-amanah'));assert.equal(p.stage,24);
  const stored=run(`
  action('mode');action('circleMode');action('create');$('code').value='Noor';$('nickname').value='Amal';action('register');
  $('heroName').value='Amal';action('hero1');action('heroGo');
- state.stage=4;world=createMotion(interact);show('play',true);
+ state.stage=4;state.unlockedWorlds=['jar','ilm'];world=createMotion(interact);show('play',true);
  action('tale:ilm-timeline');action('taleNext');
  for(const i of challenge.answer)action('pick'+i);action('check');
  action('taleAnswer2');credit(state,30);save();
@@ -223,6 +223,65 @@ assert.equal(a.journal.filter(e=>e.type==='mission').length,2);everyPage();
  assert.equal(stored['rawiya.al-jar.profiles.v2'],real,'the demo never touches a real save');
  run(`assert(!demoMode);assert(!demoBanner());assert(!action('demoCreate'));assert.equal(journey.profiles[0].name,'Real');`,stored);
 }
+// Progressive world unlocking, player choice, persistence and contextual learning.
+run(`
+ const p=join('','Scout');
+ assert.deepEqual(Array.from(p.unlockedWorlds),['jar']);
+ assert(!worldOpen(worldById('ilm')));assert(!worldOpen(worldById('ard')));
+ action('dashJourney');action('dashWorld:ilm');
+ assert.equal(state.activeWorld,'jar');assert.equal(dashWorld,'ilm');
+ assert(ui.innerHTML.includes('world-status')&&ui.innerHTML.includes('world-requirements'));clean();
+ p.stage=8;p.xp=60;assert(!worldOpen(worldById('ilm')),'chapters and points alone are not enough');
+ p.tales['jar-hammer']={i:taleById('jar-hammer').steps.length,found:[],right:0,picked:-1,done:new Date().toISOString()};
+ assert(worldOpen(worldById('ilm')));
+ assert(!worldOpen(worldById('ard')),'Al-Ard needs its own configured requirements');
+ assert.equal(state.activeWorld,'jar','unlocking must not move the player');
+ save();
+ assert(state.unlockedWorlds.includes('ilm'));assert(state.unlockedWorlds.includes('jar')&&!state.unlockedWorlds.includes('ard'));
+ assert(state.worldNews.includes('ilm'));assert.equal(state.journal.filter(e=>e.type==='world').length,1);
+ save();assert.equal(state.journal.filter(e=>e.type==='world').length,1,'unlock is announced only once');
+ action('dashHome');assert(ui.innerHTML.includes('world-unlock-banner'));clean();
+ action('dashWorld:ilm');assert(state.activeWorld==='ilm');assert(!state.worldNews.includes('ilm'));assert(ui.innerHTML.includes('world-status'));clean();
+ p.stage=12;p.xp=100;save();
+ assert(state.unlockedWorlds.includes('ard'));assert(state.worldNews.includes('ard'));assert.equal(state.worldNews.filter(id=>id==='ilm').length,0);
+ assert.equal(state.activeWorld,'ilm','the second unlock does not switch the active world');
+ action('dashJourney');action('dashWorld:ard');assert(state.activeWorld==='ard');clean();
+`);
+run(`
+ const p=join('','Learner');p.unlockedWorlds=['jar','ilm','ard'];p.stage=12;p.intros={ilm:true,jar:true,ard:true};
+ const withAsks=tales.filter(t=>t.steps.some(s=>s.kind==='ask'));
+ assert.equal(withAsks.length,9);assert(withAsks.every(t=>taleContexts[t.id]),'every knowledge mission has context');
+ for(const lang of [0,1]){
+  state.lang=lang;
+  for(const t of withAsks)for(const s of t.steps.filter(x=>x.kind==='ask')){
+   const shown=taleSafeText(s.question)+' '+s.options.map(taleSafeText).join(' ')+' '+taleSafeText(s.why);
+   assert(!/(?:Sahih|Bukhari|Muslim\s*\d|Quran\s*\d|صحيح\s+(?:البخاري|مسلم)|البخاري|مسلم\s*[\d٠-٩]|الآية\s*[\d٠-٩])/.test(shown),'visible ask text must not show a bare reference: '+shown);
+  }
+ }
+ state.lang=0;
+ const tale=taleById('ilm-page'),askIndex=tale.steps.findIndex(s=>s.kind==='ask');
+ state.tales[tale.id]={i:askIndex,found:[],right:0,picked:-1,done:''};state.tale=tale.id;show('tale');
+ assert(ui.innerHTML.includes('tale-context'));assert(ui.innerHTML.includes(tr(taleContexts[tale.id])));
+ assert(!/Sahih al-Bukhari|Sahih Muslim|Quran 49:6/.test(ui.innerHTML.split('tale-question')[0]),'context shows no bare references');
+ clean();
+ state.stage=4;show('finish');assert(ui.innerHTML.includes('finish-chapter'));assert(ui.innerHTML.includes(tr(mainJobs[1].title)));clean();
+`);
+run(`
+ const p=join('','Traveller');p.unlockedWorlds=['jar','ilm','ard'];p.stage=12;p.intros={ard:true,jar:true};
+ action('dashWorld:ard');action('taleGo:ard-pipes');
+ assert.equal(state.tale,'ard-pipes');assert.equal(state.activeWorld,'ard');
+ const tale=taleById('ard-pipes'),r=state.tales['ard-pipes'];r.i=tale.steps.length;r.done='';
+ const before=state.xp,points=circleTotal(circleOf());finishTale();
+ assert(state.xp>before);assert(circleTotal(circleOf())>points);
+ const stat=state.worldProgress.ard;assert(stat&&stat.missions===1&&stat.xp>0&&stat.last==='ard-pipes');
+ const afterXp=state.xp,afterPoints=circleTotal(circleOf());finishTale();
+ assert.equal(state.xp,afterXp,'replay pays no XP twice');assert.equal(circleTotal(circleOf()),afterPoints,'replay pays no Circle points twice');
+ save();
+ const saved=JSON.parse(stored[profilesKey]),sp=saved.profiles[saved.active];
+ assert.equal(saved.profiles.length,1);assert(sp.tales['ard-pipes'].done);assert.equal(sp.worldProgress.ard.missions,1);assert(sp.unlockedWorlds.includes('ard'));
+ action('dashWorld:jar');assert.equal(state.activeWorld,'jar');assert.equal(state.worldProgress.ard.missions,1,'world progress survives switching');
+ action('dashWorld:ard');assert.equal(state.activeWorld,'ard');assert.equal(state.worldProgress.ard.xp,stat.xp);
+`);
 // Arabic exists for every interface text, and numbers look the same on every screen.
 for(const file of ['circle','missions','dashboard','demo','game','neighbourhood','sponsor']){
  const code=read(file);

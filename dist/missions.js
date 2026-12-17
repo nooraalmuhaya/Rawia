@@ -18,12 +18,68 @@ Object.assign(STORY,{
 });
 const worldArt={jar:'art/world-jar.png',ilm:'art/world-ilm.png',ard:'art/world-ard.png'};
 const worldById=id=>worlds.find(w=>w.id===id)||worlds[0];
-const worldOpen=(w,p=state)=>p.stage>=w.needs;
+const worldRequirements=w=>w.unlock||{chapters:0,points:0,mainMission:''};
+function worldRequirementState(w,p=state){
+ const r=worldRequirements(w),chapters=Math.min(mainJobs.length,Math.floor((p.stage||0)/4));
+ const mission=r.mainMission?taleById(r.mainMission):null;
+ return {
+  chapters:{have:chapters,need:r.chapters||0,done:chapters>=(r.chapters||0)},
+  points:{have:p.xp||0,need:r.points||0,done:(p.xp||0)>=(r.points||0)},
+  mainMission:{id:r.mainMission||'',title:mission?tr(mission.title):(r.mainMission||''),done:!r.mainMission||taleDone(p,r.mainMission)}
+ };
+}
+function worldRequirementsMet(w,p=state){
+ const need=worldRequirementState(w,p);
+ return need.chapters.done&&need.points.done&&need.mainMission.done;
+}
+const worldOpen=(w,p=state)=>Boolean(p?.unlockedWorlds?.includes(w.id))||worldRequirementsMet(w,p);
+function worldProgress(w,p=state){
+ const id=typeof w==='string'?w:w.id,mine=tales.filter(x=>x.world===id),stat=p.worldProgress?.[id]||{};
+ const chapters=id==='jar'?Math.min(mainJobs.length,Math.floor((p.stage||0)/4)):0;
+ return {chapters,totalChapters:id==='jar'?mainJobs.length:0,missions:mine.filter(x=>taleDone(p,x.id)).length,totalMissions:mine.length,xp:stat.xp||0,last:stat.last||''};
+}
+function worldRequirementText(w,p=state){
+ const s=worldRequirementState(w,p),parts=[];
+ if(s.chapters.need)parts.push(dT('Chapters ','الفصول ')+Math.min(s.chapters.have,s.chapters.need)+' / '+s.chapters.need);
+ if(s.points.need)parts.push(dT('Progress points ','نقاط التقدّم ')+Math.min(s.points.have,s.points.need)+' / '+s.points.need);
+ if(s.mainMission.id)parts.push(dT('Main mission: ','المهمة الرئيسية: ')+(s.mainMission.done?'✓ ':'')+escapeText(s.mainMission.title));
+ return parts.join(' · ');
+}
+function checkWorldUnlocks(p=state,{announce=true}={}){
+ p.unlockedWorlds??=['jar'];if(!p.unlockedWorlds.includes('jar'))p.unlockedWorlds.unshift('jar');
+ p.worldNews??=[];
+ const fresh=worlds.filter(w=>!p.unlockedWorlds.includes(w.id)&&worldRequirementsMet(w,p)).map(w=>w.id);
+ if(fresh.length){
+  p.unlockedWorlds.push(...fresh);
+  if(announce){
+   p.worldNews.push(...fresh.filter(id=>!p.worldNews.includes(id)));
+   if(typeof jot==='function')fresh.forEach(id=>jot(p,'world',id));
+  }
+ }
+ return fresh;
+}
 const taleKind=tale=>taleKinds.find(k=>k.id===tale.type);
 const worldIntros={
  jar:bi('Al-Jar is home. Lalla Zahra needs a hand at her door, and every neighbour has a story to share. Step into the courtyard and begin your journey.','الجار هو بيتك. تحتاج لالة زهرة إلى يد تساعدها، ولكل جار حكاية يشاركها. ادخل الساحة وابدأ رحلتك.'),
  ilm:bi('Here, stories and questions help you think carefully about knowledge, history and good character. Every page asks you to look a little closer.','هنا تساعدك الحكايات والأسئلة على التفكير في المعرفة والتاريخ وحسن الخلق. كل صفحة تدعوك إلى نظرة أعمق.'),
  ard:bi('Gardens, wells and water channels need patient care. The people of Al-Ard share what they have, and every choice asks you to use only what you need.','الحدائق والآبار وقنوات الماء تحتاج إلى عناية صابرة. أهل الأرض يتقاسمون ما لديهم، وكل اختيار يدعوك إلى استعمال ما تحتاجه فقط.')
+};
+// Short teaching context shown before every knowledge question. These are
+// paraphrased summaries, not quotations, and carry no bare references.
+const taleContexts={
+ 'jar-harira':bi('A new family has moved in and their pots are still in boxes. The neighbour\'s question is about sharing what you have, even when it feels small.','انتقلت عائلة جديدة وما زالت قدورها في الصناديق. سؤال الجار هنا عن مشاركة ما تملك ولو بدا قليلًا.'),
+ 'jar-hammer':bi('A disagreement can be answered with words or force. The story asks what strength is for, and how anger changes when we pause.','يمكن الرد على الخلاف بالكلام أو بالقوة. تسأل القصة عمّا تُستخدم له القوة، وكيف يتغيّر الغضب حين نتأنّى.'),
+ 'jar-small-acts':bi('Small daily choices, like a smile, removing harm or speaking kindly, shape a neighbourhood. Consider how a small act can still count.','الاختيارات اليومية الصغيرة، مثل الابتسامة وإماطة الأذى والكلام الطيب، تصنع الحيّ. فكّر كيف يُحسب الفعل الصغير.'),
+ 'jar-letters':bi('Keeping a trust means returning what belongs to others and handling it carefully until it reaches them.','أداء الأمانة يعني إعادة ما يملكه الآخرون والتعامل معه بعناية حتى يصل إليهم.'),
+ 'ilm-page':bi('News spreads quickly. Before repeating a report, a careful person asks who said it and what evidence there is.','تنتشر الأخبار بسرعة. قبل نقل الخبر يسأل المتأنّي: من قاله؟ وما الدليل عليه؟'),
+ 'ilm-market':bi('A newcomer needs help without losing dignity. The example joins generosity with the freedom to work and contribute.','يحتاج القادم الجديد إلى عون يحفظ كرامته. يجمع المثال بين الكرم وحرية العمل والمشاركة.'),
+ 'ilm-timeline':bi('Putting events in order helps us see how patience and migration led to change. Historians compare sources instead of guessing.','ترتيب الأحداث يعيننا على رؤية كيف أدّى الصبر والهجرة إلى التغيير. يقارن المؤرخون المصادر بدل التخمين.'),
+ 'ilm-scholars':bi('Scholars studied algebra, vision and travel. Their work reminds us that learning begins with a question.','درس العلماء الجبر والإبصار والرحلات. ويذكّرنا عملهم بأن التعلّم يبدأ بسؤال.'),
+ 'ard-channel':bi('Three gardens share one channel. A choice upstream affects everyone downstream, even when nobody intends harm.','ثلاث حدائق تتقاسم قناة واحدة. اختيار من في الأعلى يؤثر فيمن في الأسفل، ولو لم يقصد أحد الأذى.'),
+ 'ard-well':bi('A traveller showed mercy to a thirsty animal. The story asks us to notice need and help without waiting for thanks.','أظهر مسافر الرحمة لحيوان عطشان. تدعونا القصة إلى ملاحظة الحاجة والمساعدة من غير انتظار شكر.'),
+ 'ard-measure':bi('Water is a blessing to use with care. The example mentions a small measure for wudu, and the Quran warns against waste.','الماء نعمة تُستعمل بعناية. يذكر المثال مكيالًا صغيرًا للوضوء، ويحذّر القرآن من الإسراف.'),
+ 'ard-pipes':bi('Water must reach the basin. Turning one pipe changes the path; attention to a small part helps the whole.','يجب أن يصل الماء إلى الحوض. تغيير أنبوب واحد يغيّر المسار؛ والعناية بالجزء الصغير تعين الجميع.'),
+ 'ard-rain':bi('Preparing before a storm is a shared task. Planning, matching skills and following official warnings keep neighbours safe.','الاستعداد قبل العاصفة مهمة مشتركة. التخطيط ومواءمة المهارات واتباع التحذيرات الرسمية تحفظ الجيران.')
 };
 // The main quest connects the six chapters with six story missions.
 // Optional knowledge, interactive, neighbourhood, daily and Circle missions stay beside it.
@@ -82,7 +138,7 @@ function taleObjective(){
 function startTale(id){
  const tale=taleById(id);
  if(!tale||!worldOpen(worldById(tale.world)))return false;
- setSide(-1);state.run=null;
+ setSide(-1);state.run=null;state.activeWorld=tale.world;
  const old=state.tales[id];
  // A finished mission can be replayed for the story. It pays its reward once.
  if(!old||old.i>=tale.steps.length)state.tales[id]={i:0,found:[],right:0,picked:-1,done:old?.done||''};
@@ -136,7 +192,7 @@ function nextTales(p=state){
  const last=tales.findLast(x=>taleDone(p,x.id))?.type;
  return open.sort((a,b)=>(p.tales[b.id]?1:0)-(p.tales[a.id]?1:0)||(a.type===last)-(b.type===last));
 }
-const taleReview=tale=>tale.source?dashPill('<bdi>'+escapeText(tr(tale.source))+'</bdi>','book','teal')+dashPill(dT('Content under review','محتوى قيد المراجعة'),'clock','coral'):dashPill(dT('Fictional story','قصة خيالية'),'book','teal');
+const taleReview=tale=>tale.source?dashPill(dT('Teaching summary · not a direct quotation','ملخّص تعليمي · بلا اقتباس مباشر'),'book','teal')+dashPill(dT('Source references hidden pending verification','المراجع مخفية لحين التحقق'),'clock','coral'):dashPill(dT('Fictional story','قصة خيالية'),'book','teal');
 
 let introWorld='jar',introTale='',introReturn='home';
 const worldSeen=(id,p=state)=>Boolean(p?.intros?.[id]);
@@ -170,7 +226,7 @@ function startQuest(){
  const item=currentQuest();
  if(!item)return false;
  if(item.kind==='chapter'){
-  setSide(-1);state.tale='';state.run=null;if(state.book)state.book.active=false;
+  setSide(-1);state.tale='';state.run=null;state.activeWorld='jar';if(state.book)state.book.active=false;
   if(!worldSeen('jar')){showWorldIntro('jar',{returnTo:screen==='dashboard'?'dashboard':'home'});return true}
   save();enter();return true;
  }
@@ -178,7 +234,7 @@ function startQuest(){
 }
 function worldIntroGo(){
  const world=introWorld,taleId=introTale;
- state.intros??={};state.intros[world]=true;introTale='';save();
+ state.intros??={};state.intros[world]=true;state.activeWorld=world;introTale='';save();
  if(taleId&&taleById(taleId)){startTale(taleId);return}
  if(world==='jar'){
   const item=currentQuest();
@@ -203,6 +259,24 @@ function questAction(act){
  return false;
 }
 const questCta=(item=currentQuest())=>item?labelButton('questNext',dT('Next main quest: ','المهمة الرئيسية التالية: ')+questName(item),'gold','play'):'';
+function taleSafeText(value){
+ return tr(value)
+  .replace(/Sahih al-Bukhari\s+\d[\d,\s–-]*/gi,'this mission’s teaching')
+  .replace(/Sahih Muslim\s+\d[\d,\s–-]*/gi,'this mission’s teaching')
+  .replace(/Quran\s+\d+:\d+/gi,'the verse mentioned in this mission')
+  .replace(/the hadith in this mission’s teaching/gi,'this mission’s teaching')
+  .replace(/The same hadith/gi,'This mission’s teaching')
+  .replace(/The hadith/g,'This mission’s teaching')
+  .replace(/the hadith/gi,'this mission’s teaching')
+  .replace(/The verse/g,'This mission’s teaching')
+  .replace(/\bthe verse\b/gi,'this mission’s teaching')
+  .replace(/(?:حديث\s+)?صحيح البخاري\s*\d[\d،,\s–-]*/g,'تعليم هذه المهمة')
+  .replace(/صحيح مسلم\s*\d[\d،,\s–-]*/g,'تعليم هذه المهمة')
+  .replace(/الآية\s+\d+\s+من\s+سورة\s+[^\s،,.؟?]+/g,'النص المذكور في هذه المهمة')
+  .replace(/الحديث نفسه/g,'تعليم هذه المهمة')
+  .replace(/الآية/g,'هذه المهمة')
+  .replace(/^this mission’s teaching/,'This mission’s teaching');
+}
 
 function taleLetter(i){return state.lang?['أ','ب','ج'][i]:'ABC'[i]}
 function talePage(){
@@ -223,13 +297,14 @@ function talePage(){
    labelButton('taleJourney',dT('Return to the main journey','العودة إلى الرحلة الرئيسية'),chain||next?'plain':'gold','atlasMap')+'</div>');
  }
  if(step.kind==='ask'){
-  const asks=tale.steps.filter(s=>s.kind==='ask'),no=asks.indexOf(step)+1,done=run.picked>=0;
-  return wrap('<small class="tale-count">'+dT('Question ','السؤال ')+no+dT(' of ',' من ')+asks.length+'</small><h3 class="tale-question" id="tale-question">'+tr(step.question)+'</h3><div class="tale-options" role="group" aria-labelledby="tale-question">'+
+  const asks=tale.steps.filter(s=>s.kind==='ask'),no=asks.indexOf(step)+1,done=run.picked>=0,context=taleContexts[tale.id];
+  const contextCard=context?'<aside class="tale-context" aria-label="'+dT('Learning context','سياق التعلّم')+'"><span class="tale-context-icon">'+dashIcon('book')+'</span><div><strong>'+dT('Before you answer','قبل أن تجيب')+'</strong><p>'+tr(context)+'</p><small>'+dT('Mission summary, not a direct quotation. Source references stay hidden until they are verified.','ملخّص المهمة، وليس اقتباسًا مباشرًا. تبقى المراجع مخفية حتى التحقق منها.')+'</small></div></aside>':'';
+  return wrap('<small class="tale-count">'+dT('Question ','السؤال ')+no+dT(' of ',' من ')+asks.length+'</small>'+contextCard+'<h3 class="tale-question" id="tale-question">'+taleSafeText(step.question)+'</h3><div class="tale-options" role="group" aria-labelledby="tale-question">'+
    step.options.map((o,i)=>{
     const mark=!done?'':i===step.answer?'right':i===run.picked?'wrong':'rest';
-    return '<button class="tale-option '+mark+'" data-act="taleAnswer'+i+'"'+(done?' disabled':'')+'><b>'+taleLetter(i)+'</b><span>'+tr(o)+'</span>'+(mark==='right'?dashIcon('check'):'')+'</button>';
+    return '<button class="tale-option '+mark+'" data-act="taleAnswer'+i+'"'+(done?' disabled':'')+'><b>'+taleLetter(i)+'</b><span>'+taleSafeText(o)+'</span>'+(mark==='right'?dashIcon('check'):'')+'</button>';
    }).join('')+'</div>'+
-   (done?'<div class="tale-why" role="status"><strong>'+(run.picked===step.answer?dT('Yes, that is right.','نعم، هذا صحيح.'):dT('Not quite. The answer is ','ليس تمامًا. الإجابة هي ')+taleLetter(step.answer)+'.')+'</strong><p>'+tr(step.why)+'</p></div>'+btn('taleNext','taleNext','gold','play'):''),'asking');
+   (done?'<div class="tale-why" role="status"><strong>'+(run.picked===step.answer?dT('Yes, that is right.','نعم، هذا صحيح.'):dT('Not quite. The answer is ','ليس تمامًا. الإجابة هي ')+taleLetter(step.answer)+'.')+'</strong><p>'+taleSafeText(step.why)+'</p></div>'+btn('taleNext','taleNext','gold','play'):''),'asking');
  }
  const who=taleCast[step.who];
  return wrap('<div class="tale-speech"><div class="tale-face">'+portrait(who.face)+'</div><div><strong>'+tr(who.name)+'</strong><p>'+tr(step.text)+'</p></div></div>'+btn('taleNext','taleNext','gold','play'));

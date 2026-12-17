@@ -35,7 +35,7 @@ const icon=name=>'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+ico
 const btn=(act,label,kind='',symbol='')=>'<button class="btn '+kind+'" data-act="'+act+'">'+(symbol?icon(symbol):'')+'<span>'+t(label)+'</span></button>';
 const tool=(id,sym,label=id)=>'<button class="tool" data-act="'+id+'" title="'+t(label)+'" aria-label="'+t(label)+'">'+icon(sym)+'</button>';
 function save(){
-  defaults(state);unlockBadges(state);
+  defaults(state);checkWorldUnlocks(state);unlockBadges(state);
   try{
     // Every ten minutes the previous good save is kept as a spare copy.
     if(Date.now()-lastBackup>600000){
@@ -174,8 +174,10 @@ function show(next,reset=false){
     turns=STORY.turns.slice();locked=false;
     html=panel(t('title'),'<p>'+t('puzzle')+'</p><div class="tiles" dir="ltr">'+turns.map((_,i)=>'<button data-act="tile'+i+'" aria-label="'+t('tile')+' '+(i+1)+'"><img alt="" src="art/tile.svg"><span>'+(i+1)+'</span></button>').join('')+'</div><small>'+t('tip')+'</small>'+btn('hintPuzzle','hintBtn')+'<p id="clue"></p>','play','puzzlebox');
   }else if(next==='finish'){
-    const s=state.stage,chain=currentQuest();
+    const s=state.stage,chain=currentQuest(),doneChapters=s>0&&s%4===0?Math.min(chapterCount,s/4):0,nextChapter=doneChapters&&doneChapters<chapterCount?mainJobs[doneChapters]:null;
     html=panel(t('finished'),'<p>'+(s===4?t('done'):s===8?t('lit'):tr(errandsText[s/4-3][6]))+'</p>'+(s>8?receipt():'')+summary()+'<p>'+t(storage?'saved':'offline')+'</p>'+
+      (doneChapters?'<p class="finish-chapter">'+dT('Chapter ','الفصل ')+doneChapters+dT(' complete.',' مكتمل.')+(nextChapter?' '+dT('Next chapter: ','الفصل التالي: ')+escapeText(tr(nextChapter.title))+' — '+dT('A new part of the story is ready.','جزء جديد من القصة جاهز.'):'')+'</p>':'')+
+      worldUnlockNotice()+
       (s===endStage?'<p class="finish-complete">'+dT('All six chapters are complete. Keep exploring the side quests, or finish any main story missions you left.','اكتملت الفصول الستة. واصل استكشاف المهام الجانبية، أو أكمل مهام القصة الرئيسية التي تركتها.')+'</p>':'')+
       (chain?'<div class="finish-next">'+labelButton('questNext',dT('Next main quest: ','المهمة الرئيسية التالية: ')+questName(chain),'gold','play')+'</div>':'')+
       btn('play',s===4?'onward':s===endStage?'walk':'continueJob',chain?'':'gold','play')+btn('home','menu','','book'),'');

@@ -53,8 +53,19 @@ function grant(p,record,profiles){
 // same points are also credited to the Circle's lasting total, which never resets.
 function pay(p,payout,type,id){
   for(const field of ['coins','diamonds','xp','contribution'])p[field]+=payout[field]||0;
+  noteWorldProgress(p,type,id,payout);
   jot(p,type,id,payout);
   if(journeyLive&&circleCredit(p,payout.contribution||0).length)harvestNews=true;
+}
+function noteWorldProgress(p,type,id,payout){
+  if(type!=='tale'||typeof taleById!=='function')return;
+  const tale=taleById(id);
+  if(!tale)return;
+  p.worldProgress??={};
+  const stat=p.worldProgress[tale.world]??={xp:0,missions:0,last:''};
+  stat.xp=(stat.xp||0)+(payout.xp||0);
+  stat.missions=(stat.missions||0)+1;
+  stat.last=id;
 }
 // Journey Journal. Titles are looked up when shown, so entries follow the language.
 function jot(p,type,id,reward){
