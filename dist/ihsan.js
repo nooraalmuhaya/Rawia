@@ -22,6 +22,8 @@ Object.assign(STORY,{
  bookChallenges:bi('Four paths of Ihsan','مسارات الإحسان الأربعة'),
  bookUnfinishedHint:bi('Choose a page, live it in Al-Jar and return to Lalla Zahra’s book.','اختر صفحة، عشها في الحيّ، ثم عُد إلى كتاب لالة زهرة.'),
  bookListingHint:bi('Four short challenges: compassion, trust, generosity and responsibility.','أربعة تحديات قصيرة: الرحمة والأمانة والكرم والمسؤولية.'),
+ bookLockedNext:bi('The next page opens after chapter %d.','تُفتح الصفحة التالية بعد الفصل %d.'),
+ bookPageLocked:bi('This page opens after chapter %d.','تُفتح هذه الصفحة بعد الفصل %d.'),
  bookReward:bi('Page reward','مكافأة الصفحة'),
  bookContribution:bi('contribution points','نقطة إسهام'),
  bookXp:bi('XP','خبرة'),
@@ -117,8 +119,12 @@ const storyNpcs=[
 ];
 let bookFlash=null;
 
-const bookPages=()=>Array.isArray(state.book?.pages)?state.book.pages:[];
+const bookPages=(p=state)=>Array.isArray(p.book?.pages)?p.book.pages:[];
 const bookPageCount=()=>Math.min(bookJobs.length,bookPages().length);
+const bookUnlockStage=[4,8,12,16];
+const bookPageOpen=(index,p=state)=>p.stage>=bookUnlockStage[index];
+const bookLockedText=index=>tr(STORY.bookPageLocked).replace('%d',String((bookUnlockStage[index]||4)/4));
+const bookNextLocked=(p=state)=>bookJobs.findIndex((_,i)=>!bookPageOpen(i,p));
 const reading=()=>Boolean(state.book?.active&&!state.book.finished);
 const searching=()=>reading();
 const bookPercent=()=>Math.round(bookPageCount()/bookJobs.length*100);
@@ -133,9 +139,13 @@ function syncBookTarget(){
  spawn[bookStage]=[...stop];
 }
 function bookStop(){}
-function bookObjective(){
- if(!state.book||!state.book.active)return tr(STORY.bookInvite);
- if(state.book.finished)return tr(STORY.bookDone);
+function bookObjective(p=state){
+ if(!p.book||!p.book.active)return tr(STORY.bookInvite);
+ if(p.book.finished)return tr(STORY.bookDone);
+ if(!bookPageOpen(bookCurrentIndex(),p)){
+  const locked=bookNextLocked(p);
+  return locked>=0?tr(STORY.bookLockedNext).replace('%d',String(bookUnlockStage[locked]/4)):tr(STORY.bookDone);
+ }
  const job=bookJobs[bookCurrentIndex()];
  return tr(job.category)+' · '+tr(job.title);
 }
@@ -156,21 +166,23 @@ function bookListing(){
 function challengeGroups(){
  if(state.stage<4&&!state.book)return '';
  const pages=bookPages();
- const doneAll=pages.length>=bookJobs.length||state.book?.finished;
+ const doneAll=pages.length>=bookJobs.length||state.book?.finished,lockedNext=bookNextLocked();
  const note=doneAll?t('bookDoneText'):state.book?t('bookUnfinishedHint'):t('bookListingHint');
  const cards=bookJobs.map((job,i)=>{
-  const done=pages.includes(job.id);
-  const inner=`<span class="ihsan-group-ico">${icon(done?'star':bookIcons[i])}</span><span class="ihsan-group-copy"><strong>${escapeText(tr(job.category))}</strong><small>${escapeText(tr(job.title))}</small></span><span class="ihsan-group-state">${done?icon('star'):'<span aria-hidden="true">›</span>'}</span>`;
+  const done=pages.includes(job.id),open=bookPageOpen(i);
+  const inner=`<span class="ihsan-group-ico">${icon(done?'star':open?bookIcons[i]:'lock')}</span><span class="ihsan-group-copy"><strong>${escapeText(tr(job.category))}</strong><small>${escapeText(open?tr(job.title):bookLockedText(i))}</small></span><span class="ihsan-group-state">${done?icon('star'):open?'<span aria-hidden="true">›</span>':icon('lock')}</span>`;
   return done
    ? `<div class="ihsan-group done">${inner}</div>`
-   : `<button class="ihsan-group" data-act="bookJob${i}" aria-label="${escapeText(tr(job.category)+' · '+tr(job.title))}">${inner}</button>`;
+   : open
+    ? `<button class="ihsan-group" data-act="bookJob${i}" aria-label="${escapeText(tr(job.category)+' · '+tr(job.title))}">${inner}</button>`
+    : `<div class="ihsan-group locked" aria-disabled="true">${inner}</div>`;
  }).join('');
  const action=doneAll
   ? `<button class="btn" data-act="bookOpen">${icon('book')}<span>${escapeText(t('bookReview'))}</span></button>`
   : state.book
    ? `<button class="btn" data-act="bookOpen">${icon('book')}<span>${escapeText(t('bookContinue'))}</span></button>`
    : `<button class="btn gold" data-act="bookStart">${icon('book')}<span>${escapeText(t('bookStart'))}</span></button>`;
- return `<div class="ihsan-groups"><div class="ihsan-groups-head"><h3>${escapeText(t('bookChallenges'))}</h3><span class="ihsan-page-count">${escapeText(bookInventory())}</span></div><p>${escapeText(note)}</p><div class="ihsan-group-grid">${cards}</div><div class="ihsan-groups-foot">${action}</div></div>`;
+ return `<div class="ihsan-groups"><div class="ihsan-groups-head"><h3>${escapeText(t('bookChallenges'))}</h3><span class="ihsan-page-count">${escapeText(bookInventory())}</span></div><p>${escapeText(note)}</p>${!doneAll&&lockedNext>=0?`<p class="ihsan-lock-note">${icon('lock')}${escapeText(tr(STORY.bookLockedNext).replace('%d',String(bookUnlockStage[lockedNext]/4)))}</p>`:''}<div class="ihsan-group-grid">${cards}</div><div class="ihsan-groups-foot">${action}</div></div>`;
 }
 function bookPayoutText(payout){
  if(!payout)return '';
@@ -184,8 +196,8 @@ function bookPayoutText(payout){
 function bookPagesRow(current=-1){
  const pages=bookPages();
  return `<div class="ihsan-pages" role="tablist" aria-label="${escapeText(t('bookChallenges'))}">`+bookJobs.map((job,i)=>{
-  const done=pages.includes(job.id);
-  return `<button class="ihsan-page ${done?'done':''} ${i===current?'current':''}" role="tab" aria-selected="${i===current}" aria-pressed="${i===current}" data-act="bookStep${i}"><span class="ihsan-page-mark">${done?icon('star'):String(i+1)}</span><strong>${escapeText(tr(job.category))}</strong></button>`;
+  const done=pages.includes(job.id),open=bookPageOpen(i);
+  return `<button class="ihsan-page ${done?'done':''} ${i===current?'current':''} ${open?'':'locked'}" role="tab" aria-selected="${i===current}" aria-pressed="${i===current}" ${open?'':'disabled'} title="${open?'':escapeText(bookLockedText(i))}" data-act="bookStep${i}"><span class="ihsan-page-mark">${done?icon('star'):open?String(i+1):icon('lock')}</span><strong>${escapeText(tr(job.category))}</strong></button>`;
  }).join('')+'</div>';
 }
 function bookFlashMarkup(flash){
@@ -196,13 +208,18 @@ function bookFlashMarkup(flash){
 function bookPanel(){
  const flash=bookFlash;bookFlash=null;
  if(!state.book||(!state.book.active&&!state.book.finished)){
-  return panel(tr(bookTitle),`<div class="ihsan-cover"><div class="ihsan-cover-figure">${portrait(18)}</div><div class="ihsan-cover-figure secondary">${portrait(19)}</div></div><p>${escapeText(t('bookIntro'))}</p><p class="ihsan-hint">${icon('book')}${escapeText(t('bookIntroHint'))}</p><div class="ihsan-actions">${btn('bookStart','bookStart','gold','book')}</div>`,'play','ihsan-panel');
+  const lockedNext=bookNextLocked();
+  return panel(tr(bookTitle),`<div class="ihsan-cover"><div class="ihsan-cover-figure">${portrait(18)}</div><div class="ihsan-cover-figure secondary">${portrait(19)}</div></div><p>${escapeText(t('bookIntro'))}</p><p class="ihsan-hint">${icon('book')}${escapeText(t('bookIntroHint'))}</p>`+(lockedNext>=0?`<p class="ihsan-lock-note">${icon('lock')}${escapeText(tr(STORY.bookLockedNext).replace('%d',String(bookUnlockStage[lockedNext]/4)))}</p>`:'')+`<div class="ihsan-actions">${btn('bookStart','bookStart','gold','book')}</div>`,'play','ihsan-panel');
  }
  const pages=bookPages();
  if(state.book.finished){
   return panel(tr(bookTitle),`<div class="ihsan-finish"><div class="ihsan-cover"><div class="ihsan-cover-figure">${portrait(18)}</div><div class="ihsan-cover-figure secondary">${portrait(19)}</div></div><p>${escapeText(t('bookDoneText'))}</p></div><div class="ihsan-pages completed">${bookJobs.map(job=>`<span class="ihsan-page done"><span class="ihsan-page-mark">${icon('star')}</span><strong>${escapeText(tr(job.category))}</strong></span>`).join('')}</div><p class="ihsan-listing-meta">${escapeText(bookInventory())}</p><div class="ihsan-actions">${btn('dashMyImpact','bookImpact','','star')}${btn('play','bookReturn','gold','play')}</div>`,'play','ihsan-panel');
  }
- const index=bookCurrentIndex();
+ let index=bookCurrentIndex();
+ if(!bookPageOpen(index)){
+  const fallback=bookJobs.findIndex((job,i)=>bookPageOpen(i)&&!pages.includes(job.id));
+  index=fallback>=0?fallback:0;state.book.step=index;syncBookTarget();
+ }
  const chapter=bookChapters[index];
  const job=chapter.job;
  const done=pages.includes(job.id);
@@ -224,10 +241,9 @@ function bookSolve(record){
  if(book.pages.length>=bookJobs.length){
   book.finished=true;book.active=false;
  }else{
-  for(let step=1;step<bookJobs.length;step++){
-   const next=(Math.max(0,wasCurrent)+step)%bookJobs.length;
-   if(!book.pages.includes(bookJobs[next].id)){book.step=next;break}
-  }
+  const nextOpen=bookJobs.findIndex((job,i)=>bookPageOpen(i)&&!book.pages.includes(job.id));
+  if(nextOpen>=0){book.step=nextOpen;book.active=true}
+  else{book.active=false;const locked=bookNextLocked();if(locked>=0)book.step=locked}
  }
  syncBookTarget();
  return book.finished;
@@ -244,8 +260,10 @@ function bookAction(act){
  if(act==='bookPause'||act==='bookClose'||act==='bookReturn'){show('play');return true}
  if(act==='bookBack'){bookFlash=null;syncBookTarget();show('ihsan');return true}
  if(/^bookStep\d+$/.test(act)){
+  const index=clamp(Number(act.slice(8)),0,bookJobs.length-1);
+  if(!bookPageOpen(index)){notice(bookLockedText(index));return true}
   if(state.book&&!state.book.finished){
-   state.book.step=clamp(Number(act.slice(8)),0,bookJobs.length-1);
+   state.book.step=index;
    bookFlash=null;syncBookTarget();show('ihsan');
   }
   return true;
@@ -253,6 +271,7 @@ function bookAction(act){
  if(/^bookJob\d+$/.test(act)){
   const index=clamp(Number(act.slice(7)),0,bookJobs.length-1);
   const job=bookJobs[index];
+  if(!bookPageOpen(index)){notice(bookLockedText(index));return true}
   if(!state.book)state.book={active:true,step:index,pages:[],finished:false};
   if(state.book.finished){notice(t('bookDone'));return true}
   if(bookPages().includes(job.id)){notice(t('bookAlready'));return true}

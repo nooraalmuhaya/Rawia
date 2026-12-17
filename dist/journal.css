@@ -342,3 +342,83 @@ button.book-row:hover{background:#ffffff0d}
 @media(max-width:560px){.book-tabs{width:100%}}
 #ui .demo-members label input{box-sizing:border-box;min-height:40px;padding:6px 12px;border:1px solid #b5885066;border-radius:6px;background:#17121a;color:#fff4dd;font-size:1rem}
 #ui .demo-members label input:focus-visible{outline:2px solid #ffc36c;outline-offset:1px}
+
+/* World introductions, main/side quest hierarchy and side challenges. */
+.world-intro-panel{max-width:680px;text-align:center;padding:26px 26px 24px}
+.world-intro-kicker{margin:0 0 8px!important;color:#ffd188!important;letter-spacing:.14em;font-size:.78rem!important;font-weight:700}
+.world-intro-art{margin:0 auto 14px;width:min(100%,420px);aspect-ratio:16/9;border-radius:12px;overflow:hidden;border:1px solid #b5885066;background:#0c1428}
+.world-intro-art img{width:100%;height:100%;object-fit:cover;display:block}
+.world-intro-panel h2{margin:4px 0 2px}
+.world-intro-sub{margin:0 0 10px!important;color:#ffdca2!important;font-size:.95rem!important}
+.world-intro-copy{margin:10px auto!important;max-width:54ch}
+.world-intro-next{margin:10px auto 4px!important;color:#8ee9da!important}
+.world-intro-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:16px}
+.world-intro-actions .btn{min-height:46px}
+.quest-focus{padding:14px 16px;margin:0 0 14px;border:1px solid #b5885080;border-radius:10px;background:linear-gradient(135deg,#1b2a4acc,#111b35dd);display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.quest-focus small{color:#ffd188;letter-spacing:.12em;font-size:.74rem;font-weight:700}
+.quest-focus strong{font-size:1.12rem;color:#fff0d2}
+.panel .quest-focus p{margin:0!important;color:#d7e2f0!important;font-size:.95rem!important}
+.quest-focus .btn{margin-top:8px}
+.quest-chain{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.quest-chain li{min-width:0}
+.quest-step{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:7px 10px;border:1px solid transparent;border-radius:8px;text-align:start;color:#c5cfdf;background:#ffffff06}
+button.quest-step{cursor:pointer}
+button.quest-step:hover,button.quest-step:focus-visible{border-color:#b58850aa;background:#ffffff12}
+.quest-step-mark{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;border:1px solid #8c97ae;font-size:.8rem;font-weight:700}
+.quest-chain .done .quest-step-mark{background:#19625f;border-color:#8ce0ca;color:#eafff8}
+.quest-chain .now{border-color:#ffd18880;background:#ffcf8014}
+.quest-chain .now .quest-step-mark{background:#ffcf80;border-color:#fff1bd;color:#3b2317}
+.quest-step .row-text{flex:1;min-width:0;display:flex;flex-direction:column}
+.quest-step .row-text strong{font-size:.96rem;color:#f5ead8;overflow-wrap:anywhere}
+.quest-step .row-text small{color:#b9c7d9;font-size:.8rem}
+.side-jobs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:7px}
+.side-job{display:flex;align-items:center;gap:9px;width:100%;min-height:48px;padding:7px 10px;border:1px solid #ffffff22;border-radius:8px;background:#ffffff07;color:#e9e1d2;text-align:start;cursor:pointer}
+.side-job:hover,.side-job:focus-visible{border-color:#b58850aa;background:#ffffff12}
+.side-job.done{opacity:.72;cursor:default}
+.side-job .row-ico{flex:none;color:#ffd188}
+.side-job .row-text{flex:1;min-width:0;display:flex;flex-direction:column}
+.side-job .row-text strong{font-size:.93rem;overflow-wrap:anywhere}
+.side-job .row-text small{color:#b9c7d9;font-size:.78rem}
+.side-job .row-state{color:#8ee9da;font-weight:700}
+.side-empty{margin:4px 0 8px!important;font-size:.9rem!important}
+.finish-next{margin:12px 0 4px}
+.finish-next .btn{width:100%}
+.finish-complete{color:#8ee9da!important}
+.quest-all-done{color:#8ee9da;font-weight:700;align-self:center}
+
+/* Book of Ihsan journal styling. */
+.ihsan-groups{margin-top:18px;padding:14px 4px 4px;border-top:1px solid #b5885040}
+.ihsan-groups-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ihsan-groups-head h3{margin:0}
+.ihsan-page-count{color:#ffd188;font-weight:700}
+.ihsan-group-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin:10px 0}
+.ihsan-group{display:flex;align-items:center;gap:9px;width:100%;min-height:54px;padding:8px 10px;border:1px solid #b5885055;border-radius:9px;background:#ffffff08;color:#f1e5d0;text-align:start;cursor:pointer}
+.ihsan-group:hover,.ihsan-group:focus-visible{border-color:#ffd188;background:#ffffff12}
+.ihsan-group.done{opacity:.78}
+.ihsan-group.locked{opacity:.6;cursor:default;border-style:dashed}
+.ihsan-group-ico{display:grid;place-items:center;flex:none;width:30px;height:30px;color:#ffd188}
+.ihsan-group-copy{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}
+.ihsan-group-copy strong{font-size:.94rem}
+.ihsan-group-copy small{font-size:.78rem;color:#b9c7d9;overflow-wrap:anywhere}
+.ihsan-group-state{flex:none;color:#ffd188}
+.ihsan-groups-foot{margin-top:8px}
+.ihsan-hint,.ihsan-lock-note{display:flex;align-items:center;gap:7px;margin:8px 0!important;color:#ffdca2!important;font-size:.9rem!important}
+.ihsan-lock-note{color:#b9c7d9!important}
+.ihsan-lock-note svg,.ihsan-hint svg{flex:none;width:18px;height:18px}
+.ihsan-pages{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.ihsan-page{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:5px 10px;border:1px solid #ffffff26;border-radius:8px;background:#ffffff08;color:#e9e1d2;cursor:pointer}
+.ihsan-page.current,.ihsan-page.done.current{border-color:#ffd188;background:#ffcf8018}
+.ihsan-page.done{border-color:#8ce0ca88}
+.ihsan-page.locked{opacity:.55;cursor:default}
+.ihsan-page-mark{display:grid;place-items:center;flex:none;width:22px;height:22px;font-size:.78rem}
+.ihsan-scene{display:flex;align-items:center;gap:12px;margin:8px 0 12px}
+.ihsan-person{width:76px;flex:none}
+.ihsan-speech{flex:1;min-width:0}
+.ihsan-task{padding:10px 12px;border:1px solid #b5885055;border-radius:9px;background:#ffffff08;margin-top:10px}
+.ihsan-task.done{border-color:#8ce0ca88}
+.ihsan-task-label,.ihsan-chip{display:inline-flex;align-items:center;gap:5px;font-size:.8rem;color:#ffd188}
+.ihsan-chip.done{color:#8ee9da}
+.ihsan-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ihsan-cover{display:flex;justify-content:center;gap:8px;margin:4px 0 10px}
+.ihsan-cover-figure{width:84px}
+.ihsan-cover-figure.secondary{width:68px;opacity:.85}

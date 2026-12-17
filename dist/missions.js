@@ -5,12 +5,51 @@ Object.assign(STORY,{
  nameEmpty:bi('Enter a name first.','اكتب اسمًا أولًا.'),
  taleNext:bi('Continue','متابعة'),
  taleAside:bi('Put this mission aside','أجّل هذه المهمة'),
- taleSaved:bi('Mission saved. Pick it up again from Missions.','حُفظت المهمة. يمكنك متابعتها من قائمة المهام.')
+ taleSaved:bi('Mission saved. Pick it up again from Missions.','حُفظت المهمة. يمكنك متابعتها من قائمة المهام.'),
+ worldIntroKicker:bi('A new world','عالم جديد'),
+ enterWorld:bi('Enter the world','ادخل العالم'),
+ questComplete:bi('All main quests complete','اكتملت المهام الرئيسية'),
+ questUnlocked:bi('New main quest unlocked: ','فُتحت مهمة رئيسية جديدة: '),
+ questMain:bi('Main quest','المهمة الرئيسية'),
+ questSide:bi('Side quests','المهام الجانبية'),
+ questCurrent:bi('Current','الحالية'),
+ questChapter:bi('Chapter','الفصل'),
+ questStory:bi('Story mission','مهمة قصة')
 });
 const worldArt={jar:'art/world-jar.png',ilm:'art/world-ilm.png',ard:'art/world-ard.png'};
 const worldById=id=>worlds.find(w=>w.id===id)||worlds[0];
 const worldOpen=(w,p=state)=>p.stage>=w.needs;
 const taleKind=tale=>taleKinds.find(k=>k.id===tale.type);
+const worldIntros={
+ jar:bi('Al-Jar is home. Lalla Zahra needs a hand at her door, and every neighbour has a story to share. Step into the courtyard and begin your journey.','الجار هو بيتك. تحتاج لالة زهرة إلى يد تساعدها، ولكل جار حكاية يشاركها. ادخل الساحة وابدأ رحلتك.'),
+ ilm:bi('Here, stories and questions help you think carefully about knowledge, history and good character. Every page asks you to look a little closer.','هنا تساعدك الحكايات والأسئلة على التفكير في المعرفة والتاريخ وحسن الخلق. كل صفحة تدعوك إلى نظرة أعمق.'),
+ ard:bi('Gardens, wells and water channels need patient care. The people of Al-Ard share what they have, and every choice asks you to use only what you need.','الحدائق والآبار وقنوات الماء تحتاج إلى عناية صابرة. أهل الأرض يتقاسمون ما لديهم، وكل اختيار يدعوك إلى استعمال ما تحتاجه فقط.')
+};
+// The main quest connects the six chapters with six story missions.
+// Optional knowledge, interactive, neighbourhood, daily and Circle missions stay beside it.
+const mainChain=[
+ {kind:'chapter',chapter:0},{kind:'tale',id:'jar-harira'},
+ {kind:'chapter',chapter:1},{kind:'tale',id:'ilm-page'},{kind:'tale',id:'jar-hammer'},
+ {kind:'chapter',chapter:2},{kind:'tale',id:'ilm-market'},{kind:'tale',id:'ard-channel'},
+ {kind:'chapter',chapter:3},{kind:'tale',id:'ard-well'},
+ {kind:'chapter',chapter:4},{kind:'chapter',chapter:5}
+];
+const mainTaleIds=new Set(mainChain.filter(item=>item.kind==='tale').map(item=>item.id));
+const questDone=(item,p=state)=>item.kind==='chapter'?p.stage>=(item.chapter+1)*4:taleDone(p,item.id);
+const currentQuest=(p=state)=>mainChain.find(item=>!questDone(item,p))||null;
+function questName(item){
+ if(!item)return tr(STORY.questComplete);
+ return item.kind==='chapter'?tr(mainJobs[item.chapter].title):tr(taleById(item.id).title);
+}
+function nextTaleInWorld(worldId,p=state){
+ const list=tales.filter(tale=>tale.world===worldId&&worldOpen(worldById(tale.world),p));
+ return list.find(tale=>p.tales?.[tale.id]&&!taleDone(p,tale.id))||list.find(tale=>!taleDone(p,tale.id))||list[0]||null;
+}
+const nextSideTales=(p=state)=>{
+ const open=tales.filter(tale=>!mainTaleIds.has(tale.id)&&worldOpen(worldById(tale.world),p)&&!taleDone(p,tale.id));
+ const last=tales.findLast(tale=>taleDone(p,tale.id)&&!mainTaleIds.has(tale.id))?.type;
+ return open.sort((a,b)=>(p.tales[b.id]?1:0)-(p.tales[a.id]?1:0)||(a.type===last)-(b.type===last));
+};
 
 // One movable stop, like the storybook's.
 const taleStage=targets.length;
@@ -21,6 +60,11 @@ const talePlaces={...stops,zahra:stops.neighbour,rawiya:[[611,692],bookStops[0]]
 const activeTale=(p=state)=>p.tale?taleById(p.tale):null;
 const taleRun=(p=state)=>p.tales?.[p.tale]||null;
 const taleStep=(p=state)=>activeTale(p)?.steps[taleRun(p)?.i]||null;
+// A finished tale keeps state.tale during its end screen, then clears on leave/reload.
+function clearFinishedTale(p=state){
+ if(p?.tale&&!taleStep(p)){p.tale='';return true}
+ return false;
+}
 const taleWalking=()=>['go','collect'].includes(taleStep()?.kind);
 const talePercent=()=>{const tale=activeTale(),run=taleRun();return tale&&run?Math.round(run.i/tale.steps.length*100):0};
 const taleLeft=()=>taleStep()?.places?.filter((_,i)=>!taleRun().found.includes(i))||[];
@@ -38,7 +82,7 @@ function taleObjective(){
 function startTale(id){
  const tale=taleById(id);
  if(!tale||!worldOpen(worldById(tale.world)))return false;
- side=-1;state.run=null;
+ setSide(-1);state.run=null;
  const old=state.tales[id];
  // A finished mission can be replayed for the story. It pays its reward once.
  if(!old||old.i>=tale.steps.length)state.tales[id]={i:0,found:[],right:0,picked:-1,done:old?.done||''};
@@ -94,6 +138,72 @@ function nextTales(p=state){
 }
 const taleReview=tale=>tale.source?dashPill('<bdi>'+escapeText(tr(tale.source))+'</bdi>','book','teal')+dashPill(dT('Content under review','محتوى قيد المراجعة'),'clock','coral'):dashPill(dT('Fictional story','قصة خيالية'),'book','teal');
 
+let introWorld='jar',introTale='',introReturn='home';
+const worldSeen=(id,p=state)=>Boolean(p?.intros?.[id]);
+function showWorldIntro(id,{tale='',returnTo=''}={}){
+ introWorld=worldById(id).id;introTale=tale||'';
+ introReturn=returnTo||(screen==='dashboard'?'dashboard':['play','pause','missions','bank'].includes(screen)?'play':'home');
+ show('worldIntro');
+}
+function worldIntroPage(){
+ const w=worldById(introWorld),target=introTale?taleById(introTale):null,item=currentQuest();
+ const upcoming=target||(item?.kind==='tale'?taleById(item.id):null);
+ const next=target?dT('First mission: ','أول مهمة: ')+tr(target.title):item?dT('Next main quest: ','المهمة الرئيسية التالية: ')+questName(item):'';
+ return '<section class="panel world-intro-panel">'+tool('back','close','close')+
+  '<p class="world-intro-kicker">'+dT('A NEW WORLD','عالم جديد')+'</p>'+
+  '<div class="world-intro-art"><img src="'+worldArt[w.id]+'" alt=""></div>'+
+  '<h2>'+tr(w.name)+'</h2>'+
+  '<p class="world-intro-sub">'+tr(w.sub)+' · '+tr(w.theme)+'</p>'+
+  '<p class="world-intro-copy">'+tr(worldIntros[w.id])+'</p>'+
+  (next?'<p class="world-intro-next"><strong>'+escapeText(next)+'</strong>'+(upcoming&&!target?' · '+escapeText(tr(upcoming.title)):'')+'</p>':'')+
+  '<div class="world-intro-actions">'+labelButton('worldIntroGo',t('enterWorld'),'gold','play')+labelButton('back',dT('Back','رجوع'),'','close')+'</div>'+
+  '</section>';
+}
+// Legacy action tale:id still starts directly for saved tests; guided entries go through here.
+function guideTale(id){
+ const tale=taleById(id);
+ if(!tale||!worldOpen(worldById(tale.world)))return false;
+ if(!worldSeen(tale.world)){showWorldIntro(tale.world,{tale:id});return true}
+ return startTale(id);
+}
+function startQuest(){
+ const item=currentQuest();
+ if(!item)return false;
+ if(item.kind==='chapter'){
+  setSide(-1);state.tale='';state.run=null;if(state.book)state.book.active=false;
+  if(!worldSeen('jar')){showWorldIntro('jar',{returnTo:screen==='dashboard'?'dashboard':'home'});return true}
+  save();enter();return true;
+ }
+ return guideTale(item.id);
+}
+function worldIntroGo(){
+ const world=introWorld,taleId=introTale;
+ state.intros??={};state.intros[world]=true;introTale='';save();
+ if(taleId&&taleById(taleId)){startTale(taleId);return}
+ if(world==='jar'){
+  const item=currentQuest();
+  if(item?.kind==='tale'){startTale(item.id);return}
+  enter();return;
+ }
+ const next=nextTaleInWorld(world);
+ if(next)startTale(next.id);else enter();
+}
+function questAction(act){
+ if(act==='questNext'){tone(392);if(startQuest())return true;show('play');return true}
+ if(act==='worldIntroGo'){tone(494);worldIntroGo();return true}
+ if(act.startsWith('taleGo:')){tone(392);const tale=taleById(act.slice(7));if(tale)guideTale(tale.id);return true}
+ if(act.startsWith('worldGo:')){
+  tone(392);const w=worldById(act.slice(8));
+  if(!worldOpen(w))return true;
+  if(w.id==='jar')return startQuest();
+  const next=nextTaleInWorld(w.id);
+  if(next)guideTale(next.id);
+  return true;
+ }
+ return false;
+}
+const questCta=(item=currentQuest())=>item?labelButton('questNext',dT('Next main quest: ','المهمة الرئيسية التالية: ')+questName(item),'gold','play'):'';
+
 function taleLetter(i){return state.lang?['أ','ب','ج'][i]:'ABC'[i]}
 function talePage(){
  const tale=activeTale();
@@ -103,11 +213,14 @@ function talePage(){
   '<span class="meter" role="progressbar" aria-label="'+dT('Mission progress','تقدّم المهمة')+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+talePercent()+'"><i style="width:'+talePercent()+'%"></i></span>';
  const wrap=(body,extra='')=>'<section class="panel tale-panel '+extra+'">'+tool('taleLeave','close','close')+top+body+'</section>';
  if(!step){
-  const next=nextTales()[0],goal=circleProgress(circleOf());
+  const next=nextTales().find(x=>x.id!==tale.id&&(!currentQuest()||currentQuest().kind!=='tale'||x.id!==currentQuest().id)),chain=currentQuest(),goal=circleProgress(circleOf());
   return wrap('<div class="tale-end"><span class="tale-seal">'+dashIcon(place.icon)+'</span><p class="tale-lesson">'+tr(tale.lesson)+'</p></div>'+
    (payout?receipt():'<p>'+dT('You already received the reward for this mission.','حصلت على مكافأة هذه المهمة من قبل.')+'</p>')+
    (payout?'<p class="tale-circle">'+(goal.left?dT('Your points also move your Circle closer to its next Harvest: ','ونقاطك تقرّب حلقتك من حصادها التالي: ')+dashNum(goal.into+' / '+goal.goal):dT('Your Circle has reached its Impact Goal.','بلغت حلقتك هدف الأثر.'))+'</p>':'')+
-   '<div class="impact-pills">'+taleReview(tale)+'</div><div class="tale-actions">'+(next?labelButton('tale:'+next.id,dT('Next: ','التالي: ')+tr(next.title),'gold','play'):'')+labelButton('taleJourney',dT('Return to the main journey','العودة إلى الرحلة الرئيسية'),next?'':'gold','atlasMap')+'</div>');
+   '<div class="impact-pills">'+taleReview(tale)+'</div><div class="tale-actions">'+
+   (chain?questCta(chain):'<span class="quest-all-done">'+escapeText(t('questComplete'))+'</span>')+
+   (next?labelButton('taleGo:'+next.id,dT('Another story: ','قصة أخرى: ')+tr(next.title),chain?'plain':'gold','book'):'')+
+   labelButton('taleJourney',dT('Return to the main journey','العودة إلى الرحلة الرئيسية'),chain||next?'plain':'gold','atlasMap')+'</div>');
  }
  if(step.kind==='ask'){
   const asks=tale.steps.filter(s=>s.kind==='ask'),no=asks.indexOf(step)+1,done=run.picked>=0;
@@ -170,12 +283,12 @@ function paintTale(ctx,time){
   ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
  }
 }
-// Stories shown inside the Missions panel while walking around Al-Jar.
+// Optional stories shown inside the Missions panel while walking around Al-Jar.
 function taleListing(){
- const active=activeTale(),list=nextTales().filter(x=>x!==active).slice(0,3);
+ const active=activeTale(),side=active&&!mainTaleIds.has(active.id)?active:null,list=nextSideTales().filter(x=>x!==active).slice(0,3);
  return '<h3>'+dT('Stories and knowledge','القصص والمعرفة')+'</h3>'+
-  (active?labelButton('taleResume',dT('Resume: ','تابع: ')+tr(active.title),'gold','book')+btn('taleLeave','taleAside'):'')+
-  list.map(x=>labelButton('tale:'+x.id,tr(x.title)+' · '+tr(worldById(x.world).name),'','book')).join('')+
+  (side?labelButton('taleResume',dT('Resume: ','تابع: ')+tr(side.title),'gold','book')+btn('taleLeave','taleAside'):'')+
+  (list.length?list.map(x=>labelButton('taleGo:'+x.id,tr(x.title)+' · '+tr(worldById(x.world).name),'','book')).join(''):'<p class="side-empty">'+dT('More stories open as you explore the worlds.','تُفتح المزيد من القصص كلما استكشفت العوالم.')+'</p>')+
   labelButton('dashMissions',dT('See all missions','اعرض كل المهام'),'plain','missions');
 }
 

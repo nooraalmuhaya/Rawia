@@ -30,6 +30,7 @@ function defaults(p){
     for(const h of p.history)p.journal.push(h.errand!=null?{at:h.date,type:'errand',id:h.errand}:{at:h.date,type:'place',id:h.place});
   }
   p.impact??={themeWeek:'',steps:{},ideas:[],votes:{},legacy:[]};
+  p.side??=-1;p.intros??={};
   p.notifications??=true;p.world='al-jar';p.area??=0;
   if(p.run&&p.run.date!==today())p.run=null;
   return p;
@@ -123,9 +124,9 @@ function areaAction(act){
   if(act==='dailyAccept'&&screen==='talk'){
     const places=dailyTargets.filter(i=>i!==[5,2,1,3,1,6][talking]);
     const place=places[(Math.floor(Date.now()/86400000)+talking)%places.length];
-    side=-1;state.tale='';state.run={who:talking,date:today(),place,carry:false};dayStop();save();show('play');return true;
+    setSide(-1);state.tale='';state.run={who:talking,date:today(),place,carry:false};dayStop();save();show('play');return true;
   }
-  if(act==='cancelJob'){state.run=null;state.tale='';side=-1;save();show('play');return true}
+  if(act==='cancelJob'){state.run=null;state.tale='';setSide(-1);save();show('play');return true}
   if(/^talk\d$/.test(act)){show('play');visitResident(+act.at(-1));return true}
   if(/^site\d$/.test(act)){
     const i=+act.at(-1);

@@ -18,6 +18,7 @@ try{
   if(!lang)await act('language');
   await page.screenshot({path:'test-results/home'+width+'.png'});
   await act('mode');await act('solo');await act('hero'+lang);await page.fill('#heroName','Noor');await act('heroGo');
+  await act('worldIntroGo');
   await page.locator('#marker').waitFor();
   const engine=await page.locator('#world').getAttribute('data-renderer');
   if(process.env.GAME_URL)assert.equal(engine,'phaser');

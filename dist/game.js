@@ -28,7 +28,8 @@ const icons={
   full:'<path d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15"/>',
   paused:'<path stroke-width="4" d="M8 5V19M16 5V19"/>',
   close:'<path d="M5 5L19 19M19 5L5 19"/>',
-  star:'<path d="M12 1L15.2 4.4H19.6V8.8L23 12L19.6 15.2V19.6H15.2L12 23L8.8 19.6H4.4V15.2L1 12L4.4 8.8V4.4H8.8Z"/><circle cx="12" cy="12" r="4"/>'
+  star:'<path d="M12 1L15.2 4.4H19.6V8.8L23 12L19.6 15.2V19.6H15.2L12 23L8.8 19.6H4.4V15.2L1 12L4.4 8.8V4.4H8.8Z"/><circle cx="12" cy="12" r="4"/>',
+  lock:'<rect x="5" y="10" width="14" height="10" rx="2.2"/><path d="M8 10V7.8a4 4 0 0 1 8 0V10"/>'
 };
 const icon=name=>'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+icons[name]+'</svg>';
 const btn=(act,label,kind='',symbol='')=>'<button class="btn '+kind+'" data-act="'+act+'">'+(symbol?icon(symbol):'')+'<span>'+t(label)+'</span></button>';
@@ -111,7 +112,6 @@ function show(next,reset=false){
   if(settleAll())save();
   if(harvestNews){harvestNews=false;notice(dT('Impact Goal reached! Your Circle unlocked a Harvest.','بلغتم هدف الأثر! فتحت حلقتك حصادًا جديدًا.'))}
   if(prev==='play'&&next!=='play'&&world?.state?.p){state.position=[...world.state.p];save()}
-  if(next==='home')side=-1;
   if(next==='change'&&prev!=='change')draft={hero:state.hero,name:state.name,club:''};
   if(next==='dashboard'&&prev!=='dashboard')dashReturn=prev;
   screen=next;document.documentElement.lang=state.lang?'ar':'en';
@@ -123,7 +123,8 @@ function show(next,reset=false){
   canvas.setAttribute('aria-label',t('district'));ui.className=['dashboard','demo'].includes(next)?'dashScreen':next;toolbar();
   if(next!=='play'){world?.stop();if(scene)world?.still(viewStage())}
   let html='';
-  if(next==='ihsan')html=bookPanel();
+  if(next==='worldIntro')html=worldIntroPage();
+  else if(next==='ihsan')html=bookPanel();
   else if(next==='tale')html=talePage();
   else if(next==='demo')html=demoPage();
   else if(impactScreens.includes(next))html=impactPage(next);
@@ -173,8 +174,11 @@ function show(next,reset=false){
     turns=STORY.turns.slice();locked=false;
     html=panel(t('title'),'<p>'+t('puzzle')+'</p><div class="tiles" dir="ltr">'+turns.map((_,i)=>'<button data-act="tile'+i+'" aria-label="'+t('tile')+' '+(i+1)+'"><img alt="" src="art/tile.svg"><span>'+(i+1)+'</span></button>').join('')+'</div><small>'+t('tip')+'</small>'+btn('hintPuzzle','hintBtn')+'<p id="clue"></p>','play','puzzlebox');
   }else if(next==='finish'){
-    const s=state.stage;
-    html=panel(t('finished'),'<p>'+(s===4?t('done'):s===8?t('lit'):tr(errandsText[s/4-3][6]))+'</p>'+(s>8?receipt():'')+summary()+'<p>'+t(storage?'saved':'offline')+'</p>'+btn('play',s===4?'onward':s===endStage?'walk':'continueJob','gold','play')+btn('home','menu','','book'),'');
+    const s=state.stage,chain=currentQuest();
+    html=panel(t('finished'),'<p>'+(s===4?t('done'):s===8?t('lit'):tr(errandsText[s/4-3][6]))+'</p>'+(s>8?receipt():'')+summary()+'<p>'+t(storage?'saved':'offline')+'</p>'+
+      (s===endStage?'<p class="finish-complete">'+dT('All six chapters are complete. Keep exploring the side quests, or finish any main story missions you left.','اكتملت الفصول الستة. واصل استكشاف المهام الجانبية، أو أكمل مهام القصة الرئيسية التي تركتها.')+'</p>':'')+
+      (chain?'<div class="finish-next">'+labelButton('questNext',dT('Next main quest: ','المهمة الرئيسية التالية: ')+questName(chain),'gold','play')+'</div>':'')+
+      btn('play',s===4?'onward':s===endStage?'walk':'continueJob',chain?'':'gold','play')+btn('home','menu','','book'),'');
   }else if(next==='loading')html=panel(t('loading'),'','');
   else html=panel(t('loadError'),btn('retry','retry','gold'),'');
   ui.innerHTML=html;
@@ -211,7 +215,7 @@ function interact(){
   else show(state.stage===6?'lights':state.stage===2?'puzzle':'dialog');
 }
 async function enter(){
-  side=-1;syncTale();show('loading');show(await ready?'play':'error',true);
+  restoreSide();clearFinishedTale(state);syncTale();show('loading');show(await ready?'play':'error',true);
 }
 function heroDraft(){
   const name=cleanName($('heroName')?.value);
@@ -223,6 +227,7 @@ function back(){
   if(screen==='play')show('pause');
   else if(impactScreens.includes(screen))impactBack();
   else if(screen==='tale'||(screen==='bank'&&openJob?.tale))taleAction('taleLeave');
+  else if(screen==='worldIntro')show(introReturn);
   else if(screen==='dashboard')show(demoMode?'demo':dashReturn==='pause'?'pause':'home');
   else if(screen==='change')show('pause');
   else if(screen==='bank'&&challenge?.book)show('ihsan');
@@ -231,7 +236,7 @@ function back(){
 }
 function action(act){
   if(locked)return;
-  if(taleAction(act)||demoAction(act)||impactAction(act))return;
+  if(taleAction(act)||demoAction(act)||impactAction(act)||questAction(act))return;
   if(bookAction(act)||areaAction(act)||jobAction(act))return;
   if(dashAction(act))return;
   if(screen==='lights'){
@@ -248,7 +253,7 @@ function action(act){
   if(act==='travel'){world.travel();return}
   tone(392);
   if(act==='language'){if(['choose','change'].includes(screen))heroDraft();state.lang=1-state.lang;save();show(screen)}
-  else if(act==='begin'){if(state.hero===null)show('mode');else if(activeTale())openTale();else enter()}
+  else if(act==='begin'){if(state.hero===null)show('mode');else if(activeTale())openTale();else if(!worldSeen('jar'))showWorldIntro('jar',{returnTo:'home'});else enter()}
   else if(act==='hero0'||act==='hero1'){
     // Choosing a picture never changes the name that was typed.
     heroDraft();
@@ -262,8 +267,9 @@ function action(act){
       if(!draft)return;
       state=player(draft.hero??0,state.lang,state.sound,draft.club,name);
       journey.active=journey.profiles.push(state)-1;
-      defaults(state);memberKey(state);circleOf(state);
-      draft=null;save();enter();
+      defaults(state);restoreSide();memberKey(state);circleOf(state);
+      draft=null;save();
+      if(!worldSeen('jar'))showWorldIntro('jar',{returnTo:'home'});else enter();
     }else{state.hero=draft.hero;draft=null;save();show('play')}
   }else if(act==='back')back();
   else if(act==='retry')location.reload();
@@ -304,12 +310,13 @@ document.addEventListener('visibilitychange',()=>{
 // Older saves gain an id, a journal and their Circle's lasting points here. Nothing is
 // written until the player does something.
 journeyLive=true;
-for(const p of journey.profiles)defaults(p);
+for(const p of journey.profiles){defaults(p);clearFinishedTale(p)}
 {
   const older=new Set(journey.profiles.filter(p=>!p.seeded).map(circleId));
   for(const p of journey.profiles){memberKey(p);circleOf(p)}
   for(const id of older)circleUnlock(journey.circles[id]);
 }
+restoreSide();
 show(demoMode?'demo':'home');
 
 // A move toggles the selected lamp and its orthogonal neighbours.

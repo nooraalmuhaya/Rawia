@@ -36,6 +36,13 @@ const tr=a=>westernDigits(a[state.lang]);
 const escapeText=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const labelButton=(act,text,style='',symbol='')=>'<button class="btn '+style+'" data-act="'+act+'">'+(symbol?icon(symbol):'')+'<span>'+escapeText(text)+'</span></button>';
 let draft=null,side=-1,payout=null,challenge=null,values=[],chosen=-1,hidden=false,clue=false;
+function setSide(value){side=value;if(state)state.side=value}
+function restoreSide(){
+ let value=Number.isInteger(state?.side)?state.side:-1;
+ if(value<-1||value>sideJobs.length)value=-1;
+ if(value===sideJobs.length?state.weekly:value>=0&&state.done.includes(sideJobs[value].id))value=-1;
+ side=value;if(state)state.side=value;
+}
 const viewStage=()=>taleWalking()?taleStage:reading()?bookStage:state.run?dailyStage:side<0?state.stage:endStage+1+side;
 const activeJob=()=>side===sideJobs.length?weeklyJob(state.rounds,tally().members.indexOf(state)):side>=0?sideJobs[side]:mainJobs[Math.floor(state.stage/4)];
 const storyText=()=>errandsText[Math.floor(state.stage/4)-2];
@@ -77,10 +84,29 @@ function setupAction(act){
   }
   return false;
 }
+function questChainList(){
+ const now=currentQuest();
+ return '<ol class="quest-chain">'+mainChain.map(item=>{
+  const done=questDone(item),current=item===now,tale=item.kind==='tale'?taleById(item.id):null;
+  const label=item.kind==='chapter'?dT('Chapter ','الفصل ')+(item.chapter+1):dT('Story mission','مهمة قصة');
+  const canOpen=Boolean(tale&&!done&&!current&&worldOpen(worldById(tale.world)));
+  const inner='<span class="quest-step-mark" aria-hidden="true">'+(done?'✓':current?'◆':item.kind==='chapter'?item.chapter+1:'★')+'</span><span class="row-text"><strong>'+escapeText(questName(item))+'</strong><small>'+escapeText(label)+'</small></span>'+(current?'<span class="row-state on">'+escapeText(t('questCurrent'))+'</span>':'');
+  return '<li class="'+(done?'done':current?'now':'')+'">'+(canOpen?'<button class="quest-step" data-act="taleGo:'+tale.id+'">'+inner+'</button>':'<div class="quest-step">'+inner+'</div>')+'</li>';
+ }).join('')+'</ol>';
+}
+function sideJobList(){
+ return '<div class="side-jobs">'+sideJobs.map((job,i)=>{
+  const done=state.done.includes(job.id);
+  const inner='<span class="row-ico">'+dashIcon(done?'check':'compass')+'</span><span class="row-text"><strong>'+escapeText(tr(job.title))+'</strong><small>'+escapeText(dT('Side challenge','تحدٍّ جانبي'))+'</small></span>'+(done?'<span class="row-state done">✓</span>':'');
+  return done?'<div class="side-job done">'+inner+'</div>':'<button class="side-job" data-act="side'+i+'">'+inner+'</button>';
+ }).join('')+'</div>';
+}
 function jobList(){
-  const jobs=mainJobs.map((j,i)=>'<li>'+ (state.done.includes(j.id)?'✓ ':i===Math.floor(state.stage/4)?'◆ ':'')+tr(j.title)+'</li>');
-  return '<p>'+objective()+'</p>'+(taleWalking()?btn('travel','goHere','gold','atlasMap'):reading()?btn('bookPause','cancelJob','','book'):state.run?btn('cancelJob','cancelJob','gold'):side>=0?btn('returnStory','sideBack','gold'):state.stage===endStage?'':btn('pursue','goHere','gold','atlasMap'))+
-    taleListing()+bookListing()+'<h3>'+t('main')+'</h3><ol>'+jobs.slice(0,3).join('')+'</ol><h3>'+t('more')+'</h3><ol>'+jobs.slice(3).join('')+'</ol>'+listResidents()+challengeGroups()+pantry();
+  const item=currentQuest();
+  const cta=taleWalking()?btn('travel','goHere','gold','atlasMap'):reading()?btn('bookPause','cancelJob','','book'):state.run?btn('cancelJob','cancelJob','gold'):side>=0?btn('returnStory','sideBack','gold'):item?.kind==='chapter'&&state.stage!==endStage?btn('pursue','goHere','gold','atlasMap'):item?.kind==='tale'?labelButton('questNext',dT('Continue main quest','تابع المهمة الرئيسية'),'gold','play'):'';
+  const line=item?.kind==='tale'&&!activeTale()?tr(taleById(item.id).value):objective();
+  const focus='<div class="quest-focus"><small>'+escapeText(dT('MAIN QUEST','المهمة الرئيسية'))+'</small><strong>'+escapeText(item?questName(item):t('questComplete'))+'</strong><p>'+escapeText(line)+'</p>'+(cta||'')+'</div>';
+  return focus+'<h3>'+t('main')+'</h3>'+questChainList()+'<h3>'+t('questSide')+'</h3>'+sideJobList()+taleListing()+bookListing()+challengeGroups()+listResidents()+pantry();
 }
 function pantry(){
   const members=tally().members;
@@ -181,7 +207,7 @@ function bankAction(act){
     }
     if(challenge.id==='garden'&&side<0){watered=0;show('water');return true}
     if(side>=0){
-      payout=grant(state,challenge,journey.profiles);side=-1;save();
+      payout=grant(state,challenge,journey.profiles);setSide(-1);save();
       if(!payout){show('team');notice(t('weekChanged'));return true}
       reward();show('receipt');
     }else{state.stage++;save();show('play')}
@@ -195,14 +221,14 @@ function jobAction(act){
   if(act==='hintPuzzle'){
     $('clue').textContent=tr(activeJob().hint);return true;
   }
-  if(act==='returnStory'){side=-1;state.tale='';show('play');return true}
+  if(act==='returnStory'){setSide(-1);state.tale='';save();show('play');return true}
   if(act==='pursue'||/^side\d+$/.test(act)){
     if(act!=='pursue'){
-      state.run=null;state.tale='';if(state.book)state.book.active=false;side=Number(act.slice(4));
+      state.run=null;state.tale='';if(state.book)state.book.active=false;setSide(Number(act.slice(4)));
       rollover(state);
-      if(side===sideJobs.length?state.weekly:state.done.includes(sideJobs[side].id)){side=-1;return true}
-    }
-    show('play');world.travel();return true;
+      if(side===sideJobs.length?state.weekly:state.done.includes(sideJobs[side].id)){setSide(-1);return true}
+    }else setSide(-1);
+    save();show('play');world.travel();return true;
   }
   return false;
 }

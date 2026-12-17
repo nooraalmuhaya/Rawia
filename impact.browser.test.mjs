@@ -36,7 +36,7 @@ try{
   await shot('home');
   // Start a Circle through the ordinary screens.
   await act('mode');await act('circleMode');await act('create');
-  await page.fill('#code','Noor');await page.fill('#nickname','Amal');await act('register');await act('hero0');await act('heroGo');
+  await page.fill('#code','Noor');await page.fill('#nickname','Amal');await act('register');await act('hero0');await act('heroGo');await act('worldIntroGo');
   await page.locator('#marker').waitFor();await act('pause');await act('resumeExit');await act('dashMyImpact');await act('dashImpact');
   await shot('week');await act('impactGroup1');
   for(const i of [0,1]){await act('impactLearn'+i);if(!i)await page.screenshot({path:'test-results/impact-quiz'+width+'.png'});await solve()}

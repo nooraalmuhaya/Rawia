@@ -25,11 +25,12 @@ try{
   const full=async name=>{await fits(name);const h=await page.evaluate(()=>ui.scrollHeight);await page.setViewportSize({width,height:Math.max(height,h+40)});await page.waitForTimeout(250);await page.screenshot({path:'test-results/j-'+name+'-'+tag+'.png'});await page.setViewportSize({width,height})};
   await page.goto(url);if(!lang)await act('language');
   await act('mode');await act('solo');await act('hero1');await page.fill('#heroName',lang?'نور الهدى':'Noor');await shot('choose');await act('heroGo');
+  await page.locator('.world-intro-panel').waitFor();await shot('world-intro');await act('worldIntroGo');
   await page.locator('#marker').waitFor();
   const fonts=await page.evaluate(async()=>{await document.fonts.ready;return [getComputedStyle(document.querySelector('.quest strong')).fontFamily,document.fonts.check('16px Cairo','ج'),document.fonts.check('16px "Noto Sans Arabic"','ج')]});
   if(lang)assert(/^"?Cairo/.test(fonts[0])&&fonts[1],fonts.join());
   // Walk a story with real time passing.
-  await act('missions');await shot('missions');await act('tale:jar-harira');await page.locator('#marker').waitFor();await act('travel');
+  await act('missions');await shot('missions');await act('taleGo:jar-harira');await page.locator('#marker').waitFor();await act('travel');
   await page.locator('.tale-speech').waitFor();await shot('say');
   await act('taleNext');await act('taleNext');
   for(let i=0;i<3;i++){await page.waitForFunction(n=>taleStep()?.kind==='collect'&&taleRun().found.length===n,i);if(!i)await shot('collect');await act('travel');await page.waitForFunction(n=>taleStep()?.kind!=='collect'||taleRun().found.length>n,i)}
@@ -41,7 +42,7 @@ try{
   // Open the other worlds, then a puzzle from each.
   await page.evaluate(()=>{state.stage=4;save()});
   await act('pause');await act('resumeExit');await full('home');
-  await act('dashJourney');await full('worlds');await act('dashWorld:ard');await full('ard');await act('tale:ard-pipes');await act('taleNext');await shot('pipes');
+  await act('dashJourney');await full('worlds');await act('dashWorld:ard');await full('ard');await act('taleGo:ard-pipes');await page.locator('.world-intro-panel').waitFor();await shot('world-intro-ard');await act('worldIntroGo');await act('taleNext');await shot('pipes');
   for(const [i,n] of [1,3,0,2,1,1,3,1,1].entries())for(let k=0;k<n;k++)await act('pick'+i);
   await act('check');await page.locator('.tale-speech').waitFor();await act('taleLeave');
   await page.locator('#marker,.dashboard').first().waitFor();

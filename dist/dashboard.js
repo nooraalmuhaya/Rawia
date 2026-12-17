@@ -114,11 +114,17 @@ function dashNext(){
  }
  if(reading())return {place:tr(worlds[0].name)+' · '+tr(bookTitle),goal:bookObjective()};
  if(state.run)return {place:tr(worlds[0].name)+' · '+t('daily'),goal:dailyObjective()};
- if(state.stage>=endStage){
-  const next=nextTales()[0];
-  return {place:tr(worlds[0].name)+' · '+dT('All six chapters complete','اكتملت الفصول الستة'),goal:next?dT('Next story: ','القصة التالية: ')+tr(next.title):dT('Al-Jar is thriving. Walk around and help a neighbour.','ازدهر الحيّ. تجوّل وساعد أحد الجيران.'),tale:next?.id};
+ const item=currentQuest();
+ if(item?.kind==='chapter'){
+  return {place:tr(worlds[0].name)+' · '+dT('Chapter ','الفصل ')+(item.chapter+1)+dT(' of ',' من ')+chapterCount,goal:objective()};
  }
- return {place:tr(worlds[0].name)+' · '+dT('Chapter ','الفصل ')+(chaptersDone(state)+1)+dT(' of ',' من ')+chapterCount,goal:objective()};
+ if(item?.kind==='tale'){
+  const next=taleById(item.id);
+  return {place:tr(worldById(next.world).name)+' · '+dT('Main story','القصة الرئيسية'),goal:tr(next.title)};
+ }
+ if(state.stage<endStage)return {place:tr(worlds[0].name)+' · '+dT('Chapter ','الفصل ')+(chaptersDone(state)+1)+dT(' of ',' من ')+chapterCount,goal:objective()};
+ const next=nextSideTales()[0];
+ return {place:tr(worlds[0].name)+' · '+dT('All six chapters complete','اكتملت الفصول الستة'),goal:next?dT('Next story: ','القصة التالية: ')+tr(next.title):dT('Al-Jar is thriving. Walk around and help a neighbour.','ازدهر الحيّ. تجوّل وساعد أحد الجيران.')};
 }
 function journalLine(e){
  const job=bank[e.id]||bookJobs.find(j=>j.id===e.id),tale=taleById(e.id);
@@ -150,14 +156,16 @@ function dashAlert(){
 function dashHome(){
  const next=dashNext(),c=circleOf(),goal=circleProgress(c),people=circleProfiles(c),totals=impactTotals(c);
  const last=[...state.journal].reverse().find(e=>e.at&&e.type!=='badge'),done=chaptersDone(state);
- const latest=c.harvests.findLast(h=>h.project);
+ const latest=c.harvests.findLast(h=>h.project),chain=currentQuest();
+ const go=activeTale()||reading()||state.run||side>=0?'dashResume':chain?'questNext':'dashResume';
+ const goLabel=activeTale()?dT('Continue mission','تابع المهمة'):chain?dT('Continue main quest','تابع المهمة الرئيسية'):dT('Continue Journey','تابع الرحلة');
  return '<section class="home-hero"><div class="home-hero-art" aria-hidden="true"></div><div class="home-hero-body">'+
   '<p class="dash-kicker">'+dashIcon('pin')+'<span>'+next.place+'</span></p>'+
   '<p class="home-hello">'+dT('Welcome back, ','أهلًا بعودتك، ')+dashWho(state)+'</p>'+
   '<h1>'+next.goal+'</h1>'+
   '<div class="home-lamps" role="img" aria-label="'+dT('Chapters complete: ','الفصول المكتملة: ')+done+' / '+chapterCount+'">'+mainJobs.map((_,i)=>'<span class="'+(i<done?'lit':i===done?'now':'')+'">'+dashIcon('lantern')+'</span>').join('')+'</div>'+
   (last?'<p class="home-last">'+dT('Last time: ','آخر ما أنجزته: ')+journalLine(last).title+'</p>':'')+
-  '<div class="dash-actions"><button class="dash-btn gold home-go" data-act="'+(next.tale?'tale:'+next.tale:'dashResume')+'">'+dashIcon('play')+'<span>'+dT('Continue Journey','تابع الرحلة')+'</span></button>'+ibtn('dashMissions',dT('Choose a mission','اختر مهمة'),'ghost','map')+'</div></div></section>'+
+  '<div class="dash-actions"><button class="dash-btn gold home-go" data-act="'+go+'">'+dashIcon('play')+'<span>'+goLabel+'</span></button>'+ibtn('dashMissions',dT('Choose a mission','اختر مهمة'),'ghost','map')+'</div></div></section>'+
   dashAlert()+
   '<div class="home-strips"><button class="home-strip" data-act="dashCircle"><span class="home-strip-head">'+dashIcon('circle')+'<strong>'+circleTitle(c)+'</strong></span>'+
    '<span class="dash-avatar-stack">'+people.map(p=>dashFace(p,'sm')).join('')+'</span>'+dashBar(goal.pct,'teal',dT('Progress to the next Harvest','التقدّم نحو الحصاد التالي'))+
@@ -180,12 +188,12 @@ function dashWorldPage(){
  if(w.id==='jar'){
   const step=chaptersDone(state);
   main='<section class="book-part"><h2>'+dT('Main story','القصة الرئيسية')+'</h2><ol class="chapters">'+mainJobs.map((job,i)=>'<li class="'+(i<step?'done':i===step?'now':'')+'"><span>'+(i<step?dashIcon('check'):i+1)+'</span><strong>'+tr(job.title)+'</strong></li>').join('')+'</ol>'+
-   (step<chapterCount?iactions(ibtn('dashMain',dT('Continue the story','تابع القصة'),'teal','play')):'')+'</section>';
+   (currentQuest()?iactions(ibtn('questNext',dT('Continue main quest','تابع المهمة الرئيسية'),'teal','play')):'')+'</section>';
  }
  const groups=taleKinds.map(kind=>{
   const rows=mine.filter(x=>x.type===kind.id).map(x=>{
    const finished=taleDone(state,x.id),begun=state.tales[x.id]&&!finished;
-   return dashMission(open?'tale:'+x.id:'',finished?'check':kind.icon,tr(x.title),tr(x.value),!open?dT('Locked','مغلقة'):finished?dT('Done · replay','مكتملة · أعدها'):begun?dT('Resume','تابع'):dT('Start','ابدأ'),finished?'done':begun?'on':'');
+   return dashMission(open?(activeTale()?.id===x.id?'dashResume':'taleGo:'+x.id):'',finished?'check':kind.icon,tr(x.title),tr(x.value),!open?dT('Locked','مغلقة'):finished?dT('Done · replay','مكتملة · أعدها'):begun?dT('Resume','تابع'):dT('Start','ابدأ'),finished?'done':begun?'on':'');
   });
   if(w.id==='jar'&&kind.id==='interactive')rows.push(
    dashMission('dashWalk','puzzle',t('extras'),dT('Puzzles around the neighbourhood','ألغاز في أنحاء الحيّ'),dashNum(sideJobs.filter(j=>state.done.includes(j.id)).length+' / '+sideJobs.length)),
@@ -193,7 +201,7 @@ function dashWorldPage(){
    dashMission('dashWalk','basket',tr(weeklyJob().title),dT('Cooperative mission, new every Monday','مهمة تعاونية تتجدد كل اثنين'),dashNum(state.rounds+' / '+balance.rounds)));
   return '<section class="book-part"><h2>'+tr(kind.label)+'</h2>'+rows.join('')+'</section>';
  }).join('');
- return pick+'<div class="world-intro"><p>'+tr(w.theme)+'</p>'+dashPill(dT('Missions: ','المهام: ')+dashNum(done+' / '+mine.length),'check','teal')+'</div>'+
+ return pick+'<div class="world-intro"><p>'+tr(w.theme)+'</p><small>'+tr(worldIntros[w.id])+'</small>'+dashPill(dT('Missions: ','المهام: ')+dashNum(done+' / '+mine.length),'check','teal')+'</div>'+
   (open?'':inote(dT('Finish the first chapter of Al-Jar to open this world.','أكمل الفصل الأول من الجار لتفتح هذا العالم.'),'lock'))+'<div class="book-cols">'+main+groups+'</div>';
 }
 function dashJournal(){
@@ -380,7 +388,7 @@ function switchPlayer(id){
  if(index<0)return false;
  const lang=state.lang;
  if(screen==='play'&&world?.state?.p)state.position=[...world.state.p];
- journey.active=index;state=journey.profiles[index];state.lang=lang;side=-1;openJob=null;dashPick='';dashReturn='home';
+ journey.active=index;state=journey.profiles[index];state.lang=lang;openJob=null;dashPick='';dashReturn='home';restoreSide();
  save();
  return true;
 }
@@ -397,13 +405,13 @@ function dashAction(act){
  if(act==='dashJournal'){dashJourneyView='journal';return dashShow('dashJourney')}
  if(act==='dashVote'){dashCircleView='vote';dashPick='';dashSeen=[...state.seen];return dashShow('dashCircle')}
  if(act==='dashResume'){
-  save();
+  clearFinishedTale();save();
   if(activeTale()){openTale();return true}
   if(world&&['pause','play'].includes(dashReturn))show('play');else enter();
   return true;
  }
- if(act==='dashMain'){state.tale='';state.run=null;side=-1;save();enter();return true}
- if(act==='dashWalk'){state.tale='';save();enter().then(()=>{if(screen==='play')show('missions')});return true}
+ if(act==='dashMain'){setSide(-1);state.tale='';state.run=null;if(state.book)state.book.active=false;save();enter();return true}
+ if(act==='dashWalk'){setSide(-1);state.tale='';save();enter().then(()=>{if(screen==='play')show('missions')});return true}
  if(name==='dashView'){dashJourneyView=id;return dashShow('dashJourney',false)}
  if(name==='dashWorld'){dashWorld=worldById(id).id;return dashShow('dashJourney',false)}
  if(act==='dashMore'){dashLong=true;return dashShow('dashJourney',false)}
