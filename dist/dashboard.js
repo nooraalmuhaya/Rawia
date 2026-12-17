@@ -175,7 +175,7 @@ function dashHome(){
   (last?'<p class="home-last">'+dT('Last time: ','آخر ما أنجزته: ')+journalLine(last).title+'</p>':'')+
   '<div class="dash-actions"><button class="dash-btn gold home-go" data-act="'+go+'">'+dashIcon('play')+'<span>'+goLabel+'</span></button>'+ibtn('dashMissions',dT('Choose a mission','اختر مهمة'),'ghost','map')+'</div></div></section>'+
   worldUnlockNotice()+
-  dashAlert()+
+  dashAlert()+'<button class="home-live" data-act="dashImpact" aria-label="'+dT('Open Weekly Impact','افتح أثر الأسبوع')+'">'+dashThemeLine()+impactLive()+'</button>'+
   '<div class="home-strips"><button class="home-strip" data-act="dashCircle"><span class="home-strip-head">'+dashIcon('circle')+'<strong>'+circleTitle(c)+'</strong></span>'+
    '<span class="dash-avatar-stack">'+people.map(p=>dashFace(p,'sm')).join('')+'</span>'+dashBar(goal.pct,'teal',dT('Progress to the next Harvest','التقدّم نحو الحصاد التالي'))+
    '<span class="home-strip-foot"><span>'+dT('Points to the next Harvest','النقاط المتبقية للحصاد التالي')+'</span><strong>'+dashNum(goal.left)+'</strong></span></button>'+
@@ -247,6 +247,13 @@ function dashJourneyPage(){
 }
 
 // --------------------------------------------------------------------- Circle
+const dashThemeLine=()=>'<span class="theme-line">'+dashIcon(impactThemeFor().icon)+'<span>'+dT('This week’s theme: ','موضوع هذا الأسبوع: ')+'<strong>'+tr(impactThemeFor().title)+'</strong> · '+tr(impactSteps[0].label)+' '+dashNum(Math.min(impactMyLearn(weekKey()).length,impactThemeFor().learn.length)+' / '+impactThemeFor().learn.length)+'</span></span>';
+// The same missions that move the Impact Goal also move the weekly theme.
+function circleThemeView(){
+ const sub=impactSubmission(weekKey()),done=impactStepsDone(weekKey()).filter(Boolean).length;
+ const played=Object.values(sub?.members||{}).reduce((sum,m)=>sum+m.challenges.length,0);
+ return '<section class="book-part wide"><h2>'+dT('This week’s theme','موضوع هذا الأسبوع')+' · '+tr(impactThemeFor().title)+'</h2><dl class="facts"><div><dt>'+dT('Missions and challenges counted','المهام والتحديات المحتسبة')+'</dt><dd>'+dashNum(state.club?played:impactMyLearn(weekKey()).length)+'</dd></div><div><dt>'+dT('Steps to documented impact','الخطوات نحو أثر موثّق')+'</dt><dd>'+dashNum(done+' / 5')+'</dd></div></dl>'+dashBar(done/5*100,'gold')+impactLive()+iactions(ibtn('dashImpact',dT('Open Weekly Impact','افتح أثر الأسبوع'),'teal','hands'))+'</section>';
+}
 const circleTitle=c=>c.online?'<bdi>'+escapeText(c.name)+'</bdi>':c.id.startsWith('solo:')?dT('My Circle (solo)','حلقتي (فردية)'):'<bdi>'+escapeText(c.id)+'</bdi>';
 const harvestPill=h=>{const s=harvestSteps[harvestStep(h)];return dashPill(dTr(s.label),s.icon,s.tone)};
 const dashSimTag=p=>p.sim?dashPill(dT('Simulated member','عضو محاكاة'),'','plum sim'):'';
@@ -264,7 +271,7 @@ function circleMembersView(c){
 function circleSharedView(c){
  const g=circleProgress(c),count=c.harvests.length,missions=Object.values(c.members).reduce((s,m)=>s+m.missions,0),week=tally(),rounds=week.members.reduce((s,m)=>s+m.rounds,0);
  const amount=circleConfig.perHarvest[circleSize(c)-1];
- return '<section class="book-part wide"><h2>'+dT('On the way to Harvest ','في الطريق إلى الحصاد ')+dashNum(count+1)+'</h2><div class="goal-line"><strong>'+dashNum(g.into)+'</strong><span>'+dT('of ','من ')+dashNum(g.goal)+' '+dT('points for the Impact Goal','نقطة لبلوغ هدف الأثر')+'</span></div>'+dashBar(g.pct,'teal big',dT('Impact Goal','هدف الأثر'))+
+ return (c.online?'':circleThemeView())+'<section class="book-part wide"><h2>'+dT('On the way to Harvest ','في الطريق إلى الحصاد ')+dashNum(count+1)+'</h2><div class="goal-line"><strong>'+dashNum(g.into)+'</strong><span>'+dT('of ','من ')+dashNum(g.goal)+' '+dT('points for the Impact Goal','نقطة لبلوغ هدف الأثر')+'</span></div>'+dashBar(g.pct,'teal big',dT('Impact Goal','هدف الأثر'))+
   '<p class="goal-left">'+dT('Points still needed: ','النقاط المتبقية: ')+dashNum(g.left)+'</p>'+inote(dT('Points never expire. Extra points carry over to the next Harvest.','النقاط لا تنتهي صلاحيتها، وما يزيد منها ينتقل إلى الحصاد التالي.'),'shield')+
   '<dl class="facts"><div><dt>'+dT('Total Circle points','مجموع نقاط الحلقة')+'</dt><dd>'+dashNum(g.total)+'</dd></div><div><dt>'+dT('Missions completed','المهام المكتملة')+'</dt><dd>'+dashNum(missions)+'</dd></div><div><dt>'+dT('Pantry deliveries this week','توصيلات المخزن هذا الأسبوع')+'</dt><dd>'+dashNum(rounds+' / '+week.members.length*balance.rounds)+'</dd></div></dl></section>'+
   '<section class="book-part wide"><h2>'+dT('Upcoming milestones','المحطات القادمة')+'</h2><ol class="milestones">'+[1,2,3].map(i=>'<li><span class="row-ico">'+dashIcon('gift')+'</span><span class="row-text"><strong>'+dT('Harvest ','الحصاد ')+dashNum(count+i)+'</strong><small>'+dT('Sponsor funding to direct: ','تمويل الراعي الذي ستوجّهونه: ')+impactRm(amount)+' '+dashSimulated()+'</small></span><span class="row-state">'+dT('Total points: ','مجموع النقاط: ')+dashNum(circleSpent(c)+g.goal*i)+'</span></li>').join('')+'</ol></section>'+(c.online?onlineAchievements(c):'');
@@ -366,7 +373,7 @@ function dashImpactPage(){
 const avatarPicker=(current,act)=>'<div class="avatar-pick" role="group" aria-label="'+dT('Choose a picture','اختر صورة')+'">'+avatars.map(a=>'<button data-act="'+act+a.hero+'" class="'+(current===a.hero?'on':'')+'" aria-pressed="'+(current===a.hero)+'">'+portrait(a.hero*4)+'<span>'+dTr(a.label)+'</span></button>').join('')+'</div>';
 function dashProfilePage(){
  const into=state.xp%100,c=circleOf();
- const facts=[[dT('Personal XP','الخبرة الشخصية'),state.xp],[dT('Chapters','الفصول'),chaptersDone(state)+' / '+chapterCount],[dT('Story and knowledge missions','مهام القصة والمعرفة'),taleCount(state)+' / '+tales.length],[dT('Puzzles and main missions','الألغاز والمهام الرئيسية'),state.done.length],[dT('Places found','الأماكن المكتشفة'),state.found.length+' / '+siteNames.length],[dT('Circle points earned','نقاط الحلقة المكتسبة'),c.members[state.id]?.points||0],[t('coins'),state.coins],[t('gems'),state.diamonds]];
+ const facts=[[dT('Personal XP','الخبرة الشخصية'),state.xp],[dT('Chapters','الفصول'),chaptersDone(state)+' / '+chapterCount],[dT('Story and knowledge missions','مهام القصة والمعرفة'),taleCount(state)+' / '+tales.length],[dT('Puzzles and main missions','الألغاز والمهام الرئيسية'),state.done.length],[dT('Places found','الأماكن المكتشفة'),state.found.length+' / '+siteNames.length],[dT('Circle points earned','نقاط الحلقة المكتسبة'),c.members[state.id]?.points||0],[t('contribution'),state.contribution],[t('gems'),state.diamonds]];
  return dashHead('profile',dT('PROFILE','الملف الشخصي'),dashWho(state),dT('Level ','المستوى ')+dashNum(dashLevel(state))+(state.club||state.online?' · '+circleTitle(c):''))+
  '<div class="book-cols"><section class="book-part"><h2>'+dT('Your traveller','مسافرك')+'</h2><p>'+dT('Choose any picture and any name. They do not depend on each other.','اختر أي صورة وأي اسم. لا علاقة بينهما.')+'</p>'+avatarPicker(state.hero,'dashHero')+'<div class="name-edit">'+ifield('travellerName',dT('Display name','الاسم الظاهر'),{max:22,value:state.name})+ibtn('dashNameSave',dT('Save name','احفظ الاسم'),'gold','check')+'</div><p id="problem" role="alert"></p></section>'+
  '<section class="book-part"><h2>'+dT('Progress','التقدّم')+'</h2><div class="dash-progress-row"><span>'+dT('To level ','إلى المستوى ')+dashNum(dashLevel(state)+1)+'</span><strong>'+dashNum(into+' / 100')+'</strong></div>'+dashBar(into,'gold')+'<dl class="record-facts">'+facts.map(([a,b])=>'<div><dt>'+a+'</dt><dd>'+dashNum(b)+'</dd></div>').join('')+'</dl></section>'+

@@ -8,7 +8,7 @@ Object.assign(STORY,{
  fetch:bi('Collect','اجمع'),deliver:bi('Return to','عد إلى'),cancelJob:bi('Resume main mission','تابع المهمة الرئيسية'),
  explored:bi('Explored','مكتشف'),unknownPlace:bi('Unexplored','غير مكتشف'),lockedArea:bi('Locked','مغلق'),
  unlockedAt:bi('Complete mission','أكمل المهمة'),find:bi('Visit','زُر'),residents:bi('Neighbours','الجيران'),location:bi('Location','المكان'),
- hearts:bi('Health','الصحة'),rest:bi('Rest in the courtyard','استرح في الساحة'),food:bi('Share a snack · 3 coins','تناول وجبة · ٣ عملات'),restText:bi('Take a break to restore your hearts. Your progress is safe.','خذ استراحة لتستعيد قلوبك. تقدّمك محفوظ.'),
+ hearts:bi('Health','الصحة'),rest:bi('Rest in the courtyard','استرح في الساحة'),food:bi('Share a snack','تناول وجبة خفيفة'),restText:bi('Take a break to restore your hearts. Your progress is safe.','خذ استراحة لتستعيد قلوبك. تقدّمك محفوظ.'),
  seedsPlanted:bi('Tap all three seedlings to water them.','اضغط على الشتلات الثلاث لسقيها.'),waterHint:bi('Look for dry soil under each leaf.','ابحث عن التربة الجافة تحت الأوراق.'),
  discovery:bi('Discovered','اكتشفت'),reminder:bi('Talk to a neighbour for today’s errand.','تحدث مع أحد الجيران لمشوار اليوم.'),
  districtExit:bi('Northern gate','الباب الشمالي'),safeHome:bi('Back to the courtyard','العودة إلى الساحة')
@@ -117,7 +117,7 @@ function resolveDaily(){
 }
 function areaPanel(next){
   if(next==='water')return panel(tr(bank.garden.title),'<p>'+t('seedsPlanted')+'</p><div class="beds">'+[0,1,2].map(i=>'<button class="cell" aria-pressed="'+Boolean(watered&(1<<i))+'" aria-label="'+t('gardenLabel')+' '+(i+1)+'" data-act="water'+i+'">'+icon('plant')+'</button>').join('')+'</div>'+btn('waterHint','hintBtn')+'<p id="clue"></p>','play');
-  if(next==='rest')return panel(t('hearts'),lifeBar()+'<p>'+t('restText')+'</p>'+btn('restWalk','rest','gold','atlasMap')+(state.coins>=3?btn('snack','food','','bag'):'') ,'play');
+  if(next==='rest')return panel(t('hearts'),lifeBar()+'<p>'+t('restText')+'</p>'+btn('restWalk','rest','gold','atlasMap')+btn('snack','food','','bag') ,'play');
 }
 function areaAction(act){
   if(act==='dailyAccept'&&screen==='talk'){
@@ -138,7 +138,7 @@ function areaAction(act){
     if(watered===7){state.stage++;save();show('play')}else show('water');
     return true;
   }
-  if(act==='snack'&&state.coins>=3){state.coins-=3;state.health=4;save();show('play');return true}
+  if(act==='snack'){state.health=4;save();show('play');return true}
   if(act==='restWalk'){
     show('play');world.walkTo(deliveryStops[0],()=>{state.health=4;save();show('play');tone(662)});return true;
   }

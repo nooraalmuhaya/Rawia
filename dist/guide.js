@@ -18,9 +18,9 @@ function rewardFor(item,p=state){
  }
  return {...balance.rewards[item.difficulty],done:Boolean(item.id&&p.done.includes(item.id))};
 }
-const rewardKinds=[['xp','star'],['coins','coin'],['diamonds','gem'],['contribution','team']];
+const rewardKinds=[['contribution','team'],['xp','star'],['diamonds','gem']];
 // Amount and name together, because both languages change the word with the number.
-const rewardWords={xp:[['XP','XP'],['نقطة خبرة','نقاط خبرة']],coins:[['coin','coins'],['عملة','عملات']],diamonds:[['diamond','diamonds'],['ألماسة','ألماسات']],contribution:[['Circle point','Circle points'],['نقطة للحلقة','نقاط للحلقة']]};
+const rewardWords={xp:[['XP','XP'],['نقطة خبرة','نقاط خبرة']],diamonds:[['diamond','diamonds'],['ألماسة','ألماسات']],contribution:[['Circle point','Circle points'],['نقطة للحلقة','نقاط للحلقة']]};
 function rewardText(kind,n){
  const [one,many]=rewardWords[kind][state.lang?1:0],last=n%100;
  return dashNum(n)+' '+(state.lang?last>=3&&last<=10?many:one:n===1?one:many);
@@ -28,7 +28,7 @@ function rewardText(kind,n){
 function rewardChips(item){
  const r=rewardFor(item);
  if(r.done)return '<p class="reward-done">'+t('briefDone')+'</p>';
- return '<ul class="reward-chips" aria-label="'+t('briefRewards')+'">'+rewardKinds.filter(([k])=>r[k]).map(([k,symbol])=>'<li class="'+k+'">'+(symbol==='coin'?'<i class="coin-dot" aria-hidden="true"></i>':icon(symbol))+'<span>'+(r.least&&r.least[k]!==r[k]?t('upTo'):'')+rewardText(k,r[k])+'</span></li>').join('')+'</ul>';
+ return '<ul class="reward-chips" aria-label="'+t('briefRewards')+'">'+rewardKinds.filter(([k])=>r[k]).map(([k,symbol])=>'<li class="'+k+'">'+icon(symbol)+'<span>'+(r.least&&r.least[k]!==r[k]?t('upTo'):'')+rewardText(k,r[k])+'</span></li>').join('')+'</ul>';
 }
 // The same amounts on one line, for lists.
 function rewardLine(item){
@@ -94,8 +94,8 @@ function guidePage(){
  const c=circleOf(),mine=dT('Yours','لك'),shared=dT('Shared with your Circle','مشتركة مع حلقتك');
  const next=worlds.find(w=>!worldOpen(w)),row=(symbol,name,amount,owner,text)=>'<li><span class="guide-ico">'+symbol+'</span><div><strong>'+name+' · '+dashNum(amount)+'</strong><small>'+owner+'</small><p>'+text+'</p></div></li>';
  return panel(t('guide'),'<ul class="guide-list">'+
-  row(icon('heart'),dT('Hearts','القلوب'),state.health+' / 4',mine,dT('Hearts are your energy. A wrong answer in a neighbourhood challenge costs one. Solve a challenge, rest in the courtyard or buy a snack for 3 coins to get them back.','القلوب هي طاقتك. تكلّفك الإجابة الخاطئة في تحديات الحيّ قلبًا. ولاستعادتها حُلّ تحديًا أو استرح في الساحة أو اشترِ وجبة بثلاث عملات.'))+
-  row('<i class="coin-dot"></i>',t('coins'),state.coins,mine,dT('You earn coins from every mission. Spend them on a snack when your hearts are low.','تكسب العملات من كل مهمة، وتنفقها على وجبة حين تقلّ قلوبك.'))+
+  row(icon('heart'),dT('Hearts','القلوب'),state.health+' / 4',mine,dT('Hearts are your energy. A wrong answer in a neighbourhood challenge costs one. Solve a challenge, rest in the courtyard or share a snack to get them back.','القلوب هي طاقتك. تكلّفك الإجابة الخاطئة في تحديات الحيّ قلبًا. ولاستعادتها حُلّ تحديًا أو استرح في الساحة أو تناول وجبة خفيفة.'))+
+  row(icon('team'),t('contribution'),state.contribution,mine,dT('Every mission adds to your contribution. It also counts toward this week’s theme. When your Circle finishes a community activity and an organiser confirms it, the sponsor’s funding is unlocked.','كل مهمة تزيد مساهمتك، وتُحتسب أيضًا ضمن موضوع هذا الأسبوع. وحين تُكمل حلقتك نشاطًا مجتمعيًا وتؤكده جهة منظمة، يُفتح تمويل الراعي.')+impactLive())+
   row(icon('gem'),dT('Diamonds','الألماس'),state.diamonds,mine,dT('Diamonds come from hard challenges and from finishing the week’s four pantry deliveries. They are a record of your best work. There is nothing to buy with them yet.','تأتي الألماسات من التحديات الصعبة ومن إتمام توصيلات المخزن الأربع كل أسبوع. وهي سجلّ لأفضل أعمالك، ولا يوجد ما يُشترى بها حتى الآن.'))+
   row(icon('star'),t('personal'),state.xp,mine,dT('You earn XP from every mission. Each 100 XP is a new level, and XP helps open new worlds.','تكسب الخبرة من كل مهمة. كل 100 نقطة خبرة تعني مستوى جديدًا، كما تساعد على فتح عوالم جديدة.')+(next?' '+dT('Next world: ','العالم التالي: ')+tr(next.name)+' · '+dashNum(Math.min(state.xp,next.unlock.points)+' / '+next.unlock.points):''))+
   row(icon('team'),t('circlePoints'),circleTotal(c),shared,dT('Missions also give points to your Circle. Enough points open a Harvest, and the Circle votes on a project to support. Your XP is never spent.','تمنح المهام حلقتك نقاطًا أيضًا. حين تكفي النقاط يُفتح الحصاد، وتصوّت الحلقة على مشروع تدعمه. ولا تُنفَق خبرتك أبدًا.')+' '+dT('Your part: ','مساهمتك: ')+dashNum(c.members[state.id]?.points||0))+

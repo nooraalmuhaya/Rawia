@@ -55,6 +55,7 @@ function pay(p,payout,type,id){
   for(const field of ['coins','diamonds','xp','contribution'])p[field]+=payout[field]||0;
   noteWorldProgress(p,type,id,payout);
   jot(p,type,id,payout);
+  if(journeyLive)impactAdventure(p,type,id,payout);
   // An online Circle's points are decided and added by the server.
   if(journeyLive&&p.online)onlineEarn(p,type,id);
   else if(journeyLive&&circleCredit(p,payout.contribution||0).length)harvestNews=true;

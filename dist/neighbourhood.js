@@ -8,7 +8,7 @@ Object.assign(STORY,{
  create:bi('Create Circle','إنشاء حلقة'),join:bi('Join Circle','الانضمام إلى حلقة'),local:bi('Local play on this browser. Up to five players can take turns using their own profiles.','لعب محلي على هذا المتصفح. يتناوب حتى خمسة لاعبين بملفات مستقلة.'),
  code:bi('Circle name','اسم الحلقة'),nickname:bi('Player name','اسم اللاعب'),needName:bi('Enter both names.','أدخل الاسمين.'),taken:bi('This Circle exists. Choose Join.','هذه الحلقة موجودة. اختر الانضمام.'),
  unknown:bi('No Circle with this name on this browser.','لا توجد حلقة بهذا الاسم في هذا المتصفح.'),duplicate:bi('Choose another player name.','اختر اسم لاعب آخر.'),fullCircle:bi('All five spots are taken.','اكتمل عدد اللاعبين الخمسة.'),
- switchUser:bi('Switch player','تبديل اللاعب'),coins:bi('Coins','العملات'),gems:bi('Rare diamonds','الألماس النادر'),
+ switchUser:bi('Switch player','تبديل اللاعب'),contribution:bi('My contribution this week','مساهمتي هذا الأسبوع'),gems:bi('Rare diamonds','الألماس النادر'),
  personal:bi('Personal XP','الخبرة الشخصية'),contributed:bi('My contribution','مساهمتي'),weeklyGoal:bi('Weekly Circle goal','هدف الحلقة الأسبوعي'),
  weekNote:bi('Resets Monday at 00:00 UTC','يتجدد يوم الاثنين عند منتصف الليل بالتوقيت العالمي'),
  extras:bi('Side challenges','التحديات الجانبية'),main:bi('Main missions','المهمات الرئيسية'),more:bi('Neighbourhood missions','مهمات الحيّ'),
@@ -55,14 +55,14 @@ function objective(){
   if(state.stage<8)return t(goals[state.stage]);
   return state.stage%4===0?tr(residentNames[residentMission[Math.floor(state.stage/4)-2]]):tr(storyText()[state.stage%4]);
 }
-const currency=()=>'<button type="button" class="score" data-act="guide" title="'+t('guide')+'">'+lifeBar()+'<span class="coin" title="'+t('coins')+'" aria-label="'+t('coins')+'">'+icon('star')+'</span>'+state.coins+'<span class="gem" title="'+t('gems')+'" aria-label="'+t('gems')+'">'+icon('gem')+'</span>'+state.diamonds+'</button>';
+const currency=()=>'<button type="button" class="score" data-act="guide" title="'+t('guide')+'">'+lifeBar()+'<span class="coin" title="'+t('contribution')+'" aria-label="'+t('contribution')+'">'+icon('team')+'</span>'+state.contribution+'<span class="gem" title="'+t('gems')+'" aria-label="'+t('gems')+'">'+icon('gem')+'</span>'+state.diamonds+'</button>';
 const tally=()=>group(state,journey.profiles);
 function summary(){
   const g=circleProgress(circleOf());
   return '<p>'+t('personal')+' · '+state.xp+'</p><strong>'+t('nextHarvest')+' · '+g.into+' / '+g.goal+'</strong><progress max="'+g.goal+'" value="'+g.into+'" aria-label="'+t('nextHarvest')+'"></progress>';
 }
 function receipt(){
-  return payout?'<div class="receipt">'+[[payout.coins,'coins'],[payout.diamonds,'gems'],[payout.xp,'personal'],[payout.contribution,'circlePoints']].filter(([v])=>v).map(([v,k])=>'<span>+'+v+' '+t(k)+'</span>').join('')+'</div>':'';
+  return payout?'<div class="receipt">'+[[payout.contribution,'circlePoints'],[payout.xp,'personal'],[payout.diamonds,'gems']].filter(([v])=>v).map(([v,k])=>'<span>+'+v+' '+t(k)+'</span>').join('')+'</div>'+impactCreditLine():'';
 }
 const groupName=p=>p.online?circleOf(p).name||t('circleMode'):p.club||t('solo');
 const profileName=p=>playerName(p)+' · '+groupName(p);
@@ -126,7 +126,7 @@ function info(id){
       g.members.map(m=>'<div class="book-row still">'+dashAvatar((m.hero?1:0)*4,'sm')+'<span class="row-text"><strong>'+escapeText(playerName(m))+'</strong><small>'+t('circlePoints')+' · '+(c.members[m.id]?.points||0)+'</small></span></div>').join('')+'</div>'+labelButton('dashCircle',dT('Open Circle','افتح الحلقة'),circleAlerts().length?'gold':'','team')+pantry()+'<p>'+t('weekNote')+'</p>'+btn('profiles','switchUser','','team')+'<small>'+t(state.online?'onlineAbout':'local')+'</small>';
   }else if(id==='bag'){
     const s=state.stage;
-    body='<h3>'+t('coins')+' · '+state.coins+'<br>'+t('gems')+' · '+state.diamonds+'</h3>'+(s===2?portrait(11):'')+'<p>'+(state.run?.carry?tr(parcels[state.run.who]):s>=8&&s<endStage&&s%4>=2?tr(storyText()[s%4+2]):t(s===2?'tilesHeld':s===6?'brass':'emptyBag'))+'</p>';
+    body='<h3>'+t('contribution')+' · '+state.contribution+'<br>'+t('gems')+' · '+state.diamonds+'</h3>'+impactLive()+(s===2?portrait(11):'')+'<p>'+(state.run?.carry?tr(parcels[state.run.who]):s>=8&&s<endStage&&s%4>=2?tr(storyText()[s%4+2]):t(s===2?'tilesHeld':s===6?'brass':'emptyBag'))+'</p>';
   }else body='<p>'+objective()+'</p><div class="who-list">'+[...state.journal].reverse().slice(0,8).map(e=>{const line=journalLine(e);return '<div class="book-row still"><span class="row-ico">'+dashIcon(line.icon)+'</span><span class="row-text"><strong>'+line.title+'</strong><small>'+line.what+' · '+dashDate(e.at)+'</small></span></div>'}).join('')+'</div>'+(state.journal.length?'':t('noJobs'))+labelButton('dashJournal',dT('Open the full journal','افتح اليوميات كاملة'),'','log');
   if(id==='bag'&&state.book?.pages)body+='<p>'+tr(bookTitle)+' · '+bookInventory()+'</p>';
   if(id==='log')body+='<h3>'+t('explored')+'</h3>'+state.found.map(i=>'<p>'+tr(siteNames[i])+'</p>').join('');

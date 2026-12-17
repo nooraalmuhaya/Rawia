@@ -1,10 +1,12 @@
 'use strict';
 // Weekly Impact: Learn, Apply, Share, Collaborate, Documented impact.
-// An optional layer beside the main journey. It never changes the 24-stage
-// route, the virtual points, or the rewards in progress.js. Impact challenge
-// ids must never reach grant(): the journal looks up every id in state.done.
+// Adventure missions feed this layer: each finished mission counts as one learning
+// challenge for the active theme (see impactAdventure). Nothing flows back. This layer
+// never changes the 24-stage route, the virtual points, or the rewards in progress.js.
+// Impact challenge ids must never reach grant(): the journal looks up every id in state.done.
 Object.assign(STORY,{
- sponsorConsole:bi('Sponsor console','بوابة الرعاة')
+ sponsorConsole:bi('Sponsor console','بوابة الرعاة'),
+ simulatedMoney:bi('Simulated, no real money','محاكاة، لا أموال حقيقية')
 });
 // ihsan.js uses this label but never defined it, which broke the Missions page.
 STORY.bookContinue??=bi('Continue the Book of Ihsan','تابع كتاب الإحسان');
@@ -169,24 +171,43 @@ function impactCircleRow(club,create=false){
  if(!row&&create){row=impactTouch({id,type:'circle',circle:club,group:'',organiser:''});impactDb().submissions.push(row)}
  return row||{id,type:'circle',circle:club,group:'',organiser:''};
 }
-function impactSubmission(week,create=false){
- if(!state.club)return null;
- const id='weekly:'+state.club+':'+week;
+function impactSubmission(week,create=false,club=state.club){
+ if(!club)return null;
+ const id='weekly:'+club+':'+week;
  let row=impactRow(id);
  if(!row&&create){
-  row={id,type:'weekly',circle:state.club,week,theme:impactThemeFor(week).id,size:1,members:{},ideas:[],votes:{},chosen:'',report:null,returned:false};
+  row={id,type:'weekly',circle:club,week,theme:impactThemeFor(week).id,size:1,members:{},ideas:[],votes:{},chosen:'',report:null,returned:false};
   impactDb().submissions.push(row);
  }
- if(row&&create){row.size=Math.max(1,impactMembers().length);impactTouch(row)}
+ if(row&&create){row.size=Math.max(1,impactMembers(club).length);impactTouch(row)}
  return row||null;
 }
-function impactPersonal(week){
- const mine=state.impact;
+function impactPersonal(week,p=state){
+ const mine=p.impact;
  mine.steps[week]??={theme:impactThemeFor(week).id,learn:[]};
  return mine.steps[week];
 }
 const impactMyLearn=week=>state.impact.steps[week]?.learn||[];
-const impactLearnDone=week=>impactThemeFor(week).learn.every(item=>impactMyLearn(week).includes(item.job.id));
+// Theme challenges and adventure missions both count, in any mix.
+const impactLearnDone=week=>impactMyLearn(week).length>=impactThemeFor(week).learn.length;
+const impactAdventures=week=>impactMyLearn(week).filter(id=>id.startsWith('adventure:')).length;
+// Called by pay() for every chapter, side challenge and story in Al-Jar, Al-Ilm and Al-Ard.
+// A mission pays once, so it can only ever count once.
+let impactCredit=null;
+function impactAdventure(p,type,id,payout){
+ if(type!=='tale'&&type!=='mission')return;
+ defaults(p);
+ const week=weekKey(),key='adventure:'+id,mine=impactPersonal(week,p),before=impactEarned(p.club).pending;
+ if(mine.learn.includes(key))return;
+ mine.learn.push(key);p.impact.themeWeek=week;
+ const sub=impactSubmission(week,true,p.club);
+ if(sub){
+  const member=sub.members[impactMemberKey(p)]??={challenges:[]};
+  if(!member.challenges.includes(key))member.challenges.push(key);
+  impactSave();
+ }
+ impactCredit={payout,theme:impactThemeFor(week).id,learned:mine.learn.length,added:impactEarned(p.club).pending-before};
+}
 const impactMyIdea=week=>state.club
  ?impactSubmission(week)?.ideas.find(idea=>idea.by===impactMemberKey())
  :state.impact.ideas.find(idea=>idea.week===week);
@@ -290,6 +311,14 @@ function impactConfirm(row,organiser,at=impactNow()){
  db.ledger.push(...entries);
  return entries;
 }
+// What one Circle has unlocked so far, and what still waits for an organiser.
+function impactEarned(club=state.club){
+ if(!club)return {unlocked:0,pending:0};
+ const db=impactDb(),records=impactRecords(db),sum=list=>list.reduce((total,x)=>total+Math.round((x||0)*100),0)/100;
+ const mine=records.filter(r=>r.circle===club&&!r.verified);
+ return {unlocked:sum(db.ledger.filter(e=>e.circle===club).map(e=>e.amount)),
+  pending:sum(impactActiveCampaigns().flatMap(c=>{const {byRecord}=campaignUnlock(c,records);return mine.map(r=>byRecord[r.id]?.pending)}))};
+}
 const impactActiveCampaigns=theme=>impactDb().campaigns.filter(c=>!c.sample&&!c.closedAt&&(!theme||c.themes.includes(theme)));
 
 // ---------------------------------------------------------------- Legacy
@@ -351,6 +380,25 @@ function impactJoinPrompt(){
   iactions(ibtn('create',t('create'),'gold','circle'),ibtn('join',t('join')),ibtn('circleMode',dT('How Circles work','كيف تعمل الحلقات')))+
   inote(dT('A Circle uses its own player profile. Your solo journey stays safe under Switch player.','للحلقة ملف لاعب مستقل. تبقى رحلتك الفردية محفوظة ضمن «تبديل اللاعب».'));
 }
+// The label every screen that shows sponsor funding must carry.
+const moneyPill=()=>dashPill(t('simulatedMoney'),'shield','plum sim');
+const moneyNote=()=>'<p class="money-note" role="note">'+dashIcon('shield')+'<span>'+t('simulatedMoney')+'</span></p>';
+// The live line: what taking part has done so far.
+function impactLive(){
+ if(state.online)return '';
+ if(!state.club)return '<div class="impact-live"><span>'+dT('Your missions count toward this week’s theme. Join a Circle and they also unlock sponsor funding.','تُحتسب مهامك ضمن موضوع هذا الأسبوع. انضم إلى حلقة لتفتح أيضًا تمويل الراعي.')+'</span></div>';
+ const {unlocked,pending}=impactEarned();
+ return '<div class="impact-live"><strong>'+dT('Your participation unlocked ','مشاركتكم فتحت ')+impactRm(unlocked)+'</strong>'+
+  (pending?'<span>'+impactRm(pending)+' '+dT('more is waiting for an organiser to confirm your Circle’s activity.','إضافية بانتظار أن تؤكد جهة منظمة نشاط حلقتكم.')+'</span>':'')+moneyPill()+'</div>';
+}
+// Shown with a mission's rewards, for the mission that was just paid.
+function impactCreditLine(){
+ const c=impactCredit;
+ if(!c||!payout||c.payout!==payout)return '';
+ const theme=impactTheme(c.theme),need=theme.learn.length;
+ return '<div class="impact-credit"><p>'+dT('This mission counts toward this week’s theme: ','تُحتسب هذه المهمة ضمن موضوع هذا الأسبوع: ')+'<strong>'+impactEsc(tr(theme.title))+'</strong> · '+tr(impactSteps[0].label)+' '+dashNum(Math.min(c.learned,need)+' / '+need)+'</p>'+
+  (c.added>0?'<p>'+dT('Sponsor funding added: ','تمويل الراعي المضاف: ')+'<strong>'+impactRm(c.added)+'</strong></p>':'')+impactLive()+'</div>';
+}
 function impactTracker(current,done){
  return '<div class="impact-steps" role="group" aria-label="'+dT('Five steps to documented impact','خمس خطوات نحو أثر موثّق')+'">'+impactSteps.map((step,i)=>
   '<button class="impact-step '+(done[i]?'done ':'')+(i===current?'current':'')+'" data-act="impactStep'+i+'"'+(i===current?' aria-current="step"':'')+'><span class="impact-step-mark">'+(done[i]?dashIcon('check'):i+1)+'</span><strong>'+tr(step.label)+'</strong>'+(done[i]?'<span class="impact-hidden">'+dT('Done','تم')+'</span>':'')+'</button>').join('')+'</div>';
@@ -366,15 +414,16 @@ function impactSuggestedStep(week){
  return sub.report&&!sub.returned?4:3;
 }
 function impactLearnView(week,theme){
- const mine=impactMyLearn(week);
- return '<div class="impact-stack">'+theme.learn.map((item,i)=>{
+ const mine=impactMyLearn(week),need=theme.learn.length,played=impactAdventures(week);
+ return '<div class="dash-progress-row"><span>'+dT('Learning challenges','تحديات التعلّم')+'</span><strong>'+dashNum(Math.min(mine.length,need)+' / '+need)+'</strong></div>'+dashBar(mine.length/need*100,'teal')+
+ '<div class="impact-item impact-adventure"><h3>'+dT('Adventure missions','مهام المغامرة')+' · '+dashNum(played)+'</h3><p>'+dT('Every mission you finish in Al-Jar, Al-Ilm or Al-Ard this week counts as one learning challenge.','كل مهمة تكملها هذا الأسبوع في الجار أو العلم أو الأرض تُحتسب تحدي تعلّم واحدًا.')+'</p>'+(week===weekKey()?iactions(ibtn('dashMissions',dT('Choose a mission','اختر مهمة'),'teal','map')):'')+'</div><div class="impact-stack">'+theme.learn.map((item,i)=>{
   const done=mine.includes(item.job.id);
   return '<div class="impact-item">'+impactStory(item)+'<div class="dash-progress-row"><span>'+dashIcon('puzzle')+impactEsc(tr(item.job.title))+'</span>'+
    (done?dashPill(dT('Solved','تم الحل'),'check','teal'):'')+'</div>'+(done?'':iactions(ibtn('impactLearn'+i,dT('Answer the challenge','أجب عن التحدي'),'gold','play')))+'</div>';
  }).join('')+'</div>'+(impactLearnDone(week)?iactions(ibtn('impactStep1',dT('Next: Apply','التالي: طبّق'),'gold','arrow')):'');
 }
 function impactApplyView(week,theme){
- if(!impactLearnDone(week))return '<p>'+dT('Solve the Learn challenges first. Then you can suggest an idea.','حلّ تحديات «تعلّم» أولًا، ثم يمكنك اقتراح فكرة.')+'</p>'+iactions(ibtn('impactStep0',dT('Go to Learn','اذهب إلى تعلّم'),'gold','book'));
+ if(!impactLearnDone(week))return '<p>'+dT('Finish Learn first, with the challenges there or with adventure missions. Then you can suggest an idea.','أكمل «تعلّم» أولًا بتحدياتها أو بمهام المغامرة، ثم يمكنك اقتراح فكرة.')+'</p>'+iactions(ibtn('impactStep0',dT('Go to Learn','اذهب إلى تعلّم'),'gold','book'));
  const idea=impactMyIdea(week),sub=impactSubmission(week);
  let html='<p>'+impactEsc(tr(theme.apply.prompt))+'</p>';
  if(idea)html+='<blockquote class="impact-quote" dir="auto">'+impactEsc(idea.text)+'</blockquote>'+iactions(ibtn('impactStep2',dT('Next: Share','التالي: شارك'),'gold','arrow'));
@@ -453,7 +502,7 @@ function impactWeekPage(){
  const views=[()=>impactLearnView(week,theme),()=>impactApplyView(week,theme),()=>impactShareView(week),()=>impactCollaborateView(week),()=>impactVerifiedView(week)];
  const group=state.club?impactCircleRow(state.club).group:'x';
  const choose=group?'':icard(dT('ABOUT YOUR CIRCLE','عن حلقتكم'),dT('Who is in your Circle?','من هم أعضاء حلقتكم؟'),'<p>'+dT('Sponsors see only the number of people in each group, never names.','لا يرى الرعاة إلا عدد الأشخاص في كل فئة، ولا تظهر لهم الأسماء أبدًا.')+'</p>'+iactions(...impactGroups.map((g,i)=>ibtn('impactGroup'+i,tr(g.label),'ghost small'))),'wide');
- return choose+'<article class="dash-card impact-card main"><div class="dash-card-head"><div><span class="dash-eyebrow">'+(impactWeekOpen?dT('WEEK OF ','أسبوع ')+dashNum(week):dT('THIS WEEK’S THEME','موضوع هذا الأسبوع'))+'</span><h2>'+tr(theme.title)+'</h2></div>'+dashIcon(theme.icon)+'</div>'+
+ return '<div class="impact-wide">'+impactLive()+'</div>'+choose+'<article class="dash-card impact-card main"><div class="dash-card-head"><div><span class="dash-eyebrow">'+(impactWeekOpen?dT('WEEK OF ','أسبوع ')+dashNum(week):dT('THIS WEEK’S THEME','موضوع هذا الأسبوع'))+'</span><h2>'+tr(theme.title)+'</h2></div>'+dashIcon(theme.icon)+'</div>'+
   impactTracker(step,impactStepsDone(week))+'<div class="impact-body"><h3>'+dashNum(step+1)+' · '+tr(impactSteps[step].label)+'</h3>'+views[step]()+'</div>'+
   (impactWeekOpen?iactions(ibtn('impactThisWeek',dT('Back to this week','عد إلى هذا الأسبوع'))):'')+'</article><div class="impact-side">'+impactSupport(theme.id,'weekly:'+state.club+':'+week)+'</div>';
 }

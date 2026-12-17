@@ -102,7 +102,7 @@ try{
   // A story previews its reward, then pays exactly that.
   await act('missions');await shot('missions');await act('taleGo:jar-harira');await shot('brief');
   const promised=await page.evaluate(()=>rewardFor(taleById('jar-harira')));
-  for(const n of [promised.xp,promised.coins,promised.contribution])assert((await page.locator('.reward-chips').textContent()).includes(String(n)));
+  for(const n of [promised.xp,promised.contribution])assert((await page.locator('.reward-chips').textContent()).includes(String(n)));
   await act('briefLeave');assert.equal(await page.evaluate(()=>screen+state.tale),'play','Later does not start it');
   await act('missions');await act('taleGo:jar-harira');await act('briefGo');
   await page.locator('#marker').waitFor();await act('travel');await page.locator('.speech').waitFor();await page.waitForTimeout(900);await shot('guest');

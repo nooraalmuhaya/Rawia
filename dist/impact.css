@@ -67,3 +67,17 @@
  .impact-step strong{font-size:.66rem;overflow-wrap:anywhere}
  .impact-pair{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Live funding line and the label that marks every amount as simulated. The first
+   group also appears in the game's own panels, where dashboard colours are not set. */
+.impact-live{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 12px;margin:10px 0;padding:11px 14px;border:1px solid #d9a65c;border-radius:9px;background:#1b2440;color:#ffe9c4;font-size:.95rem;line-height:1.5;text-align:center}
+.impact-live strong{color:#ffd98f;font-size:1.06rem}
+.impact-live .dash-pill{white-space:normal}
+.impact-credit{margin:10px 0;text-align:center}
+.impact-credit p{margin:5px 0!important;font-size:.95rem!important}
+.money-note{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 14px;padding:8px 14px;border:1px dashed #e0a7c6;border-radius:8px;background:#43213a;color:#ffe3f1;font-weight:700;font-size:.9rem;line-height:1.4}
+.money-note .d-ico{flex:none;width:18px;height:18px}
+.home-live{display:block;width:100%;margin:0 0 16px;padding:12px 16px;border:1px solid var(--d-line);border-radius:10px;background:rgba(22,19,20,.42);color:var(--d-text);text-align:start}
+.home-live .impact-live{margin-bottom:0}
+.theme-line{display:flex;align-items:center;gap:9px}
+.theme-line .d-ico{flex:none;width:22px;height:22px}

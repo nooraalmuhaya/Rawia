@@ -71,7 +71,7 @@ for(const job of [...mainJobs,...bookJobs]){
  for(const k of ['coins','diamonds','xp','contribution'])assert.equal(paid[k],promised[k],job.id+' '+k);
  assert(rewardFor(job).done);assert.equal(grant(state,job,journey.profiles),null);
 }
-for(const [lang,kind,n,text] of [[0,'diamonds',1,'1 diamond'],[0,'coins',12,'12 coins'],[1,'coins',10,'10 عملات'],[1,'coins',12,'12 عملة'],[1,'xp',8,'8 نقاط خبرة'],[1,'contribution',18,'18 نقطة للحلقة']]){state.lang=lang;assert.equal(rewardText(kind,n).replace(/<[^>]+>/g,''),text)}
+for(const [lang,kind,n,text] of [[0,'diamonds',1,'1 diamond'],[0,'contribution',12,'12 Circle points'],[1,'contribution',10,'10 نقاط للحلقة'],[1,'xp',12,'12 نقطة خبرة'],[1,'xp',8,'8 نقاط خبرة'],[1,'contribution',18,'18 نقطة للحلقة']]){state.lang=lang;assert.equal(rewardText(kind,n).replace(/<[^>]+>/g,''),text)}
 state.lang=0;
 
 // ---- Map: one connected area at every stage, and every stop reachable from every other.

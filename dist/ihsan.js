@@ -187,7 +187,6 @@ function challengeGroups(){
 function bookPayoutText(payout){
  if(!payout)return '';
  const bits=[];
- if(payout.coins)bits.push('+'+payout.coins+' '+t('coins'));
  if(payout.diamonds)bits.push('+'+payout.diamonds+' '+t('gems'));
  if(payout.xp)bits.push('+'+payout.xp+' '+t('bookXp'));
  if(payout.contribution)bits.push('+'+payout.contribution+' '+t('bookContribution'));
