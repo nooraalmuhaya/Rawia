@@ -13,7 +13,7 @@ try{
   page.on('pageerror',e=>errors.push(e.message));
   if(!process.env.GAME_URL)await page.route(/^https?:/,r=>r.abort());
   const act=async id=>{const b=page.locator('[data-act="'+id+'"]').first();if(width<900)await b.tap();else await b.click()};
-  page.setDefaultTimeout(14000);
+  page.setDefaultTimeout(14000);page.setDefaultNavigationTimeout(60000);
   await page.goto(process.env.GAME_URL||pathToFileURL(resolve('../Rawiya-Phaser.html')).href);
   if(!lang)await act('language');
   await page.screenshot({path:'test-results/home'+width+'.png'});

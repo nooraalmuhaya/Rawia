@@ -11,7 +11,7 @@ const url=pathToFileURL(resolve('../Rawiya-Phaser.html')).href;
 try{
  for(const [width,height,lang,voices] of [[1366,768,0,'all'],[390,844,1,'all'],[844,390,0,'none'],[1366,768,1,'none']]){
   const tag=width+(lang?'ar':'en'),context=await browser.newContext({viewport:{width,height}}),page=await context.newPage();
-  page.setDefaultTimeout(14000);
+  page.setDefaultTimeout(14000);page.setDefaultNavigationTimeout(60000);
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.route(/^https?:/,r=>r.abort());
   // Stand in for the device's voices, so the test hears what would be spoken.

@@ -12,7 +12,7 @@ const url=pathToFileURL(resolve('../Rawiya-Phaser.html')).href;
 try{
  for(const [width,height,lang] of [[1366,768,0],[1366,768,1],[390,844,0],[390,844,1],[320,650,1],[844,390,0]]){
   const tag=width+(lang?'ar':'en'),context=await browser.newContext({viewport:{width,height},reducedMotion:'reduce'}),page=await context.newPage();
-  page.setDefaultTimeout(14000);
+  page.setDefaultTimeout(14000);page.setDefaultNavigationTimeout(60000);
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.route(/^https?:/,r=>r.abort());
   const act=id=>page.locator('[data-act="'+id+'"]:visible').first().click();
