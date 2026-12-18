@@ -173,7 +173,8 @@ function show(next,reset=false){
   }else if(next==='loading')html=panel(t('loading'),'','');
   else html=panel(t('loadError'),btn('retry','retry','gold'),'');
   ui.innerHTML=html;
-  if(next==='dashboard'&&prev!=='dashboard')ui.scrollTop=0;
+  // A new screen starts at its top. Otherwise the menu opened from a scrolled page hides its logo.
+  if(prev!==next){if(ui.scrollTo)ui.scrollTo({top:0,behavior:'instant'});else ui.scrollTop=0}
   if(next==='bank'&&challenge.id==='chimes')challenge.answer.forEach((note,i)=>tone(330+note*66,i*.4));
   if(talk)speechRun();
   if(next==='puzzle')paintTiles();

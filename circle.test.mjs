@@ -240,6 +240,7 @@ run(`
  assert(state.unlockedWorlds.includes('ilm'));assert(state.unlockedWorlds.includes('jar')&&!state.unlockedWorlds.includes('ard'));
  assert(state.worldNews.includes('ilm'));assert.equal(state.journal.filter(e=>e.type==='world').length,1);
  save();assert.equal(state.journal.filter(e=>e.type==='world').length,1,'unlock is announced only once');
+ {const entry=state.journal.find(e=>e.type==='world');for(const l of [0,1]){state.lang=l;assert.equal(journalLine(entry).title,tr(worldById('ilm').name),'the journal names the world, not its code')}state.lang=0}
  action('dashHome');assert(ui.innerHTML.includes('world-unlock-banner'));clean();
  action('dashWorld:ilm');assert(state.activeWorld==='ilm');assert(!state.worldNews.includes('ilm'));assert(ui.innerHTML.includes('world-status'));clean();
  p.stage=12;p.xp=100;save();

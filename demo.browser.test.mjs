@@ -66,7 +66,7 @@ try{
   const used=await page.evaluate(()=>Object.values(localStorage).reduce((n,v)=>n+v.length,0));assert(used<2e6,'demo data is small: '+used);
   // The player sees what they unlocked. Leaving the demo brings the real app back.
   await act('sessionOpen');await page.locator('[data-act^="session:player:"]').first().click();assert(!/RM 0(?!\d)/.test(await page.locator('.home-live').textContent()));await page.locator('.home-live').scrollIntoViewIfNeeded();await shot('unlocked');
-  await act('home');await shot('menu');
+  await act('home');assert.equal(await page.evaluate(()=>document.querySelector('#ui').scrollTop),0,'the menu opens at its top, with the logo in view');await shot('menu');
   const clear=await page.evaluate(()=>{const last=[...document.querySelectorAll('.menu button')].at(-1);last.scrollIntoView({block:'end'});document.querySelector('#ui').scrollTop=1e5;return last.getBoundingClientRect().bottom<=document.querySelector('.demo-banner').getBoundingClientRect().top});
   assert(clear,'the banner leaves the whole menu reachable');await shot('menu-end');
   await act('sessionClear');await page.locator('.menu').waitFor();assert.equal(await page.locator('.demo-banner').count(),0);

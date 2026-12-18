@@ -1634,3 +1634,6 @@ body{font-size:18px}
 @keyframes earn{from{opacity:0;transform:scale(.7)}}
 #game[data-screen=play] #notice:not(:empty){bottom:calc(max(15px,env(safe-area-inset-bottom)) + 96px)}
 @media(prefers-reduced-motion:reduce){#marker:after,#marker.near:after,.receipt span{animation:none!important}}
+
+/* Narrow phones: keep the logo clear of the language, sound and fullscreen buttons. */
+@media (max-width:600px) and (orientation:portrait){#ui.home .menu{padding-top:calc(66px + env(safe-area-inset-top))}}
