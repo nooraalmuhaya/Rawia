@@ -1,0 +1,158 @@
+{
+ "_note": "Source: the Rawiya prototype running locally (web-build), demo data loaded with 'Load demo'. Every figure on screen is marked simulated. say = spoken, cap = caption.",
+ "_runtime": "1:45 (235 words at 145 wpm)",
+ "kokoro_voice": "bf_emma",
+ "tts_speed": 1.0,
+ "pause": 0.45,
+ "gap": 1.2,
+ "beats": [
+  {
+   "id": "d1",
+   "q": "Whose story are we following?",
+   "value": "A real player, a real theme",
+   "next": "Open this week's impact",
+   "lines": [
+    {
+     "say": "This is Amal's journal. This week's theme is ihsan to the neighbour, and every figure here is marked as simulated.",
+     "cap": "Amal's journal. This week: ihsan to the neighbour."
+    }
+   ],
+   "gap": 1.6
+  },
+  {
+   "id": "d2",
+   "q": "What does a week look like?",
+   "value": "Five visible steps",
+   "next": "Start learning",
+   "lines": [
+    {
+     "say": "Five steps take her Circle from learning to real impact.",
+     "cap": "Five steps take her Circle from learning to real impact."
+    },
+    {
+     "say": "Learning starts with a short story, and a real choice.",
+     "cap": "Learning starts with a short story, and a real choice."
+    }
+   ],
+   "gap": 1.4
+  },
+  {
+   "id": "d3",
+   "q": "What does learning feel like?",
+   "value": "A short, values-based challenge",
+   "next": "Turn it into action",
+   "lines": [
+    {
+     "say": "Uncle Salim is ill. What helps him most?",
+     "cap": "Uncle Salim is ill. What helps him most?"
+    },
+    {
+     "say": "Amal chooses to ask what he needs, and come back tomorrow.",
+     "cap": "Amal chooses to ask what he needs, and come back tomorrow."
+    },
+    {
+     "say": "Learn is done, and the sponsor's pledge for her Circle starts to grow.",
+     "cap": "Learn is done, and the sponsor's pledge for her Circle starts to grow."
+    }
+   ],
+   "gap": 1.3
+  },
+  {
+   "id": "d4",
+   "q": "How does a lesson become action?",
+   "value": "Each member proposes a real deed",
+   "next": "The Circle decides",
+   "lines": [
+    {
+     "say": "Now she turns the lesson into action. Her idea: check on Uncle Salim every evening.",
+     "cap": "Now she turns the lesson into action. Her idea: check on Uncle Salim every evening."
+    }
+   ],
+   "gap": 0.8
+  },
+  {
+   "id": "d5",
+   "q": "Who decides?",
+   "value": "The Circle votes together",
+   "next": "They do it",
+   "lines": [
+    {
+     "say": "Then the Circle votes. Badr's idea wins, one extra pot of food shared with the whole street.",
+     "cap": "The Circle votes. Badr's idea wins: one extra pot for the street."
+    }
+   ],
+   "gap": 1.3
+  },
+  {
+   "id": "d6",
+   "q": "How do we know it happened?",
+   "value": "Evidence, not a button press",
+   "next": "Someone must confirm",
+   "lines": [
+    {
+     "say": "They cook it, and the first bowl goes to Uncle Salim. Then they report: what they did, who helped, who benefited, and a photo.",
+     "cap": "They cook it, and report back with a photo."
+    },
+    {
+     "say": "The sponsor's pledge for their Circle is now one hundred and eighty ringgit, but it stays locked.",
+     "cap": "The pledge is now RM 180, but it stays locked."
+    }
+   ],
+   "gap": 1.6
+  },
+  {
+   "id": "d7",
+   "q": "Who unlocks the money?",
+   "value": "An independent organiser",
+   "next": "What the sponsor sees",
+   "lines": [
+    {
+     "say": "It unlocks only when someone outside the Circle confirms. Faris is that organiser.",
+     "cap": "It unlocks only when someone outside the Circle confirms. Faris is that organiser."
+    },
+    {
+     "say": "One click, and the funding is released.",
+     "cap": "One click, and the funding is released."
+    }
+   ],
+   "gap": 1.6
+  },
+  {
+   "id": "d8",
+   "q": "What does the sponsor get?",
+   "value": "A CSR report with proof",
+   "next": "Run it again",
+   "lines": [
+    {
+     "say": "Daniel is the sponsor. His console answers the questions his board will ask.",
+     "cap": "Daniel is the sponsor. His console answers the questions his board will ask."
+    },
+    {
+     "say": "Did the money make an impact? How many took part, how many kept going, and how many people were helped.",
+     "cap": "How many took part, kept going, and were helped."
+    },
+    {
+     "say": "And the proof. A ledger of every release and receipt, and the Circles' evidence, with no names.",
+     "cap": "Every release and receipt, plus evidence. No names."
+    }
+   ],
+   "gap": 1.2
+  },
+  {
+   "id": "d9",
+   "q": "Can a sponsor repeat it?",
+   "value": "Campaigns are repeatable by season",
+   "next": "Close",
+   "lines": [
+    {
+     "say": "Next season, he launches again, with a new budget, new rules, and a new cap.",
+     "cap": "Next season, he launches again, with a new budget, new rules, and a new cap."
+    },
+    {
+     "say": "Learn together. Act together. Prove the good you did.",
+     "cap": "Learn together. Act together. Prove the good you did."
+    }
+   ]
+  }
+ ]
+}

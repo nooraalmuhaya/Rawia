@@ -1,0 +1,103 @@
+{
+ "_note": "Source: the team's Riwayah & Rahmah pitch (conversation) and the Rawiya prototype README. Slides half: thesis > problem > loop > multiplier > model > handoff.",
+ "_runtime": "1:20 (190 words at 145 wpm)",
+ "beats": [
+  {
+   "id": "thesis",
+   "q": "Why should I care in five seconds?",
+   "value": "Learning that ends in a good deed someone can prove",
+   "next": "What is broken today",
+   "lines": [
+    {
+     "say": "Most Islamic quiz apps end at a score. Rawiya ends at a good deed you can prove.",
+     "cap": "Most Islamic quiz apps end at a score. Rawiya ends at a good deed you can prove."
+    },
+    {
+     "say": "This week's lesson is ihsan, excellence to your neighbour. By the weekend, a small Circle of friends has cooked for its street, and a sponsor has paid for it.",
+     "cap": "This week: ihsan to the neighbour. A Circle cooks for its street, a sponsor pays."
+    }
+   ]
+  },
+  {
+   "id": "problem",
+   "q": "What is broken today?",
+   "value": "Points mean nothing outside the app, and sponsors can't measure impact",
+   "next": "Our new loop",
+   "lines": [
+    {
+     "say": "Today it's game, points, donation, with nothing real in between.",
+     "cap": "Today it's game, points, donation, with nothing real in between."
+    },
+    {
+     "say": "And sponsors still ask one hard question. What did my money actually change?",
+     "cap": "And sponsors still ask one hard question. What did my money actually change?"
+    }
+   ]
+  },
+  {
+   "id": "loop",
+   "q": "How does Rawiya work?",
+   "value": "Five steps from a lesson to documented impact",
+   "next": "Who pays and why",
+   "lines": [
+    {
+     "say": "So we changed the loop. Learn, apply, share, collaborate, documented impact.",
+     "cap": "So we changed the loop. Learn, apply, share, collaborate, documented impact."
+    },
+    {
+     "say": "A Circle of four to ten people learns a three-minute lesson together. Each member suggests a good deed, they vote on one, do it for their street, and prove it.",
+     "cap": "A Circle of 4 to 10 learns 3 minutes a day, then acts together."
+    }
+   ]
+  },
+  {
+   "id": "multiplier",
+   "q": "How does the sponsor's money flow?",
+   "value": "Funding grows with verified action, inside a fixed cap",
+   "next": "How we earn",
+   "lines": [
+    {
+     "say": "A sponsor promises a budget, with clear rules and a limit. Each verified good deed releases a slice of it.",
+     "cap": "A sponsor promises a budget. Each verified deed releases a slice."
+    },
+    {
+     "say": "A neutral organiser confirms the deed happened. Then a trusted charity delivers, and attaches the receipt.",
+     "cap": "A neutral organiser confirms the deed happened. Then a trusted charity delivers, and attaches the receipt."
+    }
+   ]
+  },
+  {
+   "id": "model",
+   "q": "How does Rawiya make money?",
+   "value": "B2B2C: free for Circles, paid by companies and institutions",
+   "next": "See it working",
+   "lines": [
+    {
+     "say": "Circles join free. Companies pay for social responsibility campaigns they can measure, for Ramadan, back to school, or flood season.",
+     "cap": "Circles join free. Companies fund measurable CSR campaigns."
+    },
+    {
+     "say": "Mosques and universities subscribe. And donations stay in their own ledger, apart from our revenue.",
+     "cap": "Mosques and universities subscribe. And donations stay in their own ledger, apart from our revenue."
+    }
+   ]
+  },
+  {
+   "id": "handoff",
+   "q": "Does it actually work?",
+   "value": "A working prototype, not a mock-up",
+   "next": "The live demo",
+   "lines": [
+    {
+     "say": "Here's our working prototype. Every number is simulated, but the flow is real. Meet Amal, from a Circle called Nur.",
+     "cap": "Our working prototype. Numbers simulated, flow real."
+    }
+   ]
+  }
+ ],
+ "speed": 1.0,
+ "tts_speed": 1.0,
+ "gap": 0.9,
+ "pause": 0.45,
+ "kokoro_voice": "bf_emma"
+}

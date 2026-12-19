@@ -1,0 +1,22 @@
+{
+ "out": "out/rawiya-pitch.mp4",
+ "format": "16x9",
+ "fps": 30,
+ "scenes": [
+  {
+   "file": "slides/out/slides.mp4",
+   "chapter": "Learning that becomes impact"
+  },
+  {
+   "file": "demo/out/demo.mp4",
+   "chapter": "Live",
+   "transition": "section"
+  }
+ ],
+ "crossfade": 0.5,
+ "music": {
+  "file": "/root/.cache/video-creation-skills/music/calm-pad.m4a",
+  "under_lu": 14
+ },
+ "description": "out/chapters.txt"
+}

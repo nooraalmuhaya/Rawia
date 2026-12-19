@@ -220,6 +220,10 @@ legacy/      Earlier versions
 
 > `dist/` is the game's source code, so don't delete it. The one exception is `dist/engine.js`, which is built from `src/`.
 
+## AI-assisted development
+
+This project was developed with AI assistance. OpenAI Codex was used to help write and review code. All AI-generated output was reviewed and edited by the project author.
+
 ---
 
 <div align="center">
