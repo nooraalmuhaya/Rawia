@@ -17,8 +17,8 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:#05070f;overflow:hidden;color:var(--cream);font-family:"Alegreya Sans",Cairo,system-ui,sans-serif}
-#viewport{position:fixed;inset:0;display:grid;place-items:center}
-#stage{position:relative;width:1920px;height:1080px;flex:none;overflow:hidden;background:radial-gradient(1200px 800px at 70% 20%,#1d2a5c 0%,transparent 60%),radial-gradient(900px 700px at 10% 90%,#3a1a33 0%,transparent 60%),var(--night);transform-origin:center}
+#viewport{position:fixed;inset:0;overflow:hidden;background:#05070f}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;overflow:hidden;background:radial-gradient(1200px 800px at 70% 20%,#1d2a5c 0%,transparent 60%),radial-gradient(900px 700px at 10% 90%,#3a1a33 0%,transparent 60%),var(--night);transform-origin:center;transform:translate(-50%,-50%)}
 #dust{position:absolute;inset:0;z-index:0;pointer-events:none}
 .pattern{position:absolute;inset:-300px;z-index:0;opacity:.06;pointer-events:none;
  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23ffd186' stroke-width='1.4'%3E%3Crect x='30' y='30' width='60' height='60'/%3E%3Crect x='30' y='30' width='60' height='60' transform='rotate(45 60 60)'/%3E%3Ccircle cx='60' cy='60' r='12'/%3E%3Cpath d='M0 0l30 30M120 0L90 30M0 120l30-30M120 120L90 90'/%3E%3C/g%3E%3C/svg%3E");
@@ -92,12 +92,12 @@ h2{font-size:84px;margin:22px 0 18px}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 /* ---------- S2 problem ---------- */
-.probs{display:grid;grid-template-columns:1fr 1fr;gap:56px 40px;margin-top:60px;width:1150px}
+.probs{display:grid;grid-template-columns:1fr 1fr;gap:80px 50px;margin-top:90px;width:1180px}
 .prob{display:flex;gap:26px;align-items:flex-start}
-.prob h3{font-size:42px;margin-bottom:8px}
-.prob p{font-size:29px;line-height:1.35;color:#c9d0e6}
+.prob h3{font-size:46px;margin-bottom:8px}
+.prob p{font-size:31px;max-width:500px;line-height:1.35;color:#c9d0e6}
 .prob .n{font:700 22px Cairo;color:var(--coral);letter-spacing:.15em}
-.broken{position:absolute;right:110px;top:300px;width:520px;text-align:center}
+.broken{position:absolute;right:110px;top:360px;width:520px;text-align:center}
 .broken .k,.broken .act{font:700 44px "Alegreya Sans";padding:24px 30px;border-radius:22px}
 .broken .k{background:rgba(127,228,212,.12);border:1px solid rgba(127,228,212,.5);color:var(--teal)}
 .broken .act{background:rgba(255,171,153,.1);border:1px dashed rgba(255,171,153,.5);color:var(--coral);opacity:.55}
@@ -122,30 +122,30 @@ h2{font-size:84px;margin:22px 0 18px}
 .strike{font-size:44px;color:var(--mist);position:relative;display:inline-block;margin-top:24px}
 .strike::after{content:"";position:absolute;left:-10px;right:-10px;top:52%;height:5px;background:var(--coral);border-radius:3px;transform:scaleX(0);transform-origin:left;transition:transform .8s var(--ease) 1s}
 #s4.active .strike::after{transform:scaleX(1)}
-.loop{position:relative;height:430px;margin-top:40px}
+.loop{position:relative;height:440px;margin-top:40px}
 .loop svg.path{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.node{position:absolute;width:250px;text-align:center;transform:translate(-50%,-50%)}
+.node{position:absolute;width:250px;margin-left:-125px;text-align:center}
 .node .o{width:150px;height:150px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#2c3a74,#121a3a);border:2px solid var(--c);box-shadow:0 0 50px -10px var(--c),inset 0 0 30px rgba(0,0,0,.5)}
 .node .o svg{width:64px;height:64px;stroke:var(--c);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .node b{display:block;font-size:36px;color:var(--c)}
 .node span{font-size:22px;color:#c9d0e6}
 .node.final .o{width:180px;height:180px;background:radial-gradient(circle at 35% 30%,#6b4a1d,#2a1a0b);animation:glow 2.4s ease-in-out infinite}
 @keyframes glow{50%{box-shadow:0 0 90px 0 var(--c),inset 0 0 30px rgba(0,0,0,.5)}}
-.example{display:flex;gap:16px;align-items:center;margin-top:10px;font-size:26px;color:#d6dcef}
+.example{display:block;margin-top:10px;font-size:29px;line-height:1.5;color:#d6dcef;max-width:1600px}.example .chip{margin-right:14px;vertical-align:middle}
 
 /* ---------- S5 see it ---------- */
 .shotstack{position:relative;height:760px}
 .shotstack .frame{position:absolute}
 
 /* ---------- S6 target ---------- */
-.eco{position:absolute;left:0;right:0;top:250px;height:760px}
+.eco{position:absolute;left:0;right:0;top:240px;height:740px}
 .eco>svg{position:absolute;inset:0;width:100%;height:100%}
 .eco .flow{stroke-dasharray:6 18;animation:flow 1.2s linear infinite}
 @keyframes flow{to{stroke-dashoffset:-24}}
 .hub{position:absolute;left:960px;top:380px;width:260px;height:260px;margin:-130px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#2a2140,#120f24);border:2px solid var(--gold);box-shadow:0 0 120px -10px rgba(255,209,134,.6)}
 .hub img{width:210px}
 .hub::before{content:"";position:absolute;inset:-26px;border-radius:50%;border:1px dashed rgba(255,209,134,.45);animation:spin 30s linear infinite}
-.who{position:absolute;width:470px;transform:translate(-50%,-50%)}
+.who{position:absolute;width:470px;margin:-60px 0 0 -235px}
 .who .card{display:flex;gap:22px;align-items:center;padding:26px 28px}
 .who b{display:block;font-size:32px}
 .who span{font-size:23px;color:#c9d0e6;line-height:1.3}
@@ -172,8 +172,8 @@ h2{font-size:84px;margin:22px 0 18px}
 .quote{margin-top:46px;font:700 40px "Alegreya Sans";text-align:center}
 
 /* ---------- S9 why ---------- */
-.two{display:grid;grid-template-columns:1fr 1.25fr;gap:40px;margin-top:50px}.two .card{padding:44px 44px 48px;min-height:560px}
-.two h3{font-size:38px;margin-bottom:20px;display:flex;align-items:center;gap:16px}
+.two{display:grid;grid-template-columns:1fr 1.25fr;gap:40px;margin-top:50px}.two .card{padding:50px 48px;min-height:680px}.two .ticks{gap:30px}.two .ticks li{font-size:32px}
+.two h3{font-size:42px;margin-bottom:34px;display:flex;align-items:center;gap:16px}
 .ticks{list-style:none;display:grid;gap:22px}
 .ticks li{display:block;position:relative;padding-left:46px;font-size:29px;line-height:1.32;color:#d6dcef}
 .ticks li::before{content:"";position:absolute;left:0;top:3px;width:30px;height:30px;border-radius:50%;background:var(--c,var(--gold)) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12l4 4 8-8' fill='none' stroke='%23101731' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") center/20px no-repeat}
@@ -217,30 +217,30 @@ input[type=range]{width:100%;margin-top:18px;accent-color:#ffd186;height:30px}
 
 /* ---------- S12 revenue ---------- */
 .rev{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin-top:50px}
-.rev .card{padding:40px 36px;min-height:410px}
+.rev .card{padding:46px 40px;min-height:500px}
 .rev .fig{font:700 86px/1 "Alegreya Sans";margin:24px 0 12px}
 .rev h3{font-size:34px;margin-bottom:12px}
 .rev p{font-size:24px;line-height:1.35;color:#c9d0e6}
 .seasons{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
 .seasons span{padding:8px 14px;border-radius:12px;background:rgba(127,228,212,.12);color:var(--teal);font:700 19px Cairo}
-.sep{margin-top:34px;display:flex;align-items:center;gap:20px;padding:22px 30px;border-radius:20px;background:rgba(169,229,165,.08);border:1px solid rgba(169,229,165,.4);font-size:27px;color:#dff3dc}
+.sep{margin-top:50px;display:flex;align-items:center;gap:20px;padding:22px 30px;border-radius:20px;background:rgba(169,229,165,.08);border:1px solid rgba(169,229,165,.4);font-size:27px;color:#dff3dc}
 
 /* ---------- S13 measure ---------- */
-.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:40px;width:1080px}
-.kpi{padding:28px 30px}
-.kpi .v{font:700 76px/1 "Alegreya Sans";color:var(--c,var(--gold))}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:60px;width:1100px}
+.kpi{padding:40px 34px;min-height:290px}
+.kpi .v{font:700 96px/1 "Alegreya Sans";color:var(--c,var(--gold))}
 .kpi b{display:block;font:700 20px Cairo;letter-spacing:.16em;text-transform:uppercase;color:var(--cream);margin-top:12px}
 .kpi span{font-size:21px;color:var(--mist)}.kpi .v span{font-size:inherit;color:inherit}
 
 /* ---------- S14 future ---------- */
-.phases{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:40px;width:1060px}
-.phase{padding:28px 30px}
+.phases{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:60px;width:1130px}
+.phase{padding:38px 34px;min-height:560px}
 .phase .t{font:700 20px Cairo;letter-spacing:.2em;color:var(--c);text-transform:uppercase}
-.phase h3{font-size:34px;margin:10px 0 14px}
-.phase ul{list-style:none;display:grid;gap:10px}
-.phase li{font-size:22px;line-height:1.3;color:#c9d0e6;padding-left:22px;position:relative}
+.phase h3{font-size:48px;margin:14px 0 24px}
+.phase ul{list-style:none;display:grid;gap:20px}
+.phase li{font-size:27px;line-height:1.3;color:#c9d0e6;padding-left:22px;position:relative}
 .phase li::before{content:"✦";position:absolute;left:0;color:var(--c);font-size:16px;top:4px}
-.map{position:absolute;right:90px;top:250px;width:640px;height:520px}
+.map{position:absolute;right:80px;top:300px;width:600px;height:560px}
 .map svg{width:100%;height:100%;overflow:visible}
 .map .route{stroke-dasharray:1400;stroke-dashoffset:1400;transition:stroke-dashoffset 3.5s var(--ease) .8s}
 #s14.active .map .route{stroke-dashoffset:0}
@@ -258,12 +258,13 @@ input[type=range]{width:100%;margin-top:18px;accent-color:#ffd186;height:30px}
 #brand{position:absolute;left:120px;bottom:34px;z-index:20;display:flex;align-items:center;gap:14px;font:700 20px Cairo;letter-spacing:.25em;color:rgba(255,209,134,.6)}
 #brand img{width:26px}
 #count{position:absolute;right:120px;bottom:34px;z-index:20;font:700 20px Cairo;letter-spacing:.2em;color:rgba(255,209,134,.6)}
-#timer{position:fixed;top:14px;right:16px;z-index:50;font:700 18px Cairo;color:#ffd186;background:rgba(0,0,0,.55);padding:6px 14px;border-radius:99px;display:none}
+#timer{position:fixed;top:60px;right:16px;z-index:50;font:700 18px Cairo;color:#ffd186;background:rgba(0,0,0,.55);padding:6px 14px;border-radius:99px;display:none}
 #timer.on{display:block}
 #timer.late{color:#ff8a7a}
 #notes{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:50;width:min(1100px,94vw);max-height:40vh;overflow:auto;padding:18px 24px;border-radius:16px;background:rgba(5,7,15,.92);border:1px solid rgba(255,209,134,.4);font:400 21px/1.45 "Alegreya Sans";color:#f1ead8;display:none}
 #notes.on{display:block}
 #notes b{color:#ffd186;font-family:Cairo;letter-spacing:.1em;font-size:14px;display:block;margin-bottom:6px}
+#fsBtn{position:fixed;right:16px;top:14px;z-index:60;padding:10px 18px;border-radius:99px;border:1px solid rgba(255,209,134,.5);background:rgba(10,15,34,.8);color:#ffd186;font:700 15px Cairo;cursor:pointer;opacity:.35;transition:opacity .3s}#fsBtn:hover,#fsBtn:focus-visible{opacity:1}:fullscreen #fsBtn{display:none}
 #help{position:fixed;left:16px;top:14px;z-index:50;font:400 14px Cairo;color:rgba(255,240,206,.55);transition:opacity 1s}
 aside.notes{display:none}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
@@ -343,17 +344,17 @@ aside.notes{display:none}
  <h2 class="a" style="--d:.15s">The game doesn't end on the screen.</h2>
  <div class="strike a" style="--d:.4s">Game → points → donation</div>
  <div class="loop">
-  <svg class="path" viewBox="0 0 1680 430" preserveAspectRatio="none">
+  <svg class="path" viewBox="0 0 1680 440">
    <defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#7fe4d4"/><stop offset=".5" stop-color="#ffab99"/><stop offset="1" stop-color="#ffd186"/></linearGradient></defs>
-   <path id="lp" d="M125 150 C 300 20, 330 280, 490 150 S 700 20, 855 150 S 1060 280, 1220 150 S 1430 20, 1560 150" fill="none" stroke="url(#lg)" stroke-width="4" stroke-dasharray="10 14" opacity=".7"/>
+   <path id="lp" d="M134 225 C 290 95, 330 355, 480 225 S 680 95, 825 225 S 1020 355, 1169 225 S 1370 95, 1510 240" fill="none" stroke="url(#lg)" stroke-width="4" stroke-dasharray="10 14" opacity=".7"/>
    <circle r="12" fill="#fff3d1"><animateMotion dur="4s" repeatCount="indefinite"><mpath href="#lp"/></animateMotion></circle>
    <circle r="26" fill="#ffd186" opacity=".25"><animateMotion dur="4s" repeatCount="indefinite"><mpath href="#lp"/></animateMotion></circle>
   </svg>
-  <div class="node a z" style="left:7.4%;top:150px;--c:var(--teal);--d:1.4s"><div class="o"><svg viewBox="0 0 24 24"><path d="M12 6Q7 2 2 5v15q5-3 10 1 5-4 10-1V5q-5-3-10 1v15"/></svg></div><b>Learn</b><span>a story or Islamic value</span></div>
-  <div class="node a z" style="left:29.2%;top:150px;--c:#9fd8ff;--d:1.6s"><div class="o"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg></div><b>Apply</b><span>solve a real-life challenge</span></div>
-  <div class="node a z" style="left:50.9%;top:150px;--c:var(--coral);--d:1.8s"><div class="o"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-12 7l-5 1 1-4a8 8 0 1 1 16-4z"/></svg></div><b>Share</b><span>propose ideas, vote as a Circle</span></div>
-  <div class="node a z" style="left:72.6%;top:150px;--c:#d1b9fb;--d:2s"><div class="o"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M15 20v-1a4 4 0 0 1 6-3.5"/></svg></div><b>Collaborate</b><span>do it together in real life</span></div>
-  <div class="node final a z" style="left:92.8%;top:150px;--c:var(--gold);--d:2.2s"><div class="o"><svg viewBox="0 0 24 24"><path d="M12 21s-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/><path d="M9 11l2 2 4-4"/></svg></div><b>Documented impact</b><span>verified, then funded</span></div>
+  <div class="node a z" style="left:8%;top:150px;--c:var(--teal);--d:1.4s"><div class="o"><svg viewBox="0 0 24 24"><path d="M12 6Q7 2 2 5v15q5-3 10 1 5-4 10-1V5q-5-3-10 1v15"/></svg></div><b>Learn</b><span>a story or Islamic value</span></div>
+  <div class="node a z" style="left:28.6%;top:150px;--c:#9fd8ff;--d:1.6s"><div class="o"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg></div><b>Apply</b><span>solve a real-life challenge</span></div>
+  <div class="node a z" style="left:49.1%;top:150px;--c:var(--coral);--d:1.8s"><div class="o"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-12 7l-5 1 1-4a8 8 0 1 1 16-4z"/></svg></div><b>Share</b><span>propose ideas, vote as a Circle</span></div>
+  <div class="node a z" style="left:69.6%;top:150px;--c:#d1b9fb;--d:2s"><div class="o"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M15 20v-1a4 4 0 0 1 6-3.5"/></svg></div><b>Collaborate</b><span>do it together in real life</span></div>
+  <div class="node final a z" style="left:89.9%;top:150px;--c:var(--gold);--d:2.2s"><div class="o"><svg viewBox="0 0 24 24"><path d="M12 21s-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/><path d="M9 11l2 2 4-4"/></svg></div><b>Documented impact</b><span>verified, then funded</span></div>
  </div>
  <div class="example a" style="--d:2.6s"><span class="chip">This week</span> <b class="gold">Ihsan to the neighbour</b> — learn the story · suggest ways to help · vote on one initiative · cook for an elderly neighbour · upload proof · sponsor pledge unlocks</div>
  <aside class="notes">But the game doesn't end on the screen. Instead of <i>game → points → donation</i>, our loop is: <b>Learn, Apply, Share, Collaborate — and Documented Impact.</b> Real impact, not virtual points.</aside>
@@ -387,14 +388,14 @@ aside.notes{display:none}
  <div class="eco">
   <svg viewBox="0 0 1920 760">
    <g stroke="#ffd186" stroke-width="3" fill="none" opacity=".55">
-    <path class="flow" d="M960 380 L 520 170"/><path class="flow" d="M960 380 L 1400 170"/><path class="flow" d="M960 380 L 520 600"/><path class="flow" d="M960 380 L 1400 600"/>
+    <path class="flow" d="M960 380 L 520 170"/><path class="flow" d="M960 380 L 1400 170"/><path class="flow" d="M960 380 L 520 590"/><path class="flow" d="M960 380 L 1400 590"/>
    </g>
   </svg>
   <div class="hub a z" style="--d:.3s"><img src="media/rawiya-en.svg" alt="Rawiya"></div>
   <div class="who a l" style="left:500px;top:150px;--c:var(--teal);--d:.6s"><div class="card"><div class="icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M15 20v-1a4 4 0 0 1 6-3.5"/></svg></div><div><em>Play · B2C</em><b>Youth &amp; families</b><span>students, friends, households</span></div></div></div>
   <div class="who a r" style="left:1420px;top:150px;--c:var(--gold);--d:.8s"><div class="card"><div class="icon"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V10l7-6 7 6v11M10 21v-6h4v6"/></svg></div><div><em>Fund · B2B</em><b>Companies (CSR)</b><span>launch measurable impact campaigns</span></div></div></div>
-  <div class="who a l" style="left:500px;top:620px;--c:var(--coral);--d:1s"><div class="card"><div class="icon"><svg viewBox="0 0 24 24"><path d="M12 2l3 4H9zM6 22V10h12v12M10 22v-5h4v5M4 22h16"/></svg></div><div><em>Organise</em><b>Mosques &amp; universities</b><span>schools &amp; centres run Circles</span></div></div></div>
-  <div class="who a r" style="left:1420px;top:620px;--c:var(--sage);--d:1.2s"><div class="card"><div class="icon"><svg viewBox="0 0 24 24"><path d="M12 21s-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/></svg></div><div><em>Deliver</em><b>Charities</b><span>execute &amp; confirm delivery</span></div></div></div>
+  <div class="who a l" style="left:500px;top:590px;--c:var(--coral);--d:1s"><div class="card"><div class="icon"><svg viewBox="0 0 24 24"><path d="M12 2l3 4H9zM6 22V10h12v12M10 22v-5h4v5M4 22h16"/></svg></div><div><em>Organise</em><b>Mosques &amp; universities</b><span>schools &amp; centres run Circles</span></div></div></div>
+  <div class="who a r" style="left:1420px;top:590px;--c:var(--sage);--d:1.2s"><div class="card"><div class="icon"><svg viewBox="0 0 24 24"><path d="M12 21s-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/></svg></div><div><em>Deliver</em><b>Charities</b><span>execute &amp; confirm delivery</span></div></div></div>
  </div>
  <aside class="notes">That makes us <b>B2B2C</b>: youth and families play, mosques and universities organise Circles, companies fund campaigns, and charities deliver and confirm.</aside>
 </section>
@@ -542,7 +543,7 @@ aside.notes{display:none}
   <div class="card kpi a" style="--d:.7s;--c:var(--sage)"><div class="v" data-count="210">0</div><b>People benefited</b><span>in confirmed reports</span></div>
   <div class="card kpi a" style="--d:.8s;--c:var(--gold)"><div class="v">CSV</div><b>Monthly report</b><span>ready for ESG &amp; CSR filings</span></div>
  </div>
- <div class="frame a r float" style="--d:.6s;position:absolute;right:110px;top:300px;width:560px;padding:8px"><img src="media/20-report.jpg" alt="Monthly impact report"></div>
+ <div class="frame a r float" style="--d:.6s;position:absolute;right:110px;top:330px;width:560px;padding:8px"><img src="media/20-report.jpg" alt="Monthly impact report"></div>
  <p class="muted a" style="--d:1s;margin-top:22px;font-size:21px">Sample data from our working dashboard demo. Names never leave the app — sponsors see aggregates only.</p>
  <aside class="notes">Success is measured by what our dashboard already tracks: active participants, completed challenges, retention, initiatives funded, and people who benefited — exported as a monthly CSR report.</aside>
 </section>
@@ -591,13 +592,22 @@ aside.notes{display:none}
 </div></div>
 <div id="timer">3:00</div>
 <div id="notes"></div>
+<button id="fsBtn" type="button">⤢ Fullscreen</button>
 <div id="help">→ / Space next · ← back · N script · T timer · F fullscreen</div>
 
 <script>
 const stage=document.getElementById('stage'),slides=[...document.querySelectorAll('.slide')];
 let cur=-1,step=0,started=0,timerOn=false;
-function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform='scale('+s+')'}
-addEventListener('resize',fit);fit();
+function fit(){const w=document.documentElement.clientWidth||innerWidth,h=document.documentElement.clientHeight||innerHeight,s=Math.min(w/1920,h/1080);stage.style.transform='translate(-50%,-50%) scale('+s+')'}
+addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,300));
+['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{fit();setTimeout(fit,150);setTimeout(fit,500);fsBtn.textContent=isFs()?'⤡ Exit fullscreen':'⤢ Fullscreen'}));
+const isFs=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+function toggleFs(){const d=document,el=d.documentElement;
+ if(isFs())(d.exitFullscreen||d.webkitExitFullscreen).call(d);
+ else{const r=el.requestFullscreen||el.webkitRequestFullscreen;if(!r){alert('Fullscreen is not available here. Open the file directly in Chrome, or press F11.');return}
+  const pr=r.call(el,{navigationUI:'hide'});if(pr&&pr.catch)pr.catch(()=>alert('This viewer blocks fullscreen. Download the file and open it in Chrome, then press F (or F11).'))}}
+const fsBtn=document.getElementById('fsBtn');fsBtn.addEventListener('click',e=>{e.stopPropagation();toggleFs()});
+fit();
 
 // counters animate when their slide opens
 function count(el){const to=+el.dataset.count,t0=performance.now(),d=1400;
@@ -632,7 +642,7 @@ addEventListener('keydown',e=>{
  else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev()}
  else if(e.key==='n'||e.key==='N')document.getElementById('notes').classList.toggle('on');
  else if(e.key==='t'||e.key==='T'){timerOn=!timerOn;document.getElementById('timer').classList.toggle('on',timerOn)}
- else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+ else if(e.key==='f'||e.key==='F')toggleFs();
  else if(e.key==='Home')go(0);else if(e.key==='End')go(slides.length-1);
  else if(e.key==='r'||e.key==='R'){started=0;document.getElementById('timer').textContent='3:00'}
 });
