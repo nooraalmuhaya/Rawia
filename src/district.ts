@@ -33,6 +33,7 @@ async function makeWorld(canvas:HTMLCanvasElement,map:HTMLImageElement,atlas:HTM
       feel=createFeel();
       guest!:Phaser.GameObjects.Image;
       guestShadow!:Phaser.GameObjects.Ellipse;
+      netGhosts=new Map<string,{sprite:Phaser.GameObjects.Image,shadow:Phaser.GameObjects.Ellipse,label:Phaser.GameObjects.Text}>();
       view:ReturnType<ReturnType<typeof createFeel>['follow']>|null=null;
       create(){
         try{
@@ -79,6 +80,7 @@ async function makeWorld(canvas:HTMLCanvasElement,map:HTMLImageElement,atlas:HTM
       update(time:number,delta:number){
         if(canvas.hidden||this.feel.resting(this.scale.width,this.scale.height,this.motion.state.stage))return;
         this.motion.tick(delta);
+        if(typeof worldNetTick==='function')worldNetTick(delta);
         const m=this.motion.state,{p,path,stage,moving,flip,cycle}=m;
         const [px,py]=p;
         const {width:w,height:h}=this.scale;
@@ -113,6 +115,24 @@ async function makeWorld(canvas:HTMLCanvasElement,map:HTMLImageElement,atlas:HTM
         this.actor.setPosition(px,py-bob).setDepth(py).setFlipX(flip)
           .setRotation(moving?stride*.03+m.vx*.00014:typeof actorPose==='function'?actorPose(0,time).tilt:0).setScale(116/this.actor.frame.height);
         this.shadow.setPosition(px,py).setScale(1-bob*.025).setDepth(py-.1);
+        // Other members of an online Circle, when they walk the same world.
+        const ghosts=typeof worldNetGhosts==='function'?worldNetGhosts():[],alive=new Set<string>();
+        for(const g of ghosts){
+          alive.add(g.uid);
+          const n=(+g.hero||0)*4+(g.away?3:g.moving?[1,0,2,0][Math.floor(g.rc+.5)%4]:0);
+          let item=this.netGhosts.get(g.uid);
+          if(!item){
+            const shadow=this.add.ellipse(0,0,38,14,0x24132e,.38).setVisible(false);
+            const sprite=this.add.image(0,0,'cast',String(n)).setOrigin(.5,1).setVisible(false);
+            const label=this.add.text(0,0,g.name||'',{fontFamily:'sans-serif',fontSize:'11px',fontStyle:'600',color:'#fff3d6',stroke:'#101732',strokeThickness:3}).setOrigin(.5,1).setVisible(false);
+            item={sprite,shadow,label};this.netGhosts.set(g.uid,item);
+          }
+          const shown=upper===(g.ry<gateY),height=116;
+          item.sprite.setVisible(shown).setFrame(String(n)).setPosition(g.rx,g.ry).setDepth(g.ry).setFlipX(!!g.flip).setScale(height/item.sprite.frame.height);
+          item.shadow.setVisible(shown).setPosition(g.rx,g.ry).setDepth(g.ry-.1);
+          item.label.setVisible(shown).setText(g.name||'').setPosition(g.rx,g.ry-height-5).setDepth(g.ry+.1);
+        }
+        for(const [uid,item] of this.netGhosts)if(!alive.has(uid)){item.sprite.destroy();item.shadow.destroy();item.label.destroy();this.netGhosts.delete(uid)}
         positionMarker(stage,p,w,h,x,y,zoom);
       }
     }

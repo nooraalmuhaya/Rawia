@@ -32,7 +32,7 @@ try{
    if(await page.locator('[data-act=check]:visible').count())await act('check');
   };
   await page.goto(url);if(!lang)await act('language');
-  await act('sessionOpen');await act('sessionLoad');
+  await page.goto(url+'#showcase');await page.reload();
   await page.locator('.demo-banner').waitFor();await shot('login');
   // Learn: one adventure mission and one theme challenge.
   await page.locator('[data-act^="session:player:"]').first().click();await shot('home');

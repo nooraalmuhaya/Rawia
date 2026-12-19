@@ -151,21 +151,3 @@ function listResidents(){
     return labelButton('talk'+i,(state.daily[i]===today()?'✓ ':'')+tr(name),'','team');
   }).join('');
 }
-function areaMap(){
-  const onTop=state.position?.[1]<gateY;
-  const here=state.position||spawn[state.stage];
-  const target=targets[viewStage()];
-  const markers=(upper)=>{
-    const mark=(a,sym,color)=>((a[1]<gateY)===upper?'<g transform="translate('+a[0]+' '+(a[1]+(upper?rise:0))+')"><circle r="54" fill="'+color+'" stroke="#ffdea2" stroke-width="9"/><text y="24" text-anchor="middle" font-size="74" fill="white">'+sym+'</text></g>':'');
-    return '<svg class="chart '+(upper?'north':'south')+'" viewBox="0 0 1536 1024"><path d="'+(upper?'M768 975V360H335V690M768 360H1195M768 745L870 836H1230':'M770 310V580L360 561M770 580L1160 472M770 580L1210 700L1400 851')+'" fill="none" stroke="#ffe3a0" stroke-width="15" stroke-dasharray="23 13"/>'+
-      districtSites.map(([x,y,need],i)=>mark([x,y],state.stage<need?'×':state.found.includes(i)?String(i+1):'?',state.stage<need?'#27273a':'#14676a')).join('')+
-      (state.stage>=8?neighbours.map(([x,y])=>mark([x,y-rise],'•','#613850')).join(''):'')+
-      props.slice(storyCast,castStart).map(([x,y])=>mark([x,y],'•','#613850')).join('')+mark([489,565],'•','#613850')+mark(here,'◆','#194077')+(viewStage()===endStage?'':mark(target,'!','#ae3641'))+'</svg>';
-  };
-  return markers(onTop)+markers(!onTop)+'<p>◆ '+t('location')+'　• '+t('residents')+'　! '+t('missions')+'</p>'+
-    (searching()?labelButton('travel',bookObjective(),'gold','book'):viewStage()===endStage?'':btn('pursue','goHere','gold','missions'))+
-    siteNames.map((site,i)=>{
-      const locked=state.stage<districtSites[i][2];
-      return '<button class="landmark" '+(locked?'disabled':'data-act="site'+i+'"')+'><span>'+ (i+1)+' · '+tr(site)+'</span><small>'+(locked?t('lockedArea')+' · '+t('unlockedAt')+' '+districtSites[i][2]/4:t(state.found.includes(i)?'explored':'unknownPlace'))+'</small></button>';
-    }).join('')+listResidents();
-}

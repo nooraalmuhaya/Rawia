@@ -1,11 +1,14 @@
 ﻿import {readFileSync,cpSync,existsSync} from 'node:fs';
 import {stripTypeScriptTypes} from 'node:module';
-import {resolve} from 'node:path';
+import {dirname,resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {scripts as names} from './sources.mjs';
+
+const root=dirname(fileURLToPath(import.meta.url));
 
 // The browser build and the double-clickable edition share the same game sources.
 export default {
- root:'dist',publicDir:false,
+ root:'dist',publicDir:false,envDir:root,
  build:{outDir:'../web-build',emptyOutDir:true,chunkSizeWarningLimit:1700},
  plugins:[{
   name:'rawiya',enforce:'pre',

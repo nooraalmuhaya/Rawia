@@ -15,7 +15,10 @@ function showcaseLoad(on){
 const showcaseBanner=()=>showcaseMode?'<div class="demo-banner" role="note"><span><b>'+dT('DEMO DATA','بيانات تجريبية')+'</b> '+dT('These people and results are invented.','هؤلاء الأشخاص والنتائج من نسج الخيال.')+'</span><button data-act="sessionClear">'+dT('Leave the demo','اخرج من العرض')+'</button></div>':'';
 // Runs once, on the first page load after the click.
 function showcaseStart(){
- if(!showcaseMode)return;
+ if(!showcaseMode){
+  if(!demoMode&&typeof location!=='undefined'&&/[#&]showcase\b/.test(location.hash+location.search)){location.hash='';showcaseLoad(true)}
+  return;
+ }
  let flag={};
  try{flag=JSON.parse(localStorage.getItem(showcaseFlag))||{}}catch{}
  if(!flag.fresh)return;

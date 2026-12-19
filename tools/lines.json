@@ -1,0 +1,832 @@
+[
+ {
+  "id": "c1-offer",
+  "language": "en",
+  "text": "My cane caught on the broken tiles this morning. The stall across the square has kept four pieces for me. Could you help me fix the step?"
+ },
+ {
+  "id": "c1-offer",
+  "language": "ar",
+  "text": "علقت عصاي هذا الصباح في بلاط العتبة المكسور. ترك لي صاحب البسطة المقابلة أربع قطع. هل تساعدني في ترميمها؟"
+ },
+ {
+  "id": "c1-find",
+  "language": "en",
+  "text": "Four zellige tiles, wrapped in paper. A pencil mark on each one shows which corner belongs in the middle."
+ },
+ {
+  "id": "c1-find",
+  "language": "ar",
+  "text": "أربع بلاطات زليج ملفوفة بالورق. على كل واحدة علامة بالقلم تحدّد الزاوية التي تتجه نحو الوسط."
+ },
+ {
+  "id": "c1-thanks",
+  "language": "en",
+  "text": "Now I can step out without catching my cane. Look how the star fits together!"
+ },
+ {
+  "id": "c1-thanks",
+  "language": "ar",
+  "text": "الآن أستطيع الخروج من دون أن تعلق عصاي. انظر كيف اكتملت النجمة!"
+ },
+ {
+  "id": "c2-offer",
+  "language": "en",
+  "text": "I can get down my steps again, but the lamps along the canal have gone out. Will you light the way for everyone walking home from the market?"
+ },
+ {
+  "id": "c2-offer",
+  "language": "ar",
+  "text": "أستطيع الآن نزول الدرج، لكن فوانيس الدرب عند القناة انطفأت. هل تضيء طريق العودة لأهل السوق؟"
+ },
+ {
+  "id": "c2-find",
+  "language": "en",
+  "text": "A brass key hangs beside the oranges. A tag reads Canal lamp. On the back, nine little stars mark the switches."
+ },
+ {
+  "id": "c2-find",
+  "language": "ar",
+  "text": "بين سلال البرتقال مفتاح نحاسي يحمل بطاقة كُتب عليها فانوس القناة. وعلى ظهرها تسع نجمات تشير إلى المفاتيح."
+ },
+ {
+  "id": "c2-thanks",
+  "language": "en",
+  "text": "One by one, the lanterns flicker on. A line of gold leads from the canal to the market arch."
+ },
+ {
+  "id": "c2-thanks",
+  "language": "ar",
+  "text": "تضيء الفوانيس تباعًا، ويمتد خيط من الضوء الذهبي من القناة إلى قوس السوق."
+ },
+ {
+  "id": "c1-open",
+  "language": "en",
+  "text": "Morning light spills across the square. By the blue door, Lalla Zahra is frowning at her broken step."
+ },
+ {
+  "id": "c1-open",
+  "language": "ar",
+  "text": "ينساب ضوء الصباح على الساحة. وعند الباب الأزرق تنظر لالة زهرة إلى عتبتها المكسورة بقلق."
+ },
+ {
+  "id": "c1-answer",
+  "language": "en",
+  "text": "Years of rain loosened the tiles. I kept saying tomorrow. Today my cane decided for me."
+ },
+ {
+  "id": "c1-answer",
+  "language": "ar",
+  "text": "أرخت أمطار السنين البلاط، وكنت أقول دائمًا: غدًا. أما اليوم فقد قرّرت عصاي عني."
+ },
+ {
+  "id": "c2-open",
+  "language": "en",
+  "text": "Evening settles over the canal. The windows glow one by one, but the path below them stays dark."
+ },
+ {
+  "id": "c2-open",
+  "language": "ar",
+  "text": "يحلّ المساء على القناة. تضيء النوافذ واحدة بعد أخرى، ويبقى الدرب تحتها مظلمًا."
+ },
+ {
+  "id": "c2-answer",
+  "language": "en",
+  "text": "It must be the switches. Touch one, and its neighbours change too. Streets are like that, and so are people."
+ },
+ {
+  "id": "c2-answer",
+  "language": "ar",
+  "text": "لا بد أنها المفاتيح. تلمس واحدًا فيتغيّر جيرانه معه. هكذا هي الدروب، وهكذا هم الناس."
+ },
+ {
+  "id": "c3-open",
+  "language": "en",
+  "text": "The upper streets smell of warm bread. Si Omar is counting homes on his fingers, and losing count."
+ },
+ {
+  "id": "c3-open",
+  "language": "ar",
+  "text": "تفوح من الدروب العليا رائحة الخبز الساخن. يعدّ السي عمر البيوت على أصابعه، ثم ينسى العدد."
+ },
+ {
+  "id": "c3-answer",
+  "language": "en",
+  "text": "For three homes that will not ask. So we do not wait for them to ask."
+ },
+ {
+  "id": "c3-answer",
+  "language": "ar",
+  "text": "لثلاثة بيوت لن تطلب شيئًا. لذلك لا ننتظر حتى تطلب."
+ },
+ {
+  "id": "c4-open",
+  "language": "en",
+  "text": "Water whispers along the canal. Amina kneels beside a row of empty pots."
+ },
+ {
+  "id": "c4-open",
+  "language": "ar",
+  "text": "يهمس الماء على طول القناة. وتجثو أمينة بجانب صفّ من الأصص الفارغة."
+ },
+ {
+  "id": "c4-answer",
+  "language": "en",
+  "text": "Someone will walk this path in ten years and look for shade. I would like us to be ready for them."
+ },
+ {
+  "id": "c4-answer",
+  "language": "ar",
+  "text": "سيمرّ أحدهم من هنا بعد عشر سنوات باحثًا عن الظل. أودّ أن نكون قد أعددناه له."
+ },
+ {
+  "id": "c5-open",
+  "language": "en",
+  "text": "The market is loud today. Orders cover Naima’s stall, and not one of them has a label."
+ },
+ {
+  "id": "c5-open",
+  "language": "ar",
+  "text": "السوق صاخب اليوم. تغطي الطلبات بسطة نعيمة، وليس على أي منها بطاقة."
+ },
+ {
+  "id": "c5-answer",
+  "language": "en",
+  "text": "One open window and one strong wind! Luckily, Youssef keeps a copy of the prices. He never trusts the wind."
+ },
+ {
+  "id": "c5-answer",
+  "language": "ar",
+  "text": "نافذة مفتوحة وريح قوية! من حسن الحظ أن يوسف يحتفظ بنسخة من الأسعار، فهو لا يثق بالريح أبدًا."
+ },
+ {
+  "id": "c6-open",
+  "language": "en",
+  "text": "Steam clouds the windows of the community centre. Hiba has three meals ready and only one pair of hands."
+ },
+ {
+  "id": "c6-open",
+  "language": "ar",
+  "text": "يغطي البخار نوافذ مركز الحيّ. أعدّت هبة ثلاث وجبات، وليس لها إلا يدان."
+ },
+ {
+  "id": "c6-answer",
+  "language": "en",
+  "text": "Neighbours who would rather go hungry than trouble anyone. So we knock, and we smile, and we say we cooked too much."
+ },
+ {
+  "id": "c6-answer",
+  "language": "ar",
+  "text": "جيران يفضّلون الجوع على أن يتعبوا أحدًا. لذلك نطرق الباب ونبتسم ونقول إننا طبخنا أكثر من حاجتنا."
+ },
+ {
+  "id": "c3-offer",
+  "language": "en",
+  "text": "Three homes need bread tonight. Will you collect the loaves and pack the right shares?"
+ },
+ {
+  "id": "c3-offer",
+  "language": "ar",
+  "text": "تحتاج ثلاثة بيوت إلى الخبز الليلة. هل تجمع الأرغفة وتوزع الحصص؟"
+ },
+ {
+  "id": "c3-find",
+  "language": "en",
+  "text": "Nine loaves"
+ },
+ {
+  "id": "c3-find",
+  "language": "ar",
+  "text": "تسعة أرغفة"
+ },
+ {
+  "id": "c4-offer",
+  "language": "en",
+  "text": "The canal garden has bare pots. Bring seeds from the orange tree and plant them by the water."
+ },
+ {
+  "id": "c4-offer",
+  "language": "ar",
+  "text": "أصص الحديقة فارغة. أحضر البذور من شجرة البرتقال وازرعها قرب القناة."
+ },
+ {
+  "id": "c4-find",
+  "language": "en",
+  "text": "Orange seeds"
+ },
+ {
+  "id": "c4-find",
+  "language": "ar",
+  "text": "بذور برتقال"
+ },
+ {
+  "id": "c5-offer",
+  "language": "en",
+  "text": "The market orders have lost their tags. Collect the price list from Youssef and match the orders."
+ },
+ {
+  "id": "c5-offer",
+  "language": "ar",
+  "text": "ضاعت بطاقات طلبات السوق. أحضر قائمة الأسعار من يوسف وطابق الطلبات."
+ },
+ {
+  "id": "c5-find",
+  "language": "en",
+  "text": "Fruit price list"
+ },
+ {
+  "id": "c5-find",
+  "language": "ar",
+  "text": "قائمة الأسعار"
+ },
+ {
+  "id": "c6-offer",
+  "language": "en",
+  "text": "The community kitchen has three meals and one courier. Get the requests from Ilyas and organise delivery."
+ },
+ {
+  "id": "c6-offer",
+  "language": "ar",
+  "text": "أعد مطبخ الحي ثلاث وجبات ولدينا موصّل واحد. اجمع الطلبات عند القوس ونظّم التوصيل."
+ },
+ {
+  "id": "c6-find",
+  "language": "en",
+  "text": "Three meal requests"
+ },
+ {
+  "id": "c6-find",
+  "language": "ar",
+  "text": "ثلاثة طلبات"
+ },
+ {
+  "id": "errand-omar",
+  "language": "en",
+  "text": "My neighbours leave letters at the stalls. Could you bring today’s post?"
+ },
+ {
+  "id": "errand-omar",
+  "language": "ar",
+  "text": "يترك جيراني الرسائل عند الباعة. هل تحضر بريد اليوم؟"
+ },
+ {
+  "id": "errand-omar-done",
+  "language": "en",
+  "text": "Thank you. Come back tomorrow for another errand."
+ },
+ {
+  "id": "errand-omar-done",
+  "language": "ar",
+  "text": "شكرًا لك. عد غدًا لمشوار جديد."
+ },
+ {
+  "id": "chat-omar",
+  "language": "en",
+  "text": "I walk to the gate and back every morning. It takes ten minutes, or an hour if I meet people. I usually meet people."
+ },
+ {
+  "id": "chat-omar",
+  "language": "ar",
+  "text": "أمشي كل صباح إلى الباب وأعود. يستغرق ذلك عشر دقائق، أو ساعة إن قابلت الناس. وأنا أقابل الناس عادة."
+ },
+ {
+  "id": "errand-naima",
+  "language": "en",
+  "text": "We weigh every order by hand. Will you collect the brass weights?"
+ },
+ {
+  "id": "errand-naima",
+  "language": "ar",
+  "text": "نزن كل طلب بأيدينا. هل تحضر أثقال الميزان؟"
+ },
+ {
+  "id": "errand-naima-done",
+  "language": "en",
+  "text": "Thank you. Come back tomorrow for another errand."
+ },
+ {
+  "id": "errand-naima-done",
+  "language": "ar",
+  "text": "شكرًا لك. عد غدًا لمشوار جديد."
+ },
+ {
+  "id": "chat-naima",
+  "language": "en",
+  "text": "A child paid me with a button today. I gave him an orange and kept the button. It was a fair price."
+ },
+ {
+  "id": "chat-naima",
+  "language": "ar",
+  "text": "دفع لي طفل اليوم زرًّا. أعطيته برتقالة واحتفظت بالزر. كان سعرًا عادلًا."
+ },
+ {
+  "id": "errand-ilyas",
+  "language": "en",
+  "text": "The wind took my kite ribbon. Can you bring it back?"
+ },
+ {
+  "id": "errand-ilyas",
+  "language": "ar",
+  "text": "أطارت الريح شريط طائرتي. هل تعيده لي؟"
+ },
+ {
+  "id": "errand-ilyas-done",
+  "language": "en",
+  "text": "Thank you. Come back tomorrow for another errand."
+ },
+ {
+  "id": "errand-ilyas-done",
+  "language": "ar",
+  "text": "شكرًا لك. عد غدًا لمشوار جديد."
+ },
+ {
+  "id": "chat-ilyas",
+  "language": "en",
+  "text": "My kite got as high as the arch! Then it got as low as the canal. We are both still drying."
+ },
+ {
+  "id": "chat-ilyas",
+  "language": "ar",
+  "text": "وصلت طائرتي إلى علو القوس! ثم وصلت إلى القناة. ما زلنا نجفّ نحن الاثنين."
+ },
+ {
+  "id": "errand-amina",
+  "language": "en",
+  "text": "I need another pouch of seeds for the canal beds."
+ },
+ {
+  "id": "errand-amina",
+  "language": "ar",
+  "text": "أحتاج كيس بذور آخر لأحواض القناة."
+ },
+ {
+  "id": "errand-amina-done",
+  "language": "en",
+  "text": "Thank you. Come back tomorrow for another errand."
+ },
+ {
+  "id": "errand-amina-done",
+  "language": "ar",
+  "text": "شكرًا لك. عد غدًا لمشوار جديد."
+ },
+ {
+  "id": "chat-amina",
+  "language": "en",
+  "text": "I talk to the seedlings. They are good listeners, and they never interrupt."
+ },
+ {
+  "id": "chat-amina",
+  "language": "ar",
+  "text": "أتحدث مع الشتلات. إنها تحسن الاستماع، ولا تقاطعني أبدًا."
+ },
+ {
+  "id": "errand-youssef",
+  "language": "en",
+  "text": "A tile for my next mosaic is ready for collection."
+ },
+ {
+  "id": "errand-youssef",
+  "language": "ar",
+  "text": "هناك بلاطة جاهزة للوحتي المقبلة. هل تحضرها؟"
+ },
+ {
+  "id": "errand-youssef-done",
+  "language": "en",
+  "text": "Thank you. Come back tomorrow for another errand."
+ },
+ {
+  "id": "errand-youssef-done",
+  "language": "ar",
+  "text": "شكرًا لك. عد غدًا لمشوار جديد."
+ },
+ {
+  "id": "chat-youssef",
+  "language": "en",
+  "text": "Every tile has one small mistake. I leave it there. It reminds me that hands made it."
+ },
+ {
+  "id": "chat-youssef",
+  "language": "ar",
+  "text": "في كل بلاطة خطأ صغير، وأنا أتركه. يذكّرني بأن يدين صنعتاها."
+ },
+ {
+  "id": "errand-hiba",
+  "language": "en",
+  "text": "Could you fetch a meal basket for our volunteers?"
+ },
+ {
+  "id": "errand-hiba",
+  "language": "ar",
+  "text": "هل تحضر سلة طعام لمتطوّعينا؟"
+ },
+ {
+  "id": "errand-hiba-done",
+  "language": "en",
+  "text": "Thank you. Come back tomorrow for another errand."
+ },
+ {
+  "id": "errand-hiba-done",
+  "language": "ar",
+  "text": "شكرًا لك. عد غدًا لمشوار جديد."
+ },
+ {
+  "id": "chat-hiba",
+  "language": "en",
+  "text": "Some people come to the centre for a meal. Some come for the talking. We make enough of both."
+ },
+ {
+  "id": "chat-hiba",
+  "language": "ar",
+  "text": "يأتي بعض الناس إلى المركز من أجل الطعام، ويأتي بعضهم من أجل الحديث. نُعدّ ما يكفي من الاثنين."
+ },
+ {
+  "id": "book-rawiya",
+  "language": "en",
+  "text": "You came! I am keeping Lalla Zahra’s book. Its pages stay blank until someone turns kindness into action."
+ },
+ {
+  "id": "book-rawiya",
+  "language": "ar",
+  "text": "لقد جئت! أنا أحفظ كتاب لالة زهرة. تبقى صفحاته فارغة حتى يحوّل أحدهم اللطف إلى فعل."
+ },
+ {
+  "id": "book-salim",
+  "language": "en",
+  "text": "Mind the ribbons! Every one of them is a promise to somebody. Rawiya says they belong in the book."
+ },
+ {
+  "id": "book-salim",
+  "language": "ar",
+  "text": "انتبه للأشرطة! كل واحد منها وعد لشخص ما. وتقول راوية إن مكانها في الكتاب."
+ },
+ {
+  "id": "page1-open",
+  "language": "en",
+  "text": "Rain has swollen the wooden shutters at Lalla Zahra’s door. She can wait for a carpenter tomorrow, but today her room is dark. Rawiya opens the book to the page marked Compassion."
+ },
+ {
+  "id": "page1-open",
+  "language": "ar",
+  "text": "أدى المطر إلى انتفاخ الأغلاق الخشبية عند باب لالة زهرة. يمكنها انتظار النجّار حتى الغد، لكن غرفتها مظلمة اليوم. تفتح راوية الكتاب عند صفحة الرحمة."
+ },
+ {
+  "id": "page1-say",
+  "language": "en",
+  "text": "A kind hand notices the need that is right in front of it."
+ },
+ {
+  "id": "page1-say",
+  "language": "ar",
+  "text": "اليد الطيبة تلاحظ الحاجة التي أمامها مباشرة."
+ },
+ {
+  "id": "page2-open",
+  "language": "en",
+  "text": "Uncle Salim spreads a roll of red ribbon across his workbench. Three promises are written in his order book, and every metre must reach the right place."
+ },
+ {
+  "id": "page2-open",
+  "language": "ar",
+  "text": "يفرد العم سالم لفة شريط أحمر على طاولة عمله. ثلاثة وعود مكتوبة في دفتر طلباته، ويجب أن يصل كل متر إلى مكانه الصحيح."
+ },
+ {
+  "id": "page2-say",
+  "language": "en",
+  "text": "A trust kept in small measures is a trust kept whole."
+ },
+ {
+  "id": "page2-say",
+  "language": "ar",
+  "text": "الأمانة التي تُحفظ في المقادير الصغيرة تبقى كاملة."
+ },
+ {
+  "id": "page3-open",
+  "language": "en",
+  "text": "The courtyard table is full of small gifts, but a gift only helps when it answers a real need. Rawiya reads the list of neighbours aloud."
+ },
+ {
+  "id": "page3-open",
+  "language": "ar",
+  "text": "طاولة الساحة مليئة بالهدايا الصغيرة، لكن الهدية لا تنفع إلا حين تجيب حاجة حقيقية. تقرأ راوية أسماء الجيران بصوت عالٍ."
+ },
+ {
+  "id": "page3-say",
+  "language": "en",
+  "text": "Generosity asks what will help, not what is easiest to give."
+ },
+ {
+  "id": "page3-say",
+  "language": "ar",
+  "text": "الكرم يسأل عمّا ينفع، لا عمّا يسهل تقديمه."
+ },
+ {
+  "id": "page4-open",
+  "language": "en",
+  "text": "The day is ending and the courtyard belongs to everyone. Tools are scattered, the mosaic is dusty, and the gate stands open to the evening wind."
+ },
+ {
+  "id": "page4-open",
+  "language": "ar",
+  "text": "ينتهي النهار والساحة ملك للجميع. الأدوات مبعثرة، والزليج مغبر، والباب مفتوح أمام ريح المساء."
+ },
+ {
+  "id": "page4-say",
+  "language": "en",
+  "text": "Responsibility is the quiet care that leaves a place better than we found it."
+ },
+ {
+  "id": "page4-say",
+  "language": "ar",
+  "text": "المسؤولية عناية هادئة تترك المكان أفضل مما وجدناه."
+ },
+ {
+  "id": "jar-harira-1",
+  "language": "en",
+  "text": "Can you smell that? Harira. The whole lane can smell it. This morning a family moved into the house by the arch. Their pots are still in boxes."
+ },
+ {
+  "id": "jar-harira-1",
+  "language": "ar",
+  "text": "هل تشمّ هذه الرائحة؟ إنها الحريرة، والدرب كله يشمّها. انتقلت هذا الصباح عائلة إلى البيت القريب من القوس، وما زالت قدورهم في الصناديق."
+ },
+ {
+  "id": "jar-harira-2",
+  "language": "en",
+  "text": "I wanted to send a bowl, but I was embarrassed. It is only soup, and not much of it. Then Lalla Zahra laughed at me. Add water, she said, and find some bread."
+ },
+ {
+  "id": "jar-harira-2",
+  "language": "ar",
+  "text": "أردت أن أرسل لهم طبقًا ثم خجلت، فهو حساء بسيط وقليل. فضحكت لالة زهرة وقالت: زِد الماء، وابحث عن بعض الخبز."
+ },
+ {
+  "id": "jar-harira-5",
+  "language": "en",
+  "text": "You are the first people to knock. My mother cried a little when she saw the bread. She said, Now it feels like a home."
+ },
+ {
+  "id": "jar-harira-5",
+  "language": "ar",
+  "text": "أنتم أول من طرق بابنا. دمعت عينا أمي حين رأت الخبز وقالت: الآن صار هذا بيتنا."
+ },
+ {
+  "id": "jar-hammer-1",
+  "language": "en",
+  "text": "Nobody on our street slept last night. Tak, tak, tak. Youssef is cutting tiles for a wedding order, and he only has the nights to finish it."
+ },
+ {
+  "id": "jar-hammer-1",
+  "language": "ar",
+  "text": "لم ينم أحد في دربنا البارحة. طق، طق، طق. يقطع يوسف الزليج لطلبية عرس، ولا يجد غير الليل لإنهائها."
+ },
+ {
+  "id": "jar-hammer-2",
+  "language": "en",
+  "text": "Naima has an early stall, so she is angry. Someone wants to write Noisy! on his door. I wrote two lists: what we feel, and what we actually know."
+ },
+ {
+  "id": "jar-hammer-2",
+  "language": "ar",
+  "text": "تفتح نعيمة بسطتها باكرًا، ولذلك هي غاضبة. ويريد أحدهم أن يكتب مزعج! على بابه. كتبتُ قائمتين: ما نشعر به، وما نعرفه حقًا."
+ },
+ {
+  "id": "jar-hammer-4",
+  "language": "en",
+  "text": "The noise reaches you? I am sorry. I thought the thick walls hid it. I was afraid to ask for help, because the order is already late."
+ },
+ {
+  "id": "jar-hammer-4",
+  "language": "ar",
+  "text": "هل يصلكم الصوت؟ أعتذر إليكم. ظننت أن الجدران السميكة تحجبه. وخجلت أن أطلب المساعدة لأن الطلبية متأخرة."
+ },
+ {
+  "id": "jar-small-acts-0",
+  "language": "en",
+  "text": "When my knees were young I ran up these steps. Now I notice every loose stone, and every hand that moves one. Let us see what you know about small acts."
+ },
+ {
+  "id": "jar-small-acts-0",
+  "language": "ar",
+  "text": "حين كانت ركبتاي قويتين كنت أصعد هذا الدرج ركضًا. أما الآن فألاحظ كل حجر غير ثابت، وكل يد تزيحه. لنرَ ما تعرفه عن الأعمال الصغيرة."
+ },
+ {
+  "id": "jar-letters-1",
+  "language": "en",
+  "text": "I was carrying the post and flying my kite. I know. One gust and the letters were everywhere! They are closed, and they must stay closed. Will you help me find them?"
+ },
+ {
+  "id": "jar-letters-1",
+  "language": "ar",
+  "text": "كنت أحمل البريد وأطيّر طائرتي الورقية. أعرف، أعرف. هبّة واحدة وتطايرت الرسائل! إنها مغلقة ويجب أن تبقى مغلقة. هل تساعدني في العثور عليها؟"
+ },
+ {
+  "id": "jar-letters-4",
+  "language": "en",
+  "text": "And the wet one was mine all along. Thank you for not reading them. Next time I will carry the letters first and fly the kite after."
+ },
+ {
+  "id": "jar-letters-4",
+  "language": "ar",
+  "text": "أما الرسالة المبللة فكانت لي منذ البداية. شكرًا لأنك لم تقرأها. في المرة القادمة سأوصل الرسائل أولًا ثم أطيّر الطائرة."
+ },
+ {
+  "id": "ilm-page-0",
+  "language": "en",
+  "text": "Come in, quietly. On Thursdays I help in the library. This morning a loose page was lying on the reading desk. It makes a great claim, and the students have already copied it twelve times."
+ },
+ {
+  "id": "ilm-page-0",
+  "language": "ar",
+  "text": "ادخل بهدوء. أساعد في المكتبة كل خميس. وُجدت هذا الصباح ورقة منفردة على منضدة القراءة، فيها ادعاء كبير، وقد نسخها الطلاب اثنتي عشرة مرة."
+ },
+ {
+  "id": "ilm-page-1",
+  "language": "en",
+  "text": "It says that one scholar built this whole city in a single night. No author. No date. One student told me, But it is beautiful, so let us keep it."
+ },
+ {
+  "id": "ilm-page-1",
+  "language": "ar",
+  "text": "تقول إن عالمًا واحدًا بنى هذه المدينة كلها في ليلة واحدة. لا مؤلف ولا تاريخ. وقال لي أحد الطلاب: لكنها جميلة، فلنحتفظ بها."
+ },
+ {
+  "id": "ilm-page-3",
+  "language": "en",
+  "text": "It was the opening of a children’s story. A good story, but not history. We placed it on the story shelf, and the twelve copies now say tale at the top."
+ },
+ {
+  "id": "ilm-page-3",
+  "language": "ar",
+  "text": "كانت بداية قصة للأطفال. قصة جميلة، لكنها ليست تاريخًا. وضعناها في رفّ القصص، وكُتبت كلمة حكاية أعلى النسخ الاثنتي عشرة."
+ },
+ {
+  "id": "ilm-market-0",
+  "language": "en",
+  "text": "This shelf holds stories of Madinah. Sit down. This one is about two men who became brothers in a day."
+ },
+ {
+  "id": "ilm-market-0",
+  "language": "ar",
+  "text": "يحمل هذا الرف قصص المدينة المنورة. اجلس معي. هذه قصة رجلين صارا أخوين في يوم واحد."
+ },
+ {
+  "id": "ilm-market-1",
+  "language": "en",
+  "text": "The Muslims who left Makkah arrived with almost nothing. In Madinah, the Prophet peace be upon him paired them with people of the city as brothers. Abd al-Rahman ibn Awf was paired with Sa‘d ibn al-Rabi‘, one of the wealthy Ansar."
+ },
+ {
+  "id": "ilm-market-1",
+  "language": "ar",
+  "text": "وصل المسلمون المهاجرون من مكة ولا يملكون شيئًا يُذكر. وفي المدينة آخى النبي صلى الله عليه وسلم بينهم وبين أهلها. فآخى بين عبد الرحمن بن عوف وسعد بن الربيع، وكان من أغنياء الأنصار."
+ },
+ {
+  "id": "ilm-market-2",
+  "language": "en",
+  "text": "Sa‘d offered to share his wealth with him. Abd al-Rahman prayed for blessing for him and his family, and asked to be shown the market. He traded, and came back with what he had earned."
+ },
+ {
+  "id": "ilm-market-2",
+  "language": "ar",
+  "text": "عرض سعد عليه أن يقاسمه ماله. فدعا له عبد الرحمن بالبركة في أهله وماله، وطلب أن يدلّوه على السوق. فتاجر وعاد بما كسب."
+ },
+ {
+  "id": "ilm-timeline-0",
+  "language": "en",
+  "text": "The Seerah shelf collapsed! Four great volumes are on the floor. A library can survive dust, but not the wrong order."
+ },
+ {
+  "id": "ilm-timeline-0",
+  "language": "ar",
+  "text": "سقط رفّ السيرة! أربعة مجلدات كبيرة على الأرض. تحتمل المكتبة الغبار، لكنها لا تحتمل الترتيب الخاطئ."
+ },
+ {
+  "id": "ilm-scholars-0",
+  "language": "en",
+  "text": "I am laying tiles in this corridor, one panel for each scholar. The labels fell off, and the tiles are turned the wrong way. Help me, and watch your step!"
+ },
+ {
+  "id": "ilm-scholars-0",
+  "language": "ar",
+  "text": "أبلّط هذا الممر، ولكل عالم لوحة. سقطت البطاقات، واستدارت القطع في غير اتجاهها. ساعدني، وانتبه لخطواتك!"
+ },
+ {
+  "id": "ilm-scholars-2",
+  "language": "en",
+  "text": "Ibn al-Haytham explained that we see because light reaches our eyes. Now the last panel: point all four arrows at the centre, so the light meets in the middle."
+ },
+ {
+  "id": "ilm-scholars-2",
+  "language": "ar",
+  "text": "بيّن ابن الهيثم أننا نبصر لأن الضوء يصل إلى أعيننا. والآن اللوحة الأخيرة: وجّه الأسهم الأربعة نحو الوسط ليلتقي الضوء فيه."
+ },
+ {
+  "id": "ard-channel-0",
+  "language": "en",
+  "text": "Three gardens drink from this channel. Ours is the last one. This week the water reached us as a thread, and then it stopped."
+ },
+ {
+  "id": "ard-channel-0",
+  "language": "ar",
+  "text": "تشرب من هذه الساقية ثلاثة بساتين، وبستاننا آخرها. وصلنا الماء هذا الأسبوع خيطًا رفيعًا ثم انقطع."
+ },
+ {
+  "id": "ard-channel-1",
+  "language": "en",
+  "text": "I walked upstream. The first gardener was filling a second pond, just in case. He was not a bad man. He simply could not see our dry trees from there."
+ },
+ {
+  "id": "ard-channel-1",
+  "language": "ar",
+  "text": "مشيت نحو المنبع، فوجدت صاحب البستان الأول يملأ بركة ثانية احتياطًا. ليس رجلًا سيئًا، لكنه لا يرى أشجارنا العطشى من مكانه."
+ },
+ {
+  "id": "ard-channel-3",
+  "language": "en",
+  "text": "We painted the hours on a stone where everyone can read them. The first gardener painted his own line. Yesterday he closed his gate early and called down to us, Is it there yet?"
+ },
+ {
+  "id": "ard-channel-3",
+  "language": "ar",
+  "text": "كتبنا الساعات على حجر يقرؤه الجميع، وكتب الجار الأول سطره بنفسه. وأمس أغلق بوابته مبكرًا ونادى: هل وصلكم الماء؟."
+ },
+ {
+  "id": "ard-well-0",
+  "language": "en",
+  "text": "Shh. Do you see her, behind the bucket? She comes at noon, when the stones are hot. She cannot reach the water, and people think she is a nuisance."
+ },
+ {
+  "id": "ard-well-0",
+  "language": "ar",
+  "text": "اخفض صوتك. هل تراها خلف الدلو؟ تأتي عند الظهر حين تسخن الحجارة. لا تستطيع الوصول إلى الماء، ويظنها الناس مزعجة."
+ },
+ {
+  "id": "ard-well-1",
+  "language": "en",
+  "text": "My grandfather told me about a man who found a dog so thirsty that it was eating damp earth. The man climbed down into a well, filled his shoe with water, and carried it up for the dog."
+ },
+ {
+  "id": "ard-well-1",
+  "language": "ar",
+  "text": "حدّثني جدي عن رجل وجد كلبًا يأكل الثرى من شدة العطش. فنزل الرجل إلى بئر وملأ خفّه بالماء وحمله إلى الكلب."
+ },
+ {
+  "id": "ard-well-2",
+  "language": "en",
+  "text": "So I made this: an old dish, a flat stone and some shade. She waits until I step back. That is all right. I did not do it so that she would like me."
+ },
+ {
+  "id": "ard-well-2",
+  "language": "ar",
+  "text": "لذلك صنعت هذا: طبق قديم وحجر مسطح وقليل من الظل. تنتظر حتى أبتعد، ولا بأس. لم أفعل ذلك لكي تحبني."
+ },
+ {
+  "id": "ard-measure-0",
+  "language": "en",
+  "text": "Look at this little clay cup. Hold it in two hands. Now guess how many of these you use to wash your face at an open tap."
+ },
+ {
+  "id": "ard-measure-0",
+  "language": "ar",
+  "text": "انظر إلى هذا الكوب الطيني الصغير، وأمسكه بيديك. والآن خمّن كم مرة تملؤه حين تغسل وجهك والصنبور مفتوح."
+ },
+ {
+  "id": "ard-pipes-0",
+  "language": "en",
+  "text": "The spring is full, but the village basin is dry. The clay pipes shifted in the last storm. Nine sections. If we turn them the right way, the water will do the rest."
+ },
+ {
+  "id": "ard-pipes-0",
+  "language": "ar",
+  "text": "النبع ممتلئ لكن حوض القرية جاف. تحرّكت الأنابيب الفخارية في العاصفة الأخيرة. تسع قطع، وإذا أدرناها في الاتجاه الصحيح تكفّل الماء بالباقي."
+ },
+ {
+  "id": "ard-pipes-2",
+  "language": "en",
+  "text": "Listen! It is running. Now we have 10 full jars before the basin fills, and three homes that cannot wait."
+ },
+ {
+  "id": "ard-pipes-2",
+  "language": "ar",
+  "text": "اسمع! الماء يجري. لدينا الآن 10 جرار ممتلئة قبل أن يمتلئ الحوض، وثلاثة بيوت لا تستطيع الانتظار."
+ },
+ {
+  "id": "ard-rain-0",
+  "language": "en",
+  "text": "Clouds are sitting on the hills. Last year the water reached the second step. This year we have an afternoon to get ready, and every house can help."
+ },
+ {
+  "id": "ard-rain-0",
+  "language": "ar",
+  "text": "الغيوم على التلال. في العام الماضي وصل الماء إلى الدرجة الثانية. أما هذا العام فأمامنا بعد الظهر لنستعد، وكل بيت يستطيع المساعدة."
+ },
+ {
+  "id": "ard-rain-3",
+  "language": "en",
+  "text": "The rain came in the night, and nobody was alone. In a real flood, always follow your local authority and stay out of moving water."
+ },
+ {
+  "id": "ard-rain-3",
+  "language": "ar",
+  "text": "نزل المطر ليلًا ولم يكن أحد وحده. وفي الفيضان الحقيقي اتبع دائمًا توجيهات الجهات المحلية وابتعد عن المياه الجارية."
+ }
+]

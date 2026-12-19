@@ -497,7 +497,7 @@ function impactVerifiedView(week){
  const sub=impactSubmission(week),sure=sub&&impactVerification(sub.id);
  if(!sure)return '<p>'+(impactCanReach(4,week)
   ?dT('Your report is with the organiser. The sponsor’s pledge unlocks only after they confirm the activity.','تقريركم لدى الجهة المنظمة. لا يُفتح تعهّد الراعي إلا بعد تأكيدها للنشاط.')
-  :dT('A mosque or university organiser confirms your activity here, after your Circle sends its report.','هنا تؤكد جهة منظمة من مسجد أو جامعة نشاطكم بعد أن ترسل حلقتكم التقرير.'))+'</p>'+iactions(ibtn('sessionOpen',dT('Switch user','بدّل المستخدم'),'ghost','profile'))+inote(dT('In this demo, sign in as an organiser who is not in your Circle.','في هذه النسخة التجريبية، سجّل الدخول بصفة جهة منظمة ليست من حلقتكم.'));
+  :dT('A mosque or university organiser confirms your activity here, after your Circle sends its report.','هنا تؤكد جهة منظمة من مسجد أو جامعة نشاطكم بعد أن ترسل حلقتكم التقرير.'))+'</p>'+(showcaseMode?iactions(ibtn('sessionOpen',dT('Switch user','بدّل المستخدم'),'ghost','profile'))+inote(dT('In this demo, sign in as an organiser who is not in your Circle.','في هذه النسخة التجريبية، سجّل الدخول بصفة جهة منظمة ليست من حلقتكم.')):'');
  const entries=impactDb().ledger.filter(e=>e.record===sub.id);
  return '<div class="impact-pills">'+dashPill(dT('Verified','موثّق'),'shield','teal')+dashPill(dashNum(sure.at.slice(0,10)),'clock','gold')+'</div><p>'+dT('Confirmed by ','أكّدته ')+impactEsc(impactNamed(impactOrganisers,sure.by))+'</p>'+impactReportView(sub)+entries.map(impactUnlockLine).join('')+
   (entries.length?'':inote(dT('Your impact is documented. No sponsor budget was available for it.','أثركم موثّق، ولم تكن هناك ميزانية متاحة من راعٍ لدعمه.')));

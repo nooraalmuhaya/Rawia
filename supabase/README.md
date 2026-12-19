@@ -4,7 +4,9 @@ The game works without this. Online Circles appear once a Supabase project is co
 
 1. Create a project at supabase.com.
 2. In **Authentication > Sign In / Providers**, turn on **Allow anonymous sign-ins**.
-3. In the **SQL Editor**, run `migrations/20261217000000_online_circles.sql` once.
+3. In the **SQL Editor**, run `migrations/20261217000000_online_circles.sql` once,
+   then `migrations/20261219000000_world_presence.sql` once. The second one lets Circle
+   members see each other walk in the shared Al-Jar world.
    (`impact.sql` is separate and optional. It is not needed for Circles.)
 4. In **Realtime > Settings**, turn off **Allow public access**. The game only uses private channels.
 5. Copy `.env.example` to `.env` and fill in the project URL and the **publishable** key.

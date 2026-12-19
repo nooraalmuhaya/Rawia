@@ -111,17 +111,28 @@ const pairs=[];const walk=x=>{if(Array.isArray(x)&&x.length===2&&x.every(v=>type
 [tales,worlds,taleKinds,taleCast,impactProjects,harvestSteps,avatars,dashBadges,dashNav,impactChain,demoNames].forEach(walk);
 assert(pairs.length>400);
 for(const [en,ar] of pairs){assert(en.trim()&&ar.trim());assert(/[\\u0600-\\u06ff]/.test(ar),en);assert(!/[\\u0600-\\u06ff]/.test(en.replaceAll('ﷺ','')),en)}
-assert.equal(tales.length,13);assert.equal(new Set(tales.map(x=>x.id)).size,13);
-for(const w of worlds)for(const k of taleKinds)assert(tales.some(x=>x.world===w.id&&x.type===k.id),w.id+' '+k.id);
-const letters=[0,0,0];
-for(const tale of tales){
- const asks=tale.steps.filter(s=>s.kind==='ask');
- assert.equal(asks.length,tale.type==='interactive'?0:4,tale.id);
- if(asks.length)assert(tale.source,tale.id);
- for(const q of asks){assert.equal(q.options.length,3);letters[q.answer]++}
- for(const s of tale.steps){if(s.kind==='say')assert(taleCast[s.who]);if(s.kind==='go')assert(talePlaces[s.place]);if(s.kind==='collect')assert.equal(s.places.length,s.items.length)}
-}
-assert(letters.every(n=>n>=10),'answers are spread over A, B and C: '+letters);
+ assert.equal(tales.length,19);assert.equal(new Set(tales.map(x=>x.id)).size,19);
+ for(const w of worlds)for(const k of taleKinds)assert(tales.some(x=>x.world===w.id&&x.type===k.id),w.id+' '+k.id);
+ const letters=[0,0,0,0];
+ for(const tale of tales){
+  const asks=tale.steps.filter(s=>s.kind==='ask');
+  if(tale.type==='interactive')assert.equal(asks.length,0,tale.id);
+  else assert(asks.length>=4,tale.id);
+  if(asks.length)assert(tale.source,tale.id);
+  for(const q of asks){
+   assert(q.level&&q.format,tale.id+' ask metadata');
+   if(q.open)assert.equal(q.options.length,0,tale.id+' open ask');
+   else{assert(q.options.length>=2&&q.options.length<=4,tale.id+' options');assert(q.answer>=0&&q.answer<q.options.length,tale.id+' answer');letters[q.answer]++}
+  }
+  for(const s of tale.steps){if(s.kind==='say')assert(taleCast[s.who]);if(s.kind==='go')assert(talePlaces[s.place]);if(s.kind==='collect')assert.equal(s.places.length,s.items.length)}
+ }
+ assert(letters.every(n=>n>=10),'answers are spread over A, B, C and D: '+letters);
+ for(const id of ['jar-grocery-bag','jar-garden-for-all','jar-new-neighbour','jar-water-running','jar-helping-hands','jar-lost-puppy']){
+  const asks=taleById(id).steps.filter(s=>s.kind==='ask');
+  assert(asks.filter(q=>q.open).length>=2,id+' has open reflection');
+  assert.equal(new Set(asks.map(q=>q.level)).size,3,id+' levels');
+  assert(new Set(asks.map(q=>q.format)).size>=4,id+' formats');
+ }
 function solveTask(){
  const j=challenge,pick=i=>action('pick'+i);assert(j.tale);
  const health=state.health;$('quantity').value='';action('check');assert.equal(screen,'bank');assert.equal(state.health,health,'stories cost no hearts');clean();
@@ -145,7 +156,9 @@ for(const lang of [0,1])for(const stage of [0,4,9,24]){
    assert.equal(JSON.parse(stored[profilesKey]).profiles[journey.active].tales[tale.id].i,taleRun().i,'saved at every step');
    if(taleWalking()){assert.equal(screen,'play');assert(ui.innerHTML.includes('id="marker"'));action('travel');for(let n=0;n<1600&&screen==='play'&&taleStep()?.kind===kind&&world.state.path.length;n++)world.tick(16);assert(world.state.p[1]>0)}
    else if(kind==='task'){assert.equal(screen,'bank');solveTask()}
-   else if(kind==='ask'){assert.equal(screen,'tale');const s=taleStep();action('taleNext');assert.equal(taleStep(),s,'an answer is needed');action('taleAnswer'+s.answer);action('taleAnswer'+(s.answer+1)%3);assert.equal(taleRun().picked,s.answer);clean();action('taleNext')}
+   else if(kind==='ask'){assert.equal(screen,'tale');const s=taleStep();
+    if(s.open){$('taleOpen').value='';action('taleOpenSubmit');assert.equal(taleRun().picked,-1,'an empty open answer is not accepted');$('taleOpen').value='My thoughtful answer, with a reason.';action('taleOpenSubmit');assert.equal(taleRun().picked,0);clean();action('taleNext')}
+    else{action('taleNext');assert.equal(taleStep(),s,'an answer is needed');action('taleAnswer'+s.answer);action('taleAnswer'+((s.answer+1)%s.options.length));assert.equal(taleRun().picked,s.answer);clean();action('taleNext')}}
    else action('taleNext');
   }
   assert(guard<60,tale.id);assert.equal(screen,'tale');clean();assert(taleDone(p,tale.id));
@@ -250,20 +263,29 @@ run(`
 run(`
  const p=join('','Learner');p.unlockedWorlds=['jar','ilm','ard'];p.stage=12;p.intros={ilm:true,jar:true,ard:true};
  const withAsks=tales.filter(t=>t.steps.some(s=>s.kind==='ask'));
- assert.equal(withAsks.length,9);assert(withAsks.every(t=>taleContexts[t.id]),'every knowledge mission has context');
- for(const lang of [0,1]){
-  state.lang=lang;
-  for(const t of withAsks)for(const s of t.steps.filter(x=>x.kind==='ask')){
-   const shown=taleSafeText(s.question)+' '+s.options.map(taleSafeText).join(' ')+' '+taleSafeText(s.why);
-   assert(!/(?:Sahih|Bukhari|Muslim\s*\d|Quran\s*\d|صحيح\s+(?:البخاري|مسلم)|البخاري|مسلم\s*[\d٠-٩]|الآية\s*[\d٠-٩])/.test(shown),'visible ask text must not show a bare reference: '+shown);
-  }
+ assert.equal(withAsks.length,15);assert(withAsks.every(t=>taleContexts[t.id]),'every knowledge mission has context');
+ state.lang=0;assert.equal(taleSafeText(bi('Sahih al-Bukhari 6014','صحيح البخاري 6014')),'Sahih al-Bukhari 6014','references are shown, not stripped');
+ state.lang=1;assert.equal(taleSafeText(bi('Sahih al-Bukhari 6014','صحيح البخاري 6014')),'صحيح البخاري 6014','Arabic references are shown');state.lang=0;
+ const refAsk=tales.flatMap(t=>t.steps).filter(s=>s.kind==='ask'&&s.ref);
+ const refs=refAsk.map(s=>tr(s.ref)).join(' | ');
+ for(const needle of ['Sahih al-Bukhari 6014','Sahih Muslim 2624','Sahih al-Bukhari 6018','Sahih Muslim 47','Qur’an 4:36','Sahih al-Bukhari 2320','Sahih Muslim 1553','Sahih al-Bukhari 2363'])assert(refs.includes(needle),'exact reference '+needle);
+ const quotes=refAsk.map(s=>s.quote||'').join(' ');
+ for(const needle of ['مَا زَالَ جِبْرِيلُ','فَلَا يُؤْذِ جَارَهُ','وَالْجَارِ ذِي الْقُرْبَىٰ','فِي كُلِّ كَبِدٍ رَطْبَةٍ أَجْرٌ'])assert(quotes.includes(needle),'quoted text '+needle);
+ for(const t of withAsks)for(const s of t.steps.filter(x=>x.kind==='ask')){
+  assert(s.why&&s.why[0]&&s.why[1],t.id+' explanation');
  }
  state.lang=0;
  const tale=taleById('ilm-page'),askIndex=tale.steps.findIndex(s=>s.kind==='ask');
  state.tales[tale.id]={i:askIndex,found:[],right:0,picked:-1,done:''};state.tale=tale.id;show('tale');
  assert(ui.innerHTML.includes('tale-context'));assert(ui.innerHTML.includes(tr(taleContexts[tale.id])));
- assert(!/Sahih al-Bukhari|Sahih Muslim|Quran 49:6/.test(ui.innerHTML.split('tale-question')[0]),'context shows no bare references');
+ assert(ui.innerHTML.includes('tale-badges'));
  clean();
+ const garden=taleById('jar-garden-for-all'),qIndex=garden.steps.findIndex(s=>s.kind==='ask'&&s.ref),q=garden.steps[qIndex];
+ state.tales[garden.id]={i:qIndex,found:[],right:0,picked:-1,done:''};state.tale=garden.id;show('tale');
+ assert(!ui.innerHTML.includes('tale-quote'),'the quoted text appears with the answer');
+ action('taleAnswer'+q.answer);assert(ui.innerHTML.includes(escapeText(q.ref[0]))&&ui.innerHTML.includes('tale-ref'));
+ assert(ui.innerHTML.includes('tale-quote')&&ui.innerHTML.includes(escapeText(q.quote.slice(0,12))));
+ clean();state.tale='';
  state.stage=4;show('finish');assert(ui.innerHTML.includes('finish-chapter'));assert(ui.innerHTML.includes(tr(mainJobs[1].title)));clean();
 `);
 run(`
@@ -291,4 +313,4 @@ for(const file of ['circle','missions','dashboard','demo','game','neighbourhood'
 }
 // Nothing in the game says that simulated money came from the player.
 for(const file of ['dashboard','demo','circle','tales'])assert(!/real money|you donated|your donation\b/i.test(read(file).replace(/^\s*\/\/.*$/gm,'')),file);
-console.log('Circles of 1 to 5, carry-over, ties, 48 hours, votes, names, 13 missions (EN + AR), save and resume, old saves and the demo route passed.');
+console.log('Circles of 1 to 5, carry-over, ties, 48 hours, votes, names, 19 missions (EN + AR), save and resume, old saves and the demo route passed.');

@@ -130,6 +130,7 @@ function journalLine(e){
  const job=bank[e.id]||bookJobs.find(j=>j.id===e.id),tale=taleById(e.id);
  const code='<bdi>'+escapeText(String(e.id))+'</bdi>';
  return ({
+  world:()=>({icon:'pin',what:dT('New world opened','فُتح عالم جديد'),title:worldById(e.id)?tr(worldById(e.id).name):code}),
   mission:()=>({icon:'check',what:dT('Mission complete','اكتملت مهمة'),title:job?tr(job.title):code}),
   tale:()=>({icon:'book',what:tale?tr(taleKind(tale).label)+' · '+tr(worldById(tale.world).name):'',title:tale?tr(tale.title):code}),
   weekly:()=>({icon:'basket',what:dT('Circle mission','مهمة الحلقة'),title:dT('Pantry delivery','توصيلة المخزن')}),

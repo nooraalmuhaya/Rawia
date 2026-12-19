@@ -23,7 +23,7 @@ try{
   const engine=await page.locator('#world').getAttribute('data-renderer');
   if(process.env.GAME_URL)assert.equal(engine,'phaser');
   await page.screenshot({path:'test-results/play'+width+'.png'});
-  for(const tab of ['atlasMap','bag','missions','log','team']){
+  for(const tab of ['bag','missions','log','team']){
    await act(tab);await page.locator('.panel').waitFor();await act('play');
   }
   await act('travel');await page.locator('.dialog .speech').waitFor();

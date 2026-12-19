@@ -24,6 +24,10 @@ try{
   const shot=async name=>{await fits(name);await page.screenshot({path:'test-results/j-'+name+'-'+tag+'.png'})};
   const full=async name=>{await fits(name);const h=await page.evaluate(()=>ui.scrollHeight);await page.setViewportSize({width,height:Math.max(height,h+40)});await page.waitForTimeout(250);await page.screenshot({path:'test-results/j-'+name+'-'+tag+'.png'});await page.setViewportSize({width,height})};
   await page.goto(url);if(!lang)await act('language');
+  await act('help');await page.locator('.help-panel').waitFor();await shot('help1');
+  await act('helpNext');await shot('help2');await act('helpNext');await shot('help3');
+  await act('helpPrev');assert(await page.locator('.help-dots button.on').count());await act('helpNext');await act('helpNext');await shot('help4');await act('helpNext');await shot('help5');
+  await act('helpClose');await page.locator('.menu').waitFor();
   await act('mode');await act('solo');await act('hero1');await page.fill('#heroName',lang?'نور الهدى':'Noor');await shot('choose');await act('heroGo');
   await page.locator('.world-intro-panel').waitFor();await shot('world-intro');await act('worldIntroGo');
   await page.locator('#marker').waitFor();

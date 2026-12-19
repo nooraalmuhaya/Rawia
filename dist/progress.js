@@ -5,6 +5,9 @@ const demoMode=typeof location!=='undefined'&&/[#?&]demo\b/.test(location.hash+l
 // "Load demo" (showcase.js) also has its own saves. The flag is read once, when the page opens.
 const showcaseFlag='rawiya.showcase.v1';
 const showcaseMode=!demoMode&&(()=>{try{return JSON.parse(localStorage.getItem(showcaseFlag))?.showcase===true}catch{return false}})();
+const uiLangKey='rawiya.lang.v1';
+const savedUiLang=()=>{try{return typeof localStorage!=='undefined'&&localStorage.getItem(uiLangKey)==='0'?0:1}catch{return 1}};
+const saveUiLang=lang=>{try{if(typeof localStorage!=='undefined')localStorage.setItem(uiLangKey,String(lang))}catch{}};
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 // Turns on once saved journeys are loaded. Until then nothing is credited to a Circle.
 let journeyLive=false,harvestNews=false;

@@ -5,7 +5,7 @@ const names=['elder','market','door','bridge','elder','market','lamp','arch'];
 const goals=['meet','collect','repair','cross','returnHome','keyGoal','lightGoal','archGoal'];
 let storage=true;
 const journey=loadJourney();
-let state=journey.profiles[journey.active]||player(null,1,true);
+let state=journey.profiles[journey.active]||player(null,savedUiLang(),true);
 let screen='home',turns=[],world,context,timer,locked=false;
 const t=(name,n=12)=>westernDigits(STORY[name][state.lang]).replace('%d',n);
 // The puzzle to open next when it belongs to a story or the Book of Ihsan.
@@ -79,7 +79,7 @@ function title(){
 }
 const panel=(heading,body,close='back',extra='')=>'<section class="panel '+extra+'">'+(close?tool(close,'close','close'):'')+'<h2>'+heading+'</h2>'+body+'</section>';
 
-const tabs=['atlasMap','missions','team','bag','log'];
+const tabs=['missions','team','bag','log'];
 function dock(){
   return '<nav class="dock">'+tabs.map(id=>'<button data-act="'+id+'">'+icon(id)+'<span>'+t(id)+'</span>'+((id==='missions'&&state.stage<endStage)||(id==='team'&&circleAlerts().length)?'<b aria-hidden="true">!</b>':'')+'</button>').join('')+'</nav>';
 }
@@ -108,6 +108,7 @@ function show(next,reset=false){
     (next==='brief'&&Boolean(world)&&brief?.type==='side')||
     (['guide','settings'].includes(next)&&guideFrom==='play')||
     (next==='tale'&&Boolean(world)&&activeTale()?.world==='jar');
+  if(prev==='play'&&!scene&&typeof worldNetLeave==='function')worldNetLeave();
   canvas.hidden=!scene;$('dusk').hidden=scene;
   canvas.setAttribute('aria-label',t('district'));ui.className=(['dashboard','demo'].includes(next)?'dashScreen':next)+(talk?' talking':'');toolbar();
   game.dataset.talking=talk?'1':'';soundScene(next==='play'||Boolean(talk&&scene));
@@ -133,9 +134,9 @@ function show(next,reset=false){
     html='<section class="menu">'+title()+'<div class="actions">'+(sessionStaff()?btn('sponsorOpen','myConsole','gold',sessionUser().role==='sponsor'?'star':'team')+'<p class="menu-where">'+escapeText(tr(sessionUser().name))+' · '+tr(sessionRole(sessionUser()).label)+'</p>':
       (state.hero===null?'':btn('begin','resumeJourney','gold','play')+'<p class="menu-where">'+escapeText(playerName(state))+' · '+dashNext().place+'</p>')+
       (state.hero===null?'':btn('dashboard','dashboard','','star'))+
-      btn('mode','fresh',state.hero===null?'gold':'','play')+(journey.profiles.length>1?btn('profiles','switchUser','','team'):''))+btn('settings','settings','plain','gear')+btn('help','help','plain','book')+btn('sessionOpen','signIn','plain','team')+'</div></section>'+demoBanner();
+      btn('mode','fresh',state.hero===null?'gold':'','play')+(journey.profiles.length>1?btn('profiles','switchUser','','team'):''))+btn('settings','settings','plain','gear')+btn('help','help','plain','book')+(showcaseMode||demoMode||sessionStaff()?btn('sessionOpen','signIn','plain','team'):'')+'</div></section>'+demoBanner();
   }else if(next==='help'){
-    html=panel(t('help'),[['move','explore'],['act','tap'],['solve','hint']].map(([a,b])=>'<h3>'+t(a)+'</h3><p>'+t(b)+'</p>').join('')+btn('back','back','gold','close'));
+    html=helpPage();
   }else if(next==='choose'||next==='change'){
     const who=draft||{hero:0,name:''};
     html=panel(t('choose'),avatarPicker(who.hero??0,'hero')+'<label class="entry">'+dT('Display name','الاسم الظاهر')+'<input id="heroName" maxlength="22" dir="auto" autocomplete="off" placeholder="'+dT('Type a name','اكتب اسمًا')+'" value="'+impactEsc(who.name||'')+'"></label><p role="alert" id="problem"></p>'+btn('heroGo',next==='choose'?'start':'saveHero','gold','play'),'back','who-panel');
@@ -151,6 +152,7 @@ function show(next,reset=false){
     if(hasGoal&&!searching())html+='<button id="marker" data-act="travel" aria-label="'+objective()+'" title="'+objective()+'"><span>!</span></button>';
     html+='<button id="prompt" type="button" hidden data-act="travel"></button>'+dock();prompting='';
     world.start(viewStage(),state.hero,reset,false);
+    if(typeof worldNetJoin==='function')worldNetJoin('jar');
   }else if(tabs.includes(next)){
     html=info(next);
   }else if(next==='bank'){
@@ -247,7 +249,7 @@ function action(act){
   }
   if(act==='travel'){world.travel();return}
   tone(392);
-  if(act==='language'){if(['choose','change'].includes(screen))heroDraft();state.lang=1-state.lang;save();show(screen)}
+  if(act==='language'){if(['choose','change'].includes(screen))heroDraft();state.lang=1-state.lang;if(state.hero===null)saveUiLang(state.lang);save();show(screen)}
   else if(act==='begin'){if(state.hero===null)show('mode');else if(activeTale())openTale();else if(!worldSeen('jar'))showWorldIntro('jar',{returnTo:'home'});else enter()}
   else if(act==='hero0'||act==='hero1'){
     // Choosing a picture never changes the name that was typed.
@@ -314,7 +316,8 @@ for(const p of journey.profiles){defaults(p);clearFinishedTale(p)}
 }
 showcaseStart();
 restoreSide();
-show(demoMode?'demo':showcaseMode&&!sessionUser()?'login':'home');
+if(!demoMode&&typeof location!=='undefined'&&/[#&]session\b/.test(location.hash+location.search)){location.hash='';show('login');ui.scrollTop=0}
+else show(demoMode?'demo':showcaseMode&&!sessionUser()?'login':'home');
 onlineRefresh();
 
 // A move toggles the selected lamp and its orthogonal neighbours.

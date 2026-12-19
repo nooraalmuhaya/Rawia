@@ -14,7 +14,21 @@ Object.assign(STORY,{
  questSide:bi('Side quests','المهام الجانبية'),
  questCurrent:bi('Current','الحالية'),
  questChapter:bi('Chapter','الفصل'),
- questStory:bi('Story mission','مهمة قصة')
+ questStory:bi('Story mission','مهمة قصة'),
+ askLevels:{
+  explorer:bi('Explorer','مستكشف'),thinker:bi('Thinker','مفكّر'),changemaker:bi('Changemaker','صانع أثر')
+ },
+ askFormats:{
+  'multiple-choice':bi('Choose','اختر'),hadith:bi('Hadith','حديث'),quran:bi('Qur’an','قرآن'),
+  reflection:bi('Reflection','تأمّل'),scenario:bi('Real life','موقف حياتي'),
+  creative:bi('Create','ابتكر'),decision:bi('Decision','قرار')
+ },
+ askOpenPlaceholder:bi('Write your own answer in a sentence or two…','اكتب جوابك بأسلوبك في سطر أو سطرين…'),
+ askOpenLabel:bi('Your answer','جوابك'),
+ askOpenButton:bi('Share my answer','شارك جوابي'),
+ askOpenShort:bi('Write a short answer first.','اكتب جوابًا قصيرًا أولًا.'),
+ askOpenLead:bi('There is no single wording here. A thoughtful answer is welcome.','لا توجد صيغة واحدة هنا. الجواب المتأمّل مرحّب به.'),
+ askReference:bi('Reference','المرجع')
 });
 const worldArt={jar:'art/world-jar.png',ilm:'art/world-ilm.png',ard:'art/world-ard.png'};
 const worldById=id=>worlds.find(w=>w.id===id)||worlds[0];
@@ -71,6 +85,12 @@ const taleContexts={
  'jar-hammer':bi('A disagreement can be answered with words or force. The story asks what strength is for, and how anger changes when we pause.','يمكن الرد على الخلاف بالكلام أو بالقوة. تسأل القصة عمّا تُستخدم له القوة، وكيف يتغيّر الغضب حين نتأنّى.'),
  'jar-small-acts':bi('Small daily choices, like a smile, removing harm or speaking kindly, shape a neighbourhood. Consider how a small act can still count.','الاختيارات اليومية الصغيرة، مثل الابتسامة وإماطة الأذى والكلام الطيب، تصنع الحيّ. فكّر كيف يُحسب الفعل الصغير.'),
  'jar-letters':bi('Keeping a trust means returning what belongs to others and handling it carefully until it reaches them.','أداء الأمانة يعني إعادة ما يملكه الآخرون والتعامل معه بعناية حتى يصل إليهم.'),
+ 'jar-grocery-bag':bi('A bag of groceries left at the wrong door is a trust. The story asks how honesty and small clues help return what was lost.','حقيبة بقالة تُركت عند الباب الخطأ أمانة. تسأل القصة كيف تساعد الأمانة والأدلة الصغيرة في إعادة ما ضاع.'),
+ 'jar-garden-for-all':bi('A shared garden must make room for children, older neighbours and plants. The story explores fair use, planting and caring for creation.','الحديقة المشتركة يجب أن تتيح مكانًا للأطفال وكبار الجيران والنباتات. تستكشف القصة الاستعمال العادل والغرس والعناية بالخلق.'),
+ 'jar-new-neighbour':bi('A new family can feel lonely behind a closed door. The story asks what neighbourly faith looks like when we welcome a newcomer with respect.','قد تشعر عائلة جديدة بالوحدة خلف باب مغلق. تسأل القصة كيف يظهر إيمان الجار حين نرحّب بالقادم الجديد باحترام.'),
+ 'jar-water-running':bi('A forgotten tap and an old washer waste water drop by drop. The story connects small daily habits with sharing water fairly.','صنبور منسيّ وحلقة قديمة يهددان الماء قطرةً قطرة. تربط القصة العادات اليومية الصغيرة بتقاسم الماء بعدل.'),
+ 'jar-helping-hands':bi('After a storm, neighbours help in different ways. The story asks how tasks can fit each person’s ability while keeping everyone’s dignity.','بعد العاصفة يساعد الجيران بطرق مختلفة. تسأل القصة كيف تناسب المهام قدرات كل شخص مع حفظ كرامة الجميع.'),
+ 'jar-lost-puppy':bi('A frightened puppy near the canal needs calm, clean water and a safe return home. The story explores mercy to animals and careful community action.','جرو خائف قرب القناة يحتاج هدوءًا وماءً نظيفًا وعودة آمنة إلى بيته. تستكشف القصة الرحمة بالحيوان والعمل المجتمعي المتأنّي.'),
  'ilm-page':bi('News spreads quickly. Before repeating a report, a careful person asks who said it and what evidence there is.','تنتشر الأخبار بسرعة. قبل نقل الخبر يسأل المتأنّي: من قاله؟ وما الدليل عليه؟'),
  'ilm-market':bi('A newcomer needs help without losing dignity. The example joins generosity with the freedom to work and contribute.','يحتاج القادم الجديد إلى عون يحفظ كرامته. يجمع المثال بين الكرم وحرية العمل والمشاركة.'),
  'ilm-timeline':bi('Putting events in order helps us see how patience and migration led to change. Historians compare sources instead of guessing.','ترتيب الأحداث يعيننا على رؤية كيف أدّى الصبر والهجرة إلى التغيير. يقارن المؤرخون المصادر بدل التخمين.'),
@@ -154,7 +174,7 @@ function openTale(){
 }
 function taleForward(){
  const run=taleRun();
- run.i++;run.found=[];run.picked=-1;
+ run.i++;run.found=[];run.picked=-1;run.response='';
  if(run.i>=activeTale().steps.length)finishTale();
  save();openTale();
 }
@@ -192,7 +212,7 @@ function nextTales(p=state){
  const last=tales.findLast(x=>taleDone(p,x.id))?.type;
  return open.sort((a,b)=>(p.tales[b.id]?1:0)-(p.tales[a.id]?1:0)||(a.type===last)-(b.type===last));
 }
-const taleReview=tale=>tale.source?dashPill(dT('Teaching summary · not a direct quotation','ملخّص تعليمي · بلا اقتباس مباشر'),'book','teal')+dashPill(dT('Source references hidden pending verification','المراجع مخفية لحين التحقق'),'clock','coral'):dashPill(dT('Fictional story','قصة خيالية'),'book','teal');
+const taleReview=tale=>tale.source?dashPill(dT('Sources: ','المراجع: ')+tr(tale.source),'book','teal'):dashPill(dT('Fictional story','قصة خيالية'),'book','teal');
 
 let introWorld='jar',introTale='',introReturn='home';
 const worldSeen=(id,p=state)=>Boolean(p?.intros?.[id]);
@@ -259,26 +279,17 @@ function questAction(act){
  return false;
 }
 const questCta=(item=currentQuest())=>item?labelButton('questNext',dT('Next main quest: ','المهمة الرئيسية التالية: ')+questName(item),'gold','play'):'';
-function taleSafeText(value){
- return tr(value)
-  .replace(/Sahih al-Bukhari\s+\d[\d,\s–-]*/gi,'this mission’s teaching')
-  .replace(/Sahih Muslim\s+\d[\d,\s–-]*/gi,'this mission’s teaching')
-  .replace(/Quran\s+\d+:\d+/gi,'the verse mentioned in this mission')
-  .replace(/the hadith in this mission’s teaching/gi,'this mission’s teaching')
-  .replace(/The same hadith/gi,'This mission’s teaching')
-  .replace(/The hadith/g,'This mission’s teaching')
-  .replace(/the hadith/gi,'this mission’s teaching')
-  .replace(/The verse/g,'This mission’s teaching')
-  .replace(/\bthe verse\b/gi,'this mission’s teaching')
-  .replace(/(?:حديث\s+)?صحيح البخاري\s*\d[\d،,\s–-]*/g,'تعليم هذه المهمة')
-  .replace(/صحيح مسلم\s*\d[\d،,\s–-]*/g,'تعليم هذه المهمة')
-  .replace(/الآية\s+\d+\s+من\s+سورة\s+[^\s،,.؟?]+/g,'النص المذكور في هذه المهمة')
-  .replace(/الحديث نفسه/g,'تعليم هذه المهمة')
-  .replace(/الآية/g,'هذه المهمة')
-  .replace(/^this mission’s teaching/,'This mission’s teaching');
-}
+function taleSafeText(value){return tr(value)}
 
-function taleLetter(i){return state.lang?['أ','ب','ج'][i]:'ABC'[i]}
+const taleAskBadges=step=>{
+ const level=STORY.askLevels[step.level||'explorer'],format=STORY.askFormats[step.format||(step.open?'reflection':'multiple-choice')];
+ const tier=step.level||'explorer';
+ return '<div class="tale-badges">'+dashPill(tr(level),tier==='changemaker'?'spark':tier==='thinker'?'book':'leaf',tier==='changemaker'?'coral':tier==='thinker'?'teal':'gold')+dashPill(tr(format),step.format==='quran'||step.format==='hadith'?'book':step.format==='creative'?'spark':step.format==='decision'||step.format==='scenario'?'compass':'heart','')+'</div>';
+};
+const taleQuote=step=>step.quote?'<blockquote class="tale-quote" dir="rtl" lang="ar">'+escapeText(step.quote)+'</blockquote>':'';
+const taleRef=step=>step.ref?'<p class="tale-ref"><b>'+dT('Reference','المرجع')+':</b> '+escapeText(tr(step.ref))+'</p>':'';
+
+function taleLetter(i){return state.lang?['أ','ب','ج','د'][i]:'ABCD'[i]}
 function talePage(){
  const tale=activeTale();
  if(!tale)return panel(t('missions'),btn('play','back','gold'),'play');
@@ -297,14 +308,19 @@ function talePage(){
    labelButton('taleJourney',dT('Return to the main journey','العودة إلى الرحلة الرئيسية'),chain||next?'plain':'gold','atlasMap')+'</div>');
  }
  if(step.kind==='ask'){
-  const asks=tale.steps.filter(s=>s.kind==='ask'),no=asks.indexOf(step)+1,done=run.picked>=0,context=taleContexts[tale.id];
-  const contextCard=context?'<aside class="tale-context" aria-label="'+dT('Learning context','سياق التعلّم')+'"><span class="tale-context-icon">'+dashIcon('book')+'</span><div><strong>'+dT('Before you answer','قبل أن تجيب')+'</strong><p>'+tr(context)+'</p><small>'+dT('Mission summary, not a direct quotation. Source references stay hidden until they are verified.','ملخّص المهمة، وليس اقتباسًا مباشرًا. تبقى المراجع مخفية حتى التحقق منها.')+'</small></div></aside>':'';
-  return wrap('<small class="tale-count">'+dT('Question ','السؤال ')+no+dT(' of ',' من ')+asks.length+'</small>'+contextCard+'<h3 class="tale-question" id="tale-question">'+taleSafeText(step.question)+'</h3><div class="tale-options" role="group" aria-labelledby="tale-question">'+
+  const asks=tale.steps.filter(s=>s.kind==='ask'),no=asks.indexOf(step)+1,done=run.picked>=0,open=Boolean(step.open),context=taleContexts[tale.id];
+  const contextCard=context?'<aside class="tale-context" aria-label="'+dT('Learning context','سياق التعلّم')+'"><span class="tale-context-icon">'+dashIcon('book')+'</span><div><strong>'+dT('Before you answer','قبل أن تجيب')+'</strong><p>'+tr(context)+'</p><small>'+dT('A short learning summary to set the scene. Exact references appear with the answer.','ملخّص قصير للتعلّم يمهّد للمشهد. وتظهر المراجع الدقيقة مع الجواب.')+'</small></div></aside>':'';
+  const feedback='<div class="tale-why" role="status"><strong>'+(open?dT('Thank you for sharing.','شكرًا لمشاركة جوابك.'):run.picked===step.answer?dT('Yes, that is right.','نعم، هذا صحيح.'):dT('Not quite. The answer is ','ليس تمامًا. الإجابة هي ')+taleLetter(step.answer)+'.')+'</strong>'+
+   (open&&run.response?'<p class="tale-response"><b>'+tr(STORY.askOpenLabel)+':</b> '+escapeText(run.response)+'</p>':'')+
+   '<p>'+taleSafeText(step.why)+'</p>'+taleQuote(step)+taleRef(step)+'</div>'+btn('taleNext','taleNext','gold','play');
+  if(open)return wrap('<small class="tale-count">'+dT('Question ','السؤال ')+no+dT(' of ',' من ')+asks.length+'</small>'+taleAskBadges(step)+contextCard+'<h3 class="tale-question" id="tale-question">'+taleSafeText(step.question)+'</h3>'+
+   (done?feedback:'<p class="tale-open-lead">'+tr(STORY.askOpenLead)+'</p><label class="sr" for="taleOpen">'+tr(STORY.askOpenLabel)+'</label><textarea id="taleOpen" class="tale-open" rows="3" maxlength="700" placeholder="'+tr(STORY.askOpenPlaceholder)+'"></textarea><button class="btn gold" data-act="taleOpenSubmit">'+tr(STORY.askOpenButton)+'</button>'),'asking');
+  return wrap('<small class="tale-count">'+dT('Question ','السؤال ')+no+dT(' of ',' من ')+asks.length+'</small>'+taleAskBadges(step)+contextCard+'<h3 class="tale-question" id="tale-question">'+taleSafeText(step.question)+'</h3><div class="tale-options" role="group" aria-labelledby="tale-question">'+
    step.options.map((o,i)=>{
     const mark=!done?'':i===step.answer?'right':i===run.picked?'wrong':'rest';
     return '<button class="tale-option '+mark+'" data-act="taleAnswer'+i+'"'+(done?' disabled':'')+'><b>'+taleLetter(i)+'</b><span>'+taleSafeText(o)+'</span>'+(mark==='right'?dashIcon('check'):'')+'</button>';
    }).join('')+'</div>'+
-   (done?'<div class="tale-why" role="status"><strong>'+(run.picked===step.answer?dT('Yes, that is right.','نعم، هذا صحيح.'):dT('Not quite. The answer is ','ليس تمامًا. الإجابة هي ')+taleLetter(step.answer)+'.')+'</strong><p>'+taleSafeText(step.why)+'</p></div>'+btn('taleNext','taleNext','gold','play'):''),'asking');
+   (done?feedback:''),'asking');
  }
  return '';
 }
@@ -327,12 +343,22 @@ function taleAction(act){
   if(step&&(step.kind==='say'||run.picked>=0)){tone(494);taleForward();focusTale()}
   return true;
  }
- if(/^taleAnswer[0-2]$/.test(act)){
-  if(step?.kind!=='ask'||run.picked>=0)return true;
-  run.picked=+act.at(-1);
+ if(/^taleAnswer[0-3]$/.test(act)){
+  if(step?.kind!=='ask'||step.open||run.picked>=0)return true;
+  const pick=+act.at(-1);
+  if(pick>=step.options.length)return true;
+  run.picked=pick;
   const right=run.picked===step.answer;
   if(right&&!run.done)run.right++;
   tone(right?660:262);save();show('tale');focusTale();
+  return true;
+ }
+ if(act==='taleOpenSubmit'){
+  if(step?.kind!=='ask'||!step.open||run.picked>=0)return true;
+  const text=String($('taleOpen')?.value||'').trim().slice(0,700);
+  if(text.length<2){tone(262);notice(t('askOpenShort'));$('taleOpen')?.focus?.();return true}
+  run.response=text;run.picked=0;
+  tone(660);save();show('tale');focusTale();
   return true;
  }
  return false;
@@ -345,7 +371,7 @@ function taleTap(q){
  taleAim=hit;syncTale();world.travel();
  return true;
 }
-const focusTale=()=>{if(screen==='tale')(ui.querySelector('.gold')||ui.querySelector('.tale-option'))?.focus({preventScroll:true})};
+const focusTale=()=>{if(screen==='tale')(ui.querySelector('.gold')||ui.querySelector('.tale-option')||ui.querySelector('#taleOpen'))?.focus?.({preventScroll:true})};
 // Things to collect glow on the paving until they are picked up.
 function paintTale(ctx,time){
  if(taleStep()?.kind!=='collect')return;

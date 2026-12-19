@@ -26,7 +26,7 @@ for(const j of [...Object.values(bank),...Array.from({length:4},(_,i)=>weeklyJob
 }
 assert(ui.innerHTML.includes('rawiya-ar.svg'));
 action('language');assert(ui.innerHTML.includes('rawiya-en.svg'));
-assert(!dock().includes('undefined'));assert.equal(dock().split('<svg').length-1,5);
+assert(!dock().includes('undefined'));assert.equal(dock().split('<svg').length-1,4);
 function travelUntilPanel(){
   for(let n=0;n<1500&&screen==='play';n++)world.tick(16);
   assert.notEqual(screen,'play','unreachable stop '+viewStage()+' at '+world.state.p);

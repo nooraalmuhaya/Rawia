@@ -70,9 +70,9 @@ try{
    await act('saySubs');assert.equal(await page.locator('.speech-text.off').count(),1);
    await page.evaluate(()=>finishVoice());assert.equal(await page.locator('.speech-text.off').count(),0,'words return when the voice stops');
    await act('saySubs');
-   const n=await page.evaluate(()=>spoken.length);await act('sayReplay');assert.equal(await page.evaluate(()=>spoken.length),n+1);
+   const n=await page.evaluate(()=>spoken.length);await act('sayReplay');await page.waitForFunction(n=>spoken.length>n,n);
   }else{
-   assert.equal(await page.locator('[data-act=sayVoice]').count(),0,'no voice button without a voice');
+   assert.equal(await page.locator('[data-act=sayVoice]').count(),1,'recorded lines stay available without a device voice');
    assert.equal(await page.evaluate(()=>spoken.length),0);
   }
   // Ask a question, hear a different answer, then accept.

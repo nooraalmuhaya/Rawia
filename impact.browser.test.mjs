@@ -49,7 +49,7 @@ try{
   await page.fill('#impactWhat','We cooked and delivered dinner.');await page.fill('#impactHelpers','4');await page.fill('#impactBenefit','6');await act('impactReport');
   const size=await page.evaluate(()=>impactSubmission(weekKey()).report.photo.length);assert(size>1000&&size<=300*1024);
   // A reload keeps everything, and Escape leads back.
-  await page.reload();await act('sessionOpen');await shot('login');await act('session:huda');await shot('organiser');
+  await page.goto(url+'#session');await page.reload();await shot('login');await act('session:huda');await shot('organiser');
   await act('orgConfirm:'+encodeURIComponent(await page.evaluate(()=>impactSubmission(weekKey()).id)));
   await act('sessionOpen');await act('session:mariam');await shot('charity');
   await page.locator('[data-act^="charityReceipt:"]').click();await act('charitySample');await page.locator('#impactPreview img').waitFor();await shot('receipt');

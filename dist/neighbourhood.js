@@ -116,9 +116,7 @@ function pantry(){
 }
 function info(id){
   let body='';
-  if(id==='atlasMap'){
-    body=areaMap();
-  }else if(id==='missions')body=jobList();
+  if(id==='missions')body=jobList();
   else if(id==='team'){
     const g=tally();
     const c=circleOf();

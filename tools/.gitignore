@@ -1,0 +1,6 @@
+.venv/
+models/
+voice_samples/
+voice-manifest.json
+*.log
+__pycache__/
