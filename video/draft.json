@@ -1,0 +1,63 @@
+{
+ "type": "slides-then-demo",
+ "request": "Create a video demo for hackathon judges showing the Rawiya idea (Riwayah & Rahmah: Islamic learning in Circles that turns into sponsor-funded, documented community impact) and the game; impressive, a flow and a scenario, slides then the real game demo",
+ "audience": "practitioner",
+ "tone": "teacherly, then hands-on",
+ "humour": "none",
+ "length_s": 160,
+ "aspect": "16x9",
+ "platform": "youtube",
+ "source": null,
+ "external": false,
+ "title": "",
+ "kicker": "",
+ "cta": "Try it in your workspace",
+ "hook_stake": "",
+ "seed": 1,
+ "variant": {
+  "intro": "paper",
+  "outro": "wordmark",
+  "tr": "wipe",
+  "bgx": "frame",
+  "layout": "panel",
+  "theme": "light",
+  "caps": "box",
+  "music": "calm-pad",
+  "voice": "bf_emma",
+  "eleven_preset": "narrator",
+  "wpm": 145,
+  "tts_speed": 1.0,
+  "gap": 0.9,
+  "pause": 0.45
+ },
+ "inferred": [
+  "type"
+ ],
+ "assumed": [
+  "aspect",
+  "audience",
+  "humour",
+  "length_s",
+  "platform",
+  "source"
+ ],
+ "type_from": "request",
+ "questions": [
+  {
+   "field": "source",
+   "q": "Which doc or section is the source of truth for the claims?",
+   "default": "the page you have open; no claims beyond it"
+  },
+  {
+   "field": "type",
+   "q": "What kind of video? (concept explainer, slides then demo, product demo, tutorial / how-to, multi-surface story, launch / what's new, short vertical, humorous explainer, before / after, reel)",
+   "default": "slides-then-demo"
+  },
+  {
+   "field": "audience",
+   "q": "Who watches it: practitioners, execs, customers, or our own team?",
+   "default": "practitioner"
+  }
+ ],
+ "engine": "slides+live"
+}

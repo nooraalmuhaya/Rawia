@@ -1,0 +1,54 @@
+{
+ "type": "slides-then-demo",
+ "request": "Create a video demo for hackathon judges showing the Rawiya idea (Riwayah & Rahmah: Islamic learning in Circles that turns into sponsor-funded, documented community impact) and the game; impressive, a flow and a scenario, slides then the real game demo",
+ "audience": "exec",
+ "tone": "teacherly, then hands-on",
+ "humour": "none",
+ "length_s": 170,
+ "aspect": "16x9",
+ "platform": "youtube",
+ "source": "Team pitch text (Riwayah & Rahmah) in conversation + the Rawiya prototype (README demo script)",
+ "external": true,
+ "title": "Learning that becomes *impact*",
+ "kicker": "",
+ "cta": "Fund a Circle with Rawiya",
+ "hook_stake": "Learn > Apply > Share > Collaborate > Impact",
+ "seed": 1,
+ "variant": {
+  "intro": "ink",
+  "outro": "wordmark",
+  "tr": "wipe",
+  "bgx": "frame",
+  "layout": "panel",
+  "theme": "dark",
+  "caps": "box",
+  "music": "calm-pad",
+  "voice": "bf_emma",
+  "eleven_preset": "narrator",
+  "wpm": 145,
+  "tts_speed": 1.0,
+  "gap": 0.9,
+  "pause": 0.45,
+  "wm": "split"
+ },
+ "inferred": [
+  "type"
+ ],
+ "assumed": [
+  "aspect",
+  "audience",
+  "humour",
+  "length_s",
+  "platform",
+  "source"
+ ],
+ "type_from": "request",
+ "engine": "slides+live",
+ "surface": "web",
+ "slug": "rawiya-pitch",
+ "subject": "ihsan to the neighbour|neighbour|Uncle Salim|street",
+ "notes": [
+  "Audience: hackathon judges",
+  "All funding in the prototype is simulated; the video says so on screen"
+ ]
+}

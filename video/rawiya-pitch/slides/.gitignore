@@ -1,0 +1,9 @@
+out/frames/
+out/stills/
+out/final/
+out/poster/
+clips/*.wav
+clips_kokoro/
+clips/durations.json
+tts_script.json
+.story.log

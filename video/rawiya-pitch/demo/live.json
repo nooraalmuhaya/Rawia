@@ -1,0 +1,12 @@
+{
+ "raw": "raw/take1.mp4",
+ "out": "out/demo-web-16x9.mp4",
+ "margin": 80,
+ "music": null,
+ "outro": {"at": "<last line id>", "lines": [["<plain part> ", "<emphasis>"]], "foot": "<product> · Rawiya", "hold": 1.8},
+ "camera": "auto",
+ "transitions": "soft",
+ "limiter": "auto",
+ "sfx": true,
+ "spotlights": []
+}
