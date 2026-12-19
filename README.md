@@ -1,27 +1,32 @@
-# Rawiya
+# Rawiya (راوية)
 
-Rawiya is a bilingual (Arabic and English) neighbourhood adventure game. Players learn through short missions, then carry out a good deed with their Circle. Sponsors fund that work, and a charity shows what was delivered.
+Rawiya is a bilingual (Arabic/English) educational neighbourhood game that turns learning into real-world community action.
 
-All funding in this version is simulated. No real money moves, and the demo sign-in has no passwords.
+![Rawiya — Al-Jar world](docs/screenshots/aljar-world.png)
 
-## Run it
+| My Impact | Documented delivery |
+|---|---|
+| ![My Impact](docs/screenshots/my-impact.png) | ![Report and delivery](docs/screenshots/report-delivery.png) |
 
-You need Node 24.
+## What it is
 
-```
-npm install
-npm run dev          # local web version
-npm run standalone   # builds one offline file, ../Rawiya-Phaser.html
-npm test             # all rule and page tests
-```
+Players explore Al-Jar, complete short story-driven missions, and learn practical values (water stewardship, fairness, care for community). Each completed mission feeds a **weekly community theme**. Players then turn what they learned into an idea, vote as a Circle, do the activity, and submit proof. Organisers confirm the work, charities document delivery, and sponsors see transparent impact reports.
 
-The offline file opens in any modern browser with a double-click. Use it for the demo if the venue's internet is unreliable.
+**The loop:** Learn → Apply → Share → Collaborate → Documented Impact.
 
-Browser tests: `npx playwright install chromium`, then `npm run test:browser`. To use an installed Edge instead, set `CHROME_CHANNEL=msedge`.
+## Why it matters
 
-## How to demo in 3 minutes
+- Makes learning actionable: lessons end with a real community deed, not just a score.
+- Builds teamwork: Circles propose, vote, and act together (max 5 members).
+- Creates trust: evidence, organiser confirmation, and charity receipts before funding is counted.
+- Protects privacy: sponsor reports show impact totals/evidence, not people’s names.
 
-**Before you go on stage.** On the main menu, choose your language with the button at the top. Press **Demo sign-in**, then **Load demo**. You get the campaign *Knowledge for Good* (RM 5,000, 500 seats), three Circles, and confirmed activities with receipts. Your own saved games are not touched. Practise step 1 once, then press **Start the demo again** to reset everything.
+## How the demo works (3 minutes)
+
+All funding in this version is **simulated (no real money moves)**. Demo sign-in has no passwords.
+
+### Before you go on stage
+On the main menu, choose language. Press **Demo sign-in**, then **Load demo**. This loads the campaign *Knowledge for Good* (RM 5,000, 500 seats), three Circles, and confirmed activities with receipts. Your own saved games are not touched. Press **Start the demo again** to reset.
 
 | Time | Step | Who | Do this | Say this |
 |---|---|---|---|---|
@@ -37,19 +42,47 @@ Browser tests: `npx playwright install chromium`, then `npm run test:browser`. T
 
 Finish on the report. **Leave the demo** brings your own saved games back.
 
-### Puzzle answers
+## Roles
+
+- **Player (Circle member):** learns, proposes ideas, votes, completes activities, uploads proof.
+- **Organiser:** confirms activity reports (cannot confirm their own Circle).
+- **Charity:** records delivery/receipt evidence.
+- **Sponsor:** funds campaigns and views aggregated impact reports.
+
+## What is real vs. simulated
+
+- Real: gameplay, missions, Circle decisions, evidence flow, role permissions, bilingual UI.
+- Simulated: money/funding amounts, demo accounts, receipts in demo mode.
+- No real money moves. A live version needs real authentication and payment/verification integrations.
+
+## Tech
+
+- Phaser 3 + Vite web app (Arabic/English), offline standalone build supported.
+- Supabase (optional/live mode): Auth, Postgres/RLS, RPCs for Circle actions, Realtime channels for online Circles/shared world.
+- Local/demo mode works without backend.
+
+## Run it
+
+You need Node 24.
+
+```bash
+npm install
+npm run dev          # local web version
+npm run build        # production web build (web-build/)
+npm run standalone   # builds one offline file, ../Rawiya-Phaser.html
+npm test             # rule and page tests
+```
+
+The offline file opens in any modern browser with a double-click (useful when venue internet is unreliable).
+
+Browser tests: `npx playwright install chromium`, then `npm run test:browser`. To use installed Chrome instead, set `CHROME_CHANNEL=chrome`.
+
+## Puzzle answers (demo)
 
 - **Pipes:** turn each dry pipe until the blue water reaches the basin.
 - **Jars:** clinic 5, school 3, bakery 2.
 - The theme challenge changes every Monday, so check it on the day.
 
-### If you are short of time
+## Short on time
 
-Finish the mission before you go on stage and start at **Answer the challenge** (**My Impact**, then **Open Weekly Impact**).
-
-### Questions you may get
-
-- **Is the money real?** No. Every funding screen says "Simulated, no real money".
-- **Can a campaign overspend?** No. Milestone bonuses also stop at the campaign's limit.
-- **When do milestone bonuses open?** When enough people have taken part in confirmed activities. *Knowledge for Good* opens its first bonus at 250 of 500 people, so you will not see it open in this demo.
-- **Is the sign-in secure?** No. It shows what each role can do on one device. A live version needs real accounts.
+Finish the mission before going on stage and start at **Answer the challenge** (**My Impact**, then **Open Weekly Impact**).
