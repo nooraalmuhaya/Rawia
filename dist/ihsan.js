@@ -27,6 +27,8 @@ Object.assign(STORY,{
  bookReward:bi('Page reward','مكافأة الصفحة'),
  bookContribution:bi('contribution points','نقطة إسهام'),
  bookXp:bi('XP','خبرة'),
+ bookNextPage:bi('Next page','الصفحة التالية'),
+ bookOpenPath:bi('Open this path','افتح هذا المسار'),
  bookNpcRawiya:bi('Rawiya · Keeper of the book','راوية · حافظة الكتاب'),
  bookNpcSalim:bi('Uncle Salim · Tailor','العم سالم · الخيّاط'),
  bookNpcLalla:bi('Lalla Zahra','لالة زهرة')
@@ -156,12 +158,24 @@ function bookInvite(){
  if(state.stage<4||state.book)return '';
  return btn('bookStart','bookInvite','','book');
 }
+const bookPathIcon=(index,done,open)=>icon(done?'star':open?bookIcons[index]:'lock');
+function bookProgressMarkup(compact=false){
+ const pages=bookPages(),pct=bookPercent();
+ const dots=bookJobs.map((job,i)=>{
+  const done=pages.includes(job.id),open=bookPageOpen(i);
+  return `<span class="ihsan-dot ${done?'done':open?'open':'locked'}" title="${escapeText(tr(job.category))}"><span class="ihsan-dot-mark">${bookPathIcon(i,done,open)}</span><span class="ihsan-dot-label">${escapeText(tr(job.category))}</span></span>`;
+ }).join('');
+ return `<div class="ihsan-progress${compact?' compact':''}">
+  <div class="ihsan-progress-head"><span class="ihsan-progress-label">${icon('book')}<span>${escapeText(bookInventory())}</span></span><span class="ihsan-progress-pct"><span class="dash-num">${dashNum(pct)}%</span></span></div>
+  <div class="ihsan-meter" role="progressbar" aria-label="${escapeText(tr(bookTitle))}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>
+  <div class="ihsan-dots">${dots}</div>
+ </div>`;
+}
 function bookListing(){
  if(!state.book)return '';
  const pages=bookPages();
  const done=pages.length>=bookJobs.length||state.book.finished;
- const cells=bookJobs.map(job=>`<span class="ihsan-dot ${pages.includes(job.id)?'done':''}" title="${escapeText(tr(job.category))}">${escapeText(tr(job.category))}</span>`).join('');
- return `<div class="ihsan-listing"><p class="ihsan-listing-kicker">${icon('book')}<span>${escapeText(tr(bookTitle))}</span></p><strong>${escapeText(bookObjective())}</strong><div class="ihsan-listing-dots">${cells}</div><div class="ihsan-meter" role="progressbar" aria-label="${escapeText(tr(bookTitle))}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${bookPercent()}"><i style="width:${bookPercent()}%"></i></div><p class="ihsan-listing-meta">${escapeText(bookInventory())}</p>${done?`<span class="ihsan-chip done">${icon('star')}${escapeText(t('bookCompleted'))}</span>`:`<button class="btn book-open-btn" data-act="bookOpen">${icon('book')}<span>${escapeText(t('bookOpen'))}</span></button>`}</div>`;
+ return `<div class="ihsan-listing"><p class="ihsan-listing-kicker">${icon('book')}<span>${escapeText(tr(bookTitle))}</span></p><strong>${escapeText(bookObjective())}</strong>${bookProgressMarkup(true)}${done?`<span class="ihsan-chip done">${icon('star')}${escapeText(t('bookCompleted'))}</span>`:`<button class="btn book-open-btn" data-act="bookOpen">${icon('book')}<span>${escapeText(t('bookOpen'))}</span></button>`}</div>`;
 }
 function challengeGroups(){
  if(state.stage<4&&!state.book)return '';
@@ -196,7 +210,7 @@ function bookPagesRow(current=-1){
  const pages=bookPages();
  return `<div class="ihsan-pages" role="tablist" aria-label="${escapeText(t('bookChallenges'))}">`+bookJobs.map((job,i)=>{
   const done=pages.includes(job.id),open=bookPageOpen(i);
-  return `<button class="ihsan-page ${done?'done':''} ${i===current?'current':''} ${open?'':'locked'}" role="tab" aria-selected="${i===current}" aria-pressed="${i===current}" ${open?'':'disabled'} title="${open?'':escapeText(bookLockedText(i))}" data-act="bookStep${i}"><span class="ihsan-page-mark">${done?icon('star'):open?String(i+1):icon('lock')}</span><strong>${escapeText(tr(job.category))}</strong></button>`;
+  return `<button class="ihsan-page ${done?'done':''} ${i===current?'current':''} ${open?'':'locked'}" role="tab" aria-selected="${i===current}" aria-pressed="${i===current}" ${open?'':'disabled'} title="${open?escapeText(tr(job.title)):escapeText(bookLockedText(i))}" data-act="bookStep${i}"><span class="ihsan-page-mark">${done?icon('star'):open?String(i+1):icon('lock')}</span><span class="ihsan-page-copy"><strong>${escapeText(tr(job.category))}</strong><small>${escapeText(open?tr(job.title):bookLockedText(i))}</small></span></button>`;
  }).join('')+'</div>';
 }
 function bookFlashMarkup(flash){
@@ -204,32 +218,72 @@ function bookFlashMarkup(flash){
  const reward=bookPayoutText(flash.payout);
  return `<p class="ihsan-flash" role="status">${icon('star')}<span>${escapeText(t('bookPageAdded'))} ${escapeText(tr(flash.title))}${reward?' · '+escapeText(reward):''}</span></p>`;
 }
+function bookCoverMarkup(){
+ const pages=bookPages(),lockedNext=bookNextLocked();
+ const paths=bookJobs.map((job,i)=>{
+  const done=pages.includes(job.id),open=bookPageOpen(i);
+  return `<div class="ihsan-path ${done?'done':open?'open':'locked'}"><span class="ihsan-path-ico">${bookPathIcon(i,done,open)}</span><span class="ihsan-path-copy"><strong>${escapeText(tr(job.category))}</strong><small>${escapeText(open?tr(job.title):bookLockedText(i))}</small></span></div>`;
+ }).join('');
+ const dots=bookJobs.map((job,i)=>{
+  const done=pages.includes(job.id),open=bookPageOpen(i);
+  return `<span class="ihsan-cover-dot ${done?'done':open?'open':'locked'}" aria-hidden="true">${bookPathIcon(i,done,open)}</span>`;
+ }).join('');
+ return `<div class="ihsan-book ihsan-book-cover">
+  <div class="ihsan-cover-card">
+   <span class="ihsan-cover-crest" aria-hidden="true">${icon('book')}</span>
+   <p class="ihsan-cover-kicker">${escapeText(t('bookChallenges'))}</p>
+   <div class="ihsan-cover-figures"><div class="ihsan-cover-figure primary">${portrait(18)}</div><div class="ihsan-cover-figure secondary">${portrait(19)}</div></div>
+   <p class="ihsan-cover-count"><span class="dash-num">${escapeText(bookInventory())}</span></p>
+   <div class="ihsan-cover-dots">${dots}</div>
+  </div>
+  <div class="ihsan-cover-copy">
+   <p class="ihsan-intro">${escapeText(t('bookIntro'))}</p>
+   <div class="ihsan-path-grid">${paths}</div>
+   <p class="ihsan-hint">${icon('star')}<span>${escapeText(t('bookIntroHint'))}</span></p>
+   ${lockedNext>=0?`<p class="ihsan-lock-note">${icon('lock')}<span>${escapeText(tr(STORY.bookLockedNext).replace('%d',String(bookUnlockStage[lockedNext]/4)))}</span></p>`:''}
+   <div class="ihsan-actions">${btn('bookStart','bookStart','gold','book')}</div>
+  </div>
+ </div>`;
+}
+function bookFinishMarkup(){
+ const pages=bookPages();
+ const dots=bookJobs.map((job,i)=>{
+  const done=pages.includes(job.id);
+  return `<span class="ihsan-dot ${done?'done':''}"><span class="ihsan-dot-mark">${icon(done?'star':'book')}</span><span class="ihsan-dot-label">${escapeText(tr(job.category))}</span></span>`;
+ }).join('');
+ return `<div class="ihsan-book ihsan-book-finish">
+  <div class="ihsan-finish-art">
+   <span class="ihsan-finish-badge" aria-hidden="true">${icon('star')}</span>
+   <p class="ihsan-cover-kicker">${escapeText(t('bookDone'))}</p>
+   <div class="ihsan-cover-figures"><div class="ihsan-cover-figure primary">${portrait(18)}</div><div class="ihsan-cover-figure secondary">${portrait(19)}</div></div>
+  </div>
+  <div class="ihsan-finish-copy">
+   <p class="ihsan-intro">${escapeText(t('bookDoneText'))}</p>
+   <div class="ihsan-progress"><div class="ihsan-progress-head"><span class="ihsan-progress-label">${icon('book')}<span>${escapeText(bookInventory())}</span></span><span class="ihsan-progress-pct"><span class="dash-num">${dashNum(100)}%</span></span></div><div class="ihsan-meter" role="progressbar" aria-label="${escapeText(tr(bookTitle))}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i style="width:100%"></i></div><div class="ihsan-dots">${dots}</div></div>
+   <div class="ihsan-actions">${btn('dashMyImpact','bookImpact','','star')}${btn('play','bookReturn','gold','play')}</div>
+  </div>
+ </div>`;
+}
 function bookPanel(){
  const flash=bookFlash;bookFlash=null;
- if(!state.book||(!state.book.active&&!state.book.finished)){
-  const lockedNext=bookNextLocked();
-  return panel(tr(bookTitle),`<div class="ihsan-cover"><div class="ihsan-cover-figure">${portrait(18)}</div><div class="ihsan-cover-figure secondary">${portrait(19)}</div></div><p>${escapeText(t('bookIntro'))}</p><p class="ihsan-hint">${icon('book')}${escapeText(t('bookIntroHint'))}</p>`+(lockedNext>=0?`<p class="ihsan-lock-note">${icon('lock')}${escapeText(tr(STORY.bookLockedNext).replace('%d',String(bookUnlockStage[lockedNext]/4)))}</p>`:'')+`<div class="ihsan-actions">${btn('bookStart','bookStart','gold','book')}</div>`,'play','ihsan-panel');
- }
- const pages=bookPages();
- if(state.book.finished){
-  return panel(tr(bookTitle),`<div class="ihsan-finish"><div class="ihsan-cover"><div class="ihsan-cover-figure">${portrait(18)}</div><div class="ihsan-cover-figure secondary">${portrait(19)}</div></div><p>${escapeText(t('bookDoneText'))}</p></div><div class="ihsan-pages completed">${bookJobs.map(job=>`<span class="ihsan-page done"><span class="ihsan-page-mark">${icon('star')}</span><strong>${escapeText(tr(job.category))}</strong></span>`).join('')}</div><p class="ihsan-listing-meta">${escapeText(bookInventory())}</p><div class="ihsan-actions">${btn('dashMyImpact','bookImpact','','star')}${btn('play','bookReturn','gold','play')}</div>`,'play','ihsan-panel');
- }
+ if(!state.book||(!state.book.active&&!state.book.finished))return panel(tr(bookTitle),bookCoverMarkup(),'play','ihsan-panel');
+ if(state.book.finished)return panel(tr(bookTitle),bookFinishMarkup(),'play','ihsan-panel');
  let index=bookCurrentIndex();
  if(!bookPageOpen(index)){
-  const fallback=bookJobs.findIndex((job,i)=>bookPageOpen(i)&&!pages.includes(job.id));
+  const fallback=bookJobs.findIndex((job,i)=>bookPageOpen(i)&&!bookPages().includes(job.id));
   index=fallback>=0?fallback:0;state.book.step=index;syncBookTarget();
  }
- const chapter=bookChapters[index];
- const job=chapter.job;
- const done=pages.includes(job.id);
- const scene=`<div class="ihsan-scene"><div class="ihsan-person">${portrait(chapter.npc)}</div><div class="ihsan-speech"><small>${escapeText(tr(chapter.speaker))}</small><p>“${escapeText(tr(chapter.say))}”</p></div></div>`;
+ const chapter=bookChapters[index],job=chapter.job,pages=bookPages(),done=pages.includes(job.id);
+ const nextOpen=bookJobs.findIndex((item,i)=>i!==index&&bookPageOpen(i)&&!pages.includes(item.id));
+ const scene=`<aside class="ihsan-leaf ihsan-leaf-art"><div class="ihsan-leaf-ribbon">${icon(bookIcons[index])}<span>${escapeText(tr(chapter.category))}</span></div><div class="ihsan-scene"><div class="ihsan-person">${portrait(chapter.npc)}</div><div class="ihsan-speech"><span class="ihsan-quote-mark" aria-hidden="true">“</span><p>${escapeText(tr(chapter.say))}</p><small>${escapeText(tr(chapter.speaker))}</small></div></div><div class="ihsan-leaf-foot"><span class="dash-num">${dashNum(index+1)}</span><span>${escapeText(tr(chapter.title))}</span></div></aside>`;
  const task=done
   ? `<div class="ihsan-task done"><span class="ihsan-chip done">${icon('star')}${escapeText(t('bookCompleted'))}</span><h3>${escapeText(tr(job.title))}</h3><p>${escapeText(tr(job.hint))}</p></div>`
-  : `<div class="ihsan-task"><span class="ihsan-task-label">${icon('book')}${escapeText(tr(job.category))}</span><h3>${escapeText(tr(job.title))}</h3><p>${escapeText(tr(job.prompt))}</p><p class="ihsan-task-hint">${icon('star')}${escapeText(tr(job.hint))}</p>${rewardChips(job)}</div>`;
+  : `<div class="ihsan-task"><div class="ihsan-task-head"><span class="ihsan-task-label">${icon('book')}<span>${escapeText(tr(job.category))}</span></span><span class="ihsan-task-step"><span class="dash-num">${dashNum(index+1)} / ${bookJobs.length}</span></span></div><h3>${escapeText(tr(job.title))}</h3><p class="ihsan-task-prompt">${escapeText(tr(job.prompt))}</p><p class="ihsan-task-hint">${icon('star')}<span>${escapeText(tr(job.hint))}</span></p>${rewardChips(job)}</div>`;
  const actions=done
-  ? btn('play','bookReturn','gold','play')
+  ? (nextOpen>=0?btn('bookStep'+nextOpen,'bookNextPage','gold','arrow'):'')+btn('play','bookReturn',nextOpen>=0?'plain':'gold','play')
   : btn('bookJob'+index,'bookBeginChapter','gold','play');
- return panel(tr(bookTitle),`${bookPagesRow(index)}${bookFlashMarkup(flash)}${scene}<h3 class="ihsan-chapter-title">${escapeText(tr(chapter.title))}</h3><p>${escapeText(tr(chapter.narration))}</p>${task}<div class="ihsan-actions">${actions}</div>`,'play','ihsan-panel');
+ const leaf=`<section class="ihsan-leaf ihsan-leaf-text"><p class="ihsan-eyebrow">${icon(bookIcons[index])}<span>${escapeText(t('bookChallenges'))} · ${escapeText(tr(chapter.category))}</span></p><h3 class="ihsan-chapter-title">${escapeText(tr(chapter.title))}</h3><p class="ihsan-narration">${escapeText(tr(chapter.narration))}</p>${task}<div class="ihsan-actions">${actions}</div></section>`;
+ return panel(tr(bookTitle),`<div class="ihsan-book ihsan-book-open">${bookProgressMarkup()}${bookPagesRow(index)}${bookFlashMarkup(flash)}<div class="ihsan-spread">${scene}${leaf}</div></div>`,'play','ihsan-panel');
 }
 function bookSolve(record){
  const book=state.book;
