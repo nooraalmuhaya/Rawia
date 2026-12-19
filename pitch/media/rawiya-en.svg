@@ -1,0 +1,15 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 314 92" aria-label="Rawiya">
+ <defs>
+  <linearGradient id="cream" x2="0" y2="1"><stop stop-color="#fff9da"/><stop offset=".7" stop-color="#ffe3b3"/><stop offset="1" stop-color="#ffc270"/></linearGradient>
+  <path id="a" fill-rule="evenodd" d="M0 32h6v-5h29v5h6v6h5v22h5v10H35v-5h-5v5H7v-5H1V49h6v-5h24v-6H0zM15 54v6h11v-4h5v-4H15Z"/>
+  <g id="script" stroke-linejoin="miter">
+   <path fill-rule="evenodd" d="M4 10h47v5h7v7h6v18h-6v6h-9v7h7v7h6v7h7v6h6v8H58v-5h-7v-6h-6v-7h-6v-7h-6v-5h-8v19H10V21H4ZM25 22v17h17v-5h6v-8h-6v-4Z"/>
+   <use href="#a" x="65"/>
+   <path d="M116 27h14v29h7V42h6V32h10v10h6v14h7V27h15v32h-6v6h-6v5h-16v-6h-5v-7h-4v7h-5v6h-12v-5h-5v-6h-6ZM188 11h14v11h-14Zm0 16h14v32h5v11h-14v-5h-5ZM211 27h14v27h6v4h9V27h15v43h-6v8h-7v5h-19v-5h-5v-7h14v-4h-11v-5h-5v-5h-5Z"/>
+   <use href="#a" x="259"/>
+  </g>
+ </defs>
+ <use href="#script" stroke="#29162b" stroke-width="5" fill="#371e2b" transform="translate(0 4)"/>
+ <use href="#script" stroke="#b15f32" stroke-width="1.5" fill="#b15f32" transform="translate(0 2)"/>
+ <use href="#script" fill="url(#cream)"/>
+</svg>
