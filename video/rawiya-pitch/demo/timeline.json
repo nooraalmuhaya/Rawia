@@ -1,0 +1,1933 @@
+{
+ "beats": [
+  {
+   "id": "d1",
+   "start": 0.5,
+   "end": 8.715
+  },
+  {
+   "id": "d2",
+   "start": 8.715,
+   "end": 17.095
+  },
+  {
+   "id": "d3",
+   "start": 17.095,
+   "end": 28.791
+  },
+  {
+   "id": "d4",
+   "start": 28.791,
+   "end": 35.097
+  },
+  {
+   "id": "d5",
+   "start": 35.097,
+   "end": 42.159
+  },
+  {
+   "id": "d6",
+   "start": 42.159,
+   "end": 56.52
+  },
+  {
+   "id": "d7",
+   "start": 56.52,
+   "end": 66.359
+  },
+  {
+   "id": "d8",
+   "start": 66.359,
+   "end": 83.586
+  },
+  {
+   "id": "d9",
+   "start": 83.586,
+   "end": 92.534
+  }
+ ],
+ "lines": [
+  {
+   "id": "d1_0",
+   "beat": "d1",
+   "start": 0.5,
+   "dur": 6.165,
+   "tempo": 1.0,
+   "cap": "Amal's journal. This week: ihsan to the neighbour.",
+   "capw": [
+    "Amal's",
+    "journal.",
+    "This",
+    "week:",
+    "ihsan",
+    "to",
+    "the",
+    "neighbour."
+   ],
+   "capmap": [
+    0,
+    3,
+    5,
+    8,
+    11,
+    14,
+    16,
+    19
+   ],
+   "words": [
+    {
+     "w": "This",
+     "s": 0.62,
+     "e": 0.873
+    },
+    {
+     "w": "is",
+     "s": 0.873,
+     "e": 1.044
+    },
+    {
+     "w": "Amal's",
+     "s": 1.044,
+     "e": 1.337
+    },
+    {
+     "w": "journal.",
+     "s": 1.337,
+     "e": 1.834
+    },
+    {
+     "w": "This",
+     "s": 1.834,
+     "e": 2.087
+    },
+    {
+     "w": "week's",
+     "s": 2.087,
+     "e": 2.38
+    },
+    {
+     "w": "theme",
+     "s": 2.38,
+     "e": 2.673
+    },
+    {
+     "w": "is",
+     "s": 2.673,
+     "e": 2.844
+    },
+    {
+     "w": "ihsan",
+     "s": 2.844,
+     "e": 3.138
+    },
+    {
+     "w": "to",
+     "s": 3.138,
+     "e": 3.309
+    },
+    {
+     "w": "the",
+     "s": 3.309,
+     "e": 3.52
+    },
+    {
+     "w": "neighbour,",
+     "s": 3.52,
+     "e": 4.099
+    },
+    {
+     "w": "and",
+     "s": 4.099,
+     "e": 4.311
+    },
+    {
+     "w": "every",
+     "s": 4.311,
+     "e": 4.604
+    },
+    {
+     "w": "figure",
+     "s": 4.604,
+     "e": 4.938
+    },
+    {
+     "w": "here",
+     "s": 4.938,
+     "e": 5.191
+    },
+    {
+     "w": "is",
+     "s": 5.191,
+     "e": 5.362
+    },
+    {
+     "w": "marked",
+     "s": 5.362,
+     "e": 5.696
+    },
+    {
+     "w": "as",
+     "s": 5.696,
+     "e": 5.867
+    },
+    {
+     "w": "simulated.",
+     "s": 5.867,
+     "e": 6.445
+    }
+   ]
+  },
+  {
+   "id": "d2_0",
+   "beat": "d2",
+   "start": 8.715,
+   "dur": 3.157,
+   "tempo": 1.0,
+   "cap": "Five steps take her Circle from learning to real impact.",
+   "capw": [
+    "Five",
+    "steps",
+    "take",
+    "her",
+    "Circle",
+    "from",
+    "learning",
+    "to",
+    "real",
+    "impact."
+   ],
+   "capmap": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "words": [
+    {
+     "w": "Five",
+     "s": 8.835,
+     "e": 9.081
+    },
+    {
+     "w": "steps",
+     "s": 9.081,
+     "e": 9.367
+    },
+    {
+     "w": "take",
+     "s": 9.367,
+     "e": 9.613
+    },
+    {
+     "w": "her",
+     "s": 9.613,
+     "e": 9.819
+    },
+    {
+     "w": "Circle",
+     "s": 9.819,
+     "e": 10.145
+    },
+    {
+     "w": "from",
+     "s": 10.145,
+     "e": 10.391
+    },
+    {
+     "w": "learning",
+     "s": 10.391,
+     "e": 10.796
+    },
+    {
+     "w": "to",
+     "s": 10.796,
+     "e": 10.962
+    },
+    {
+     "w": "real",
+     "s": 10.962,
+     "e": 11.208
+    },
+    {
+     "w": "impact.",
+     "s": 11.208,
+     "e": 11.653
+    }
+   ]
+  },
+  {
+   "id": "d2_1",
+   "beat": "d2",
+   "start": 12.323,
+   "dur": 2.923,
+   "tempo": 1.0,
+   "cap": "Learning starts with a short story, and a real choice.",
+   "capw": [
+    "Learning",
+    "starts",
+    "with",
+    "a",
+    "short",
+    "story,",
+    "and",
+    "a",
+    "real",
+    "choice."
+   ],
+   "capmap": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "words": [
+    {
+     "w": "Learning",
+     "s": 12.443,
+     "e": 12.814
+    },
+    {
+     "w": "starts",
+     "s": 12.814,
+     "e": 13.112
+    },
+    {
+     "w": "with",
+     "s": 13.112,
+     "e": 13.338
+    },
+    {
+     "w": "a",
+     "s": 13.338,
+     "e": 13.454
+    },
+    {
+     "w": "short",
+     "s": 13.454,
+     "e": 13.716
+    },
+    {
+     "w": "story,",
+     "s": 13.716,
+     "e": 14.087
+    },
+    {
+     "w": "and",
+     "s": 14.087,
+     "e": 14.276
+    },
+    {
+     "w": "a",
+     "s": 14.276,
+     "e": 14.392
+    },
+    {
+     "w": "real",
+     "s": 14.392,
+     "e": 14.618
+    },
+    {
+     "w": "choice.",
+     "s": 14.618,
+     "e": 15.025
+    }
+   ]
+  },
+  {
+   "id": "d3_0",
+   "beat": "d3",
+   "start": 17.095,
+   "dur": 2.368,
+   "tempo": 1.0,
+   "cap": "Uncle Salim is ill. What helps him most?",
+   "capw": [
+    "Uncle",
+    "Salim",
+    "is",
+    "ill.",
+    "What",
+    "helps",
+    "him",
+    "most?"
+   ],
+   "capmap": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "words": [
+    {
+     "w": "Uncle",
+     "s": 17.215,
+     "e": 17.483
+    },
+    {
+     "w": "Salim",
+     "s": 17.483,
+     "e": 17.75
+    },
+    {
+     "w": "is",
+     "s": 17.75,
+     "e": 17.906
+    },
+    {
+     "w": "ill.",
+     "s": 17.906,
+     "e": 18.211
+    },
+    {
+     "w": "What",
+     "s": 18.211,
+     "e": 18.441
+    },
+    {
+     "w": "helps",
+     "s": 18.441,
+     "e": 18.708
+    },
+    {
+     "w": "him",
+     "s": 18.708,
+     "e": 18.902
+    },
+    {
+     "w": "most?",
+     "s": 18.902,
+     "e": 19.243
+    }
+   ]
+  },
+  {
+   "id": "d3_1",
+   "beat": "d3",
+   "start": 19.913,
+   "dur": 3.2,
+   "tempo": 1.0,
+   "cap": "Amal chooses to ask what he needs, and come back tomorrow.",
+   "capw": [
+    "Amal",
+    "chooses",
+    "to",
+    "ask",
+    "what",
+    "he",
+    "needs,",
+    "and",
+    "come",
+    "back",
+    "tomorrow."
+   ],
+   "capmap": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "words": [
+    {
+     "w": "Amal",
+     "s": 20.033,
+     "e": 20.266
+    },
+    {
+     "w": "chooses",
+     "s": 20.266,
+     "e": 20.611
+    },
+    {
+     "w": "to",
+     "s": 20.611,
+     "e": 20.769
+    },
+    {
+     "w": "ask",
+     "s": 20.769,
+     "e": 20.964
+    },
+    {
+     "w": "what",
+     "s": 20.964,
+     "e": 21.197
+    },
+    {
+     "w": "he",
+     "s": 21.197,
+     "e": 21.354
+    },
+    {
+     "w": "needs,",
+     "s": 21.354,
+     "e": 21.737
+    },
+    {
+     "w": "and",
+     "s": 21.737,
+     "e": 21.932
+    },
+    {
+     "w": "come",
+     "s": 21.932,
+     "e": 22.165
+    },
+    {
+     "w": "back",
+     "s": 22.165,
+     "e": 22.398
+    },
+    {
+     "w": "tomorrow.",
+     "s": 22.398,
+     "e": 22.893
+    }
+   ]
+  },
+  {
+   "id": "d3_2",
+   "beat": "d3",
+   "start": 23.563,
+   "dur": 3.477,
+   "tempo": 1.0,
+   "cap": "Learn is done, and the sponsor's pledge for her Circle starts to grow.",
+   "capw": [
+    "Learn",
+    "is",
+    "done,",
+    "and",
+    "the",
+    "sponsor's",
+    "pledge",
+    "for",
+    "her",
+    "Circle",
+    "starts",
+    "to",
+    "grow."
+   ],
+   "capmap": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "words": [
+    {
+     "w": "Learn",
+     "s": 23.683,
+     "e": 23.935
+    },
+    {
+     "w": "is",
+     "s": 23.935,
+     "e": 24.083
+    },
+    {
+     "w": "done,",
+     "s": 24.083,
+     "e": 24.405
+    },
+    {
+     "w": "and",
+     "s": 24.405,
+     "e": 24.587
+    },
+    {
+     "w": "the",
+     "s": 24.587,
+     "e": 24.769
+    },
+    {
+     "w": "sponsor's",
+     "s": 24.769,
+     "e": 25.126
+    },
+    {
+     "w": "pledge",
+     "s": 25.126,
+     "e": 25.413
+    },
+    {
+     "w": "for",
+     "s": 25.413,
+     "e": 25.595
+    },
+    {
+     "w": "her",
+     "s": 25.595,
+     "e": 25.777
+    },
+    {
+     "w": "Circle",
+     "s": 25.777,
+     "e": 26.064
+    },
+    {
+     "w": "starts",
+     "s": 26.064,
+     "e": 26.351
+    },
+    {
+     "w": "to",
+     "s": 26.351,
+     "e": 26.499
+    },
+    {
+     "w": "grow.",
+     "s": 26.499,
+     "e": 26.821
+    }
+   ]
+  },
+  {
+   "id": "d4_0",
+   "beat": "d4",
+   "start": 28.791,
+   "dur": 5.056,
+   "tempo": 1.0,
+   "cap": "Now she turns the lesson into action. Her idea: check on Uncle Salim every evening.",
+   "capw": [
+    "Now",
+    "she",
+    "turns",
+    "the",
+    "lesson",
+    "into",
+    "action.",
+    "Her",
+    "idea:",
+    "check",
+    "on",
+    "Uncle",
+    "Salim",
+    "every",
+    "evening."
+   ],
+   "capmap": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "words": [
+    {
+     "w": "Now",
+     "s": 28.911,
+     "e": 29.138
+    },
+    {
+     "w": "she",
+     "s": 29.138,
+     "e": 29.365
+    },
+    {
+     "w": "turns",
+     "s": 29.365,
+     "e": 29.679
+    },
+    {
+     "w": "the",
+     "s": 29.679,
+     "e": 29.906
+    },
+    {
+     "w": "lesson",
+     "s": 29.906,
+     "e": 30.264
+    },
+    {
+     "w": "into",
+     "s": 30.264,
+     "e": 30.535
+    },
+    {
+     "w": "action.",
+     "s": 30.535,
+     "e": 31.024
+    },
+    {
+     "w": "Her",
+     "s": 31.024,
+     "e": 31.251
+    },
+    {
+     "w": "idea:",
+     "s": 31.251,
+     "e": 31.653
+    },
+    {
+     "w": "check",
+     "s": 31.653,
+     "e": 31.967
+    },
+    {
+     "w": "on",
+     "s": 31.967,
+     "e": 32.151
+    },
+    {
+     "w": "Uncle",
+     "s": 32.151,
+     "e": 32.465
+    },
+    {
+     "w": "Salim",
+     "s": 32.465,
+     "e": 32.78
+    },
+    {
+     "w": "every",
+     "s": 32.78,
+     "e": 33.094
+    },
+    {
+     "w": "evening.",
+     "s": 33.094,
+     "e": 33.627
+    }
+   ]
+  },
+  {
+   "id": "d5_0",
+   "beat": "d5",
+   "start": 35.097,
+   "dur": 5.312,
+   "tempo": 1.0,
+   "cap": "The Circle votes. Badr's idea wins: one extra pot for the street.",
+   "capw": [
+    "The",
+    "Circle",
+    "votes.",
+    "Badr's",
+    "idea",
+    "wins:",
+    "one",
+    "extra",
+    "pot",
+    "for",
+    "the",
+    "street."
+   ],
+   "capmap": [
+    0,
+    1,
+    3,
+    4,
+    6,
+    7,
+    9,
+    10,
+    12,
+    13,
+    15,
+    16
+   ],
+   "words": [
+    {
+     "w": "Then",
+     "s": 35.217,
+     "e": 35.477
+    },
+    {
+     "w": "the",
+     "s": 35.477,
+     "e": 35.695
+    },
+    {
+     "w": "Circle",
+     "s": 35.695,
+     "e": 36.04
+    },
+    {
+     "w": "votes.",
+     "s": 36.04,
+     "e": 36.468
+    },
+    {
+     "w": "Badr's",
+     "s": 36.468,
+     "e": 36.77
+    },
+    {
+     "w": "idea",
+     "s": 36.77,
+     "e": 37.031
+    },
+    {
+     "w": "wins,",
+     "s": 37.031,
+     "e": 37.417
+    },
+    {
+     "w": "one",
+     "s": 37.417,
+     "e": 37.635
+    },
+    {
+     "w": "extra",
+     "s": 37.635,
+     "e": 37.938
+    },
+    {
+     "w": "pot",
+     "s": 37.938,
+     "e": 38.156
+    },
+    {
+     "w": "of",
+     "s": 38.156,
+     "e": 38.333
+    },
+    {
+     "w": "food",
+     "s": 38.333,
+     "e": 38.593
+    },
+    {
+     "w": "shared",
+     "s": 38.593,
+     "e": 38.937
+    },
+    {
+     "w": "with",
+     "s": 38.937,
+     "e": 39.198
+    },
+    {
+     "w": "the",
+     "s": 39.198,
+     "e": 39.416
+    },
+    {
+     "w": "whole",
+     "s": 39.416,
+     "e": 39.718
+    },
+    {
+     "w": "street.",
+     "s": 39.718,
+     "e": 40.189
+    }
+   ]
+  },
+  {
+   "id": "d6_0",
+   "beat": "d6",
+   "start": 42.159,
+   "dur": 6.763,
+   "tempo": 1.0,
+   "cap": "They cook it, and report back with a photo.",
+   "capw": [
+    "They",
+    "cook",
+    "it,",
+    "and",
+    "report",
+    "back",
+    "with",
+    "a",
+    "photo."
+   ],
+   "capmap": [
+    0,
+    3,
+    6,
+    9,
+    12,
+    14,
+    17,
+    20,
+    23
+   ],
+   "words": [
+    {
+     "w": "They",
+     "s": 42.279,
+     "e": 42.513
+    },
+    {
+     "w": "cook",
+     "s": 42.513,
+     "e": 42.748
+    },
+    {
+     "w": "it,",
+     "s": 42.748,
+     "e": 43.02
+    },
+    {
+     "w": "and",
+     "s": 43.02,
+     "e": 43.217
+    },
+    {
+     "w": "the",
+     "s": 43.217,
+     "e": 43.413
+    },
+    {
+     "w": "first",
+     "s": 43.413,
+     "e": 43.686
+    },
+    {
+     "w": "bowl",
+     "s": 43.686,
+     "e": 43.92
+    },
+    {
+     "w": "goes",
+     "s": 43.92,
+     "e": 44.155
+    },
+    {
+     "w": "to",
+     "s": 44.155,
+     "e": 44.314
+    },
+    {
+     "w": "Uncle",
+     "s": 44.314,
+     "e": 44.586
+    },
+    {
+     "w": "Salim.",
+     "s": 44.586,
+     "e": 44.972
+    },
+    {
+     "w": "Then",
+     "s": 44.972,
+     "e": 45.206
+    },
+    {
+     "w": "they",
+     "s": 45.206,
+     "e": 45.441
+    },
+    {
+     "w": "report:",
+     "s": 45.441,
+     "e": 45.864
+    },
+    {
+     "w": "what",
+     "s": 45.864,
+     "e": 46.099
+    },
+    {
+     "w": "they",
+     "s": 46.099,
+     "e": 46.333
+    },
+    {
+     "w": "did,",
+     "s": 46.333,
+     "e": 46.644
+    },
+    {
+     "w": "who",
+     "s": 46.644,
+     "e": 46.84
+    },
+    {
+     "w": "helped,",
+     "s": 46.84,
+     "e": 47.264
+    },
+    {
+     "w": "who",
+     "s": 47.264,
+     "e": 47.461
+    },
+    {
+     "w": "benefited,",
+     "s": 47.461,
+     "e": 47.998
+    },
+    {
+     "w": "and",
+     "s": 47.998,
+     "e": 48.194
+    },
+    {
+     "w": "a",
+     "s": 48.194,
+     "e": 48.316
+    },
+    {
+     "w": "photo.",
+     "s": 48.316,
+     "e": 48.701
+    }
+   ]
+  },
+  {
+   "id": "d6_1",
+   "beat": "d6",
+   "start": 49.371,
+   "dur": 5.099,
+   "tempo": 1.0,
+   "cap": "The pledge is now RM 180, but it stays locked.",
+   "capw": [
+    "The",
+    "pledge",
+    "is",
+    "now",
+    "RM",
+    "180,",
+    "but",
+    "it",
+    "stays",
+    "locked."
+   ],
+   "capmap": [
+    0,
+    2,
+    4,
+    5,
+    7,
+    9,
+    11,
+    12,
+    14,
+    16
+   ],
+   "words": [
+    {
+     "w": "The",
+     "s": 49.491,
+     "e": 49.695
+    },
+    {
+     "w": "sponsor's",
+     "s": 49.695,
+     "e": 50.095
+    },
+    {
+     "w": "pledge",
+     "s": 50.095,
+     "e": 50.416
+    },
+    {
+     "w": "for",
+     "s": 50.416,
+     "e": 50.62
+    },
+    {
+     "w": "their",
+     "s": 50.62,
+     "e": 50.902
+    },
+    {
+     "w": "Circle",
+     "s": 50.902,
+     "e": 51.224
+    },
+    {
+     "w": "is",
+     "s": 51.224,
+     "e": 51.389
+    },
+    {
+     "w": "now",
+     "s": 51.389,
+     "e": 51.592
+    },
+    {
+     "w": "one",
+     "s": 51.592,
+     "e": 51.796
+    },
+    {
+     "w": "hundred",
+     "s": 51.796,
+     "e": 52.157
+    },
+    {
+     "w": "and",
+     "s": 52.157,
+     "e": 52.361
+    },
+    {
+     "w": "eighty",
+     "s": 52.361,
+     "e": 52.682
+    },
+    {
+     "w": "ringgit,",
+     "s": 52.682,
+     "e": 53.16
+    },
+    {
+     "w": "but",
+     "s": 53.16,
+     "e": 53.364
+    },
+    {
+     "w": "it",
+     "s": 53.364,
+     "e": 53.529
+    },
+    {
+     "w": "stays",
+     "s": 53.529,
+     "e": 53.811
+    },
+    {
+     "w": "locked.",
+     "s": 53.811,
+     "e": 54.25
+    }
+   ]
+  },
+  {
+   "id": "d7_0",
+   "beat": "d7",
+   "start": 56.52,
+   "dur": 5.227,
+   "tempo": 1.0,
+   "cap": "It unlocks only when someone outside the Circle confirms. Faris is that organiser.",
+   "capw": [
+    "It",
+    "unlocks",
+    "only",
+    "when",
+    "someone",
+    "outside",
+    "the",
+    "Circle",
+    "confirms.",
+    "Faris",
+    "is",
+    "that",
+    "organiser."
+   ],
+   "capmap": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "words": [
+    {
+     "w": "It",
+     "s": 56.64,
+     "e": 56.84
+    },
+    {
+     "w": "unlocks",
+     "s": 56.84,
+     "e": 57.278
+    },
+    {
+     "w": "only",
+     "s": 57.278,
+     "e": 57.574
+    },
+    {
+     "w": "when",
+     "s": 57.574,
+     "e": 57.869
+    },
+    {
+     "w": "someone",
+     "s": 57.869,
+     "e": 58.307
+    },
+    {
+     "w": "outside",
+     "s": 58.307,
+     "e": 58.745
+    },
+    {
+     "w": "the",
+     "s": 58.745,
+     "e": 58.993
+    },
+    {
+     "w": "Circle",
+     "s": 58.993,
+     "e": 59.383
+    },
+    {
+     "w": "confirms.",
+     "s": 59.383,
+     "e": 60.012
+    },
+    {
+     "w": "Faris",
+     "s": 60.012,
+     "e": 60.355
+    },
+    {
+     "w": "is",
+     "s": 60.355,
+     "e": 60.555
+    },
+    {
+     "w": "that",
+     "s": 60.555,
+     "e": 60.85
+    },
+    {
+     "w": "organiser.",
+     "s": 60.85,
+     "e": 61.527
+    }
+   ]
+  },
+  {
+   "id": "d7_1",
+   "beat": "d7",
+   "start": 62.197,
+   "dur": 2.112,
+   "tempo": 1.0,
+   "cap": "One click, and the funding is released.",
+   "capw": [
+    "One",
+    "click,",
+    "and",
+    "the",
+    "funding",
+    "is",
+    "released."
+   ],
+   "capmap": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "words": [
+    {
+     "w": "One",
+     "s": 62.317,
+     "e": 62.493
+    },
+    {
+     "w": "click,",
+     "s": 62.493,
+     "e": 62.837
+    },
+    {
+     "w": "and",
+     "s": 62.837,
+     "e": 63.013
+    },
+    {
+     "w": "the",
+     "s": 63.013,
+     "e": 63.189
+    },
+    {
+     "w": "funding",
+     "s": 63.189,
+     "e": 63.5
+    },
+    {
+     "w": "is",
+     "s": 63.5,
+     "e": 63.642
+    },
+    {
+     "w": "released.",
+     "s": 63.642,
+     "e": 64.089
+    }
+   ]
+  },
+  {
+   "id": "d8_0",
+   "beat": "d8",
+   "start": 66.359,
+   "dur": 4.309,
+   "tempo": 1.0,
+   "cap": "Daniel is the sponsor. His console answers the questions his board will ask.",
+   "capw": [
+    "Daniel",
+    "is",
+    "the",
+    "sponsor.",
+    "His",
+    "console",
+    "answers",
+    "the",
+    "questions",
+    "his",
+    "board",
+    "will",
+    "ask."
+   ],
+   "capmap": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "words": [
+    {
+     "w": "Daniel",
+     "s": 66.479,
+     "e": 66.816
+    },
+    {
+     "w": "is",
+     "s": 66.816,
+     "e": 66.988
+    },
+    {
+     "w": "the",
+     "s": 66.988,
+     "e": 67.202
+    },
+    {
+     "w": "sponsor.",
+     "s": 67.202,
+     "e": 67.703
+    },
+    {
+     "w": "His",
+     "s": 67.703,
+     "e": 67.917
+    },
+    {
+     "w": "console",
+     "s": 67.917,
+     "e": 68.295
+    },
+    {
+     "w": "answers",
+     "s": 68.295,
+     "e": 68.673
+    },
+    {
+     "w": "the",
+     "s": 68.673,
+     "e": 68.887
+    },
+    {
+     "w": "questions",
+     "s": 68.887,
+     "e": 69.347
+    },
+    {
+     "w": "his",
+     "s": 69.347,
+     "e": 69.56
+    },
+    {
+     "w": "board",
+     "s": 69.56,
+     "e": 69.856
+    },
+    {
+     "w": "will",
+     "s": 69.856,
+     "e": 70.111
+    },
+    {
+     "w": "ask.",
+     "s": 70.111,
+     "e": 70.448
+    }
+   ]
+  },
+  {
+   "id": "d8_1",
+   "beat": "d8",
+   "start": 71.118,
+   "dur": 5.333,
+   "tempo": 1.0,
+   "cap": "How many took part, kept going, and were helped.",
+   "capw": [
+    "How",
+    "many",
+    "took",
+    "part,",
+    "kept",
+    "going,",
+    "and",
+    "were",
+    "helped."
+   ],
+   "capmap": [
+    0,
+    2,
+    5,
+    7,
+    10,
+    12,
+    14,
+    17,
+    19
+   ],
+   "words": [
+    {
+     "w": "Did",
+     "s": 71.238,
+     "e": 71.429
+    },
+    {
+     "w": "the",
+     "s": 71.429,
+     "e": 71.62
+    },
+    {
+     "w": "money",
+     "s": 71.62,
+     "e": 71.884
+    },
+    {
+     "w": "make",
+     "s": 71.884,
+     "e": 72.112
+    },
+    {
+     "w": "an",
+     "s": 72.112,
+     "e": 72.266
+    },
+    {
+     "w": "impact?",
+     "s": 72.266,
+     "e": 72.677
+    },
+    {
+     "w": "How",
+     "s": 72.677,
+     "e": 72.868
+    },
+    {
+     "w": "many",
+     "s": 72.868,
+     "e": 73.096
+    },
+    {
+     "w": "took",
+     "s": 73.096,
+     "e": 73.323
+    },
+    {
+     "w": "part,",
+     "s": 73.323,
+     "e": 73.661
+    },
+    {
+     "w": "how",
+     "s": 73.661,
+     "e": 73.852
+    },
+    {
+     "w": "many",
+     "s": 73.852,
+     "e": 74.08
+    },
+    {
+     "w": "kept",
+     "s": 74.08,
+     "e": 74.307
+    },
+    {
+     "w": "going,",
+     "s": 74.307,
+     "e": 74.682
+    },
+    {
+     "w": "and",
+     "s": 74.682,
+     "e": 74.873
+    },
+    {
+     "w": "how",
+     "s": 74.873,
+     "e": 75.064
+    },
+    {
+     "w": "many",
+     "s": 75.064,
+     "e": 75.291
+    },
+    {
+     "w": "people",
+     "s": 75.291,
+     "e": 75.592
+    },
+    {
+     "w": "were",
+     "s": 75.592,
+     "e": 75.82
+    },
+    {
+     "w": "helped.",
+     "s": 75.82,
+     "e": 76.231
+    }
+   ]
+  },
+  {
+   "id": "d8_2",
+   "beat": "d8",
+   "start": 76.901,
+   "dur": 5.035,
+   "tempo": 1.0,
+   "cap": "Every release and receipt, plus evidence. No names.",
+   "capw": [
+    "Every",
+    "release",
+    "and",
+    "receipt,",
+    "plus",
+    "evidence.",
+    "No",
+    "names."
+   ],
+   "capmap": [
+    0,
+    2,
+    5,
+    7,
+    9,
+    11,
+    14,
+    16
+   ],
+   "words": [
+    {
+     "w": "And",
+     "s": 77.021,
+     "e": 77.219
+    },
+    {
+     "w": "the",
+     "s": 77.219,
+     "e": 77.417
+    },
+    {
+     "w": "proof.",
+     "s": 77.417,
+     "e": 77.805
+    },
+    {
+     "w": "A",
+     "s": 77.805,
+     "e": 77.927
+    },
+    {
+     "w": "ledger",
+     "s": 77.927,
+     "e": 78.239
+    },
+    {
+     "w": "of",
+     "s": 78.239,
+     "e": 78.399
+    },
+    {
+     "w": "every",
+     "s": 78.399,
+     "e": 78.672
+    },
+    {
+     "w": "release",
+     "s": 78.672,
+     "e": 79.022
+    },
+    {
+     "w": "and",
+     "s": 79.022,
+     "e": 79.22
+    },
+    {
+     "w": "receipt,",
+     "s": 79.22,
+     "e": 79.684
+    },
+    {
+     "w": "and",
+     "s": 79.684,
+     "e": 79.882
+    },
+    {
+     "w": "the",
+     "s": 79.882,
+     "e": 80.08
+    },
+    {
+     "w": "Circles'",
+     "s": 80.08,
+     "e": 80.43
+    },
+    {
+     "w": "evidence,",
+     "s": 80.43,
+     "e": 80.932
+    },
+    {
+     "w": "with",
+     "s": 80.932,
+     "e": 81.168
+    },
+    {
+     "w": "no",
+     "s": 81.168,
+     "e": 81.328
+    },
+    {
+     "w": "names.",
+     "s": 81.328,
+     "e": 81.716
+    }
+   ]
+  },
+  {
+   "id": "d9_0",
+   "beat": "d9",
+   "start": 83.586,
+   "dur": 4.117,
+   "tempo": 1.0,
+   "cap": "Next season, he launches again, with a new budget, new rules, and a new cap.",
+   "capw": [
+    "Next",
+    "season,",
+    "he",
+    "launches",
+    "again,",
+    "with",
+    "a",
+    "new",
+    "budget,",
+    "new",
+    "rules,",
+    "and",
+    "a",
+    "new",
+    "cap."
+   ],
+   "capmap": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "words": [
+    {
+     "w": "Next",
+     "s": 83.706,
+     "e": 83.929
+    },
+    {
+     "w": "season,",
+     "s": 83.929,
+     "e": 84.332
+    },
+    {
+     "w": "he",
+     "s": 84.332,
+     "e": 84.483
+    },
+    {
+     "w": "launches",
+     "s": 84.483,
+     "e": 84.85
+    },
+    {
+     "w": "again,",
+     "s": 84.85,
+     "e": 85.217
+    },
+    {
+     "w": "with",
+     "s": 85.217,
+     "e": 85.44
+    },
+    {
+     "w": "a",
+     "s": 85.44,
+     "e": 85.555
+    },
+    {
+     "w": "new",
+     "s": 85.555,
+     "e": 85.742
+    },
+    {
+     "w": "budget,",
+     "s": 85.742,
+     "e": 86.145
+    },
+    {
+     "w": "new",
+     "s": 86.145,
+     "e": 86.332
+    },
+    {
+     "w": "rules,",
+     "s": 86.332,
+     "e": 86.699
+    },
+    {
+     "w": "and",
+     "s": 86.699,
+     "e": 86.886
+    },
+    {
+     "w": "a",
+     "s": 86.886,
+     "e": 87.001
+    },
+    {
+     "w": "new",
+     "s": 87.001,
+     "e": 87.188
+    },
+    {
+     "w": "cap.",
+     "s": 87.188,
+     "e": 87.483
+    }
+   ]
+  },
+  {
+   "id": "d9_1",
+   "beat": "d9",
+   "start": 88.153,
+   "dur": 2.731,
+   "tempo": 1.0,
+   "cap": "Learn together. Act together. Prove the good you did.",
+   "capw": [
+    "Learn",
+    "together.",
+    "Act",
+    "together.",
+    "Prove",
+    "the",
+    "good",
+    "you",
+    "did."
+   ],
+   "capmap": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "words": [
+    {
+     "w": "Learn",
+     "s": 88.273,
+     "e": 88.516
+    },
+    {
+     "w": "together.",
+     "s": 88.516,
+     "e": 88.962
+    },
+    {
+     "w": "Act",
+     "s": 88.962,
+     "e": 89.138
+    },
+    {
+     "w": "together.",
+     "s": 89.138,
+     "e": 89.583
+    },
+    {
+     "w": "Prove",
+     "s": 89.583,
+     "e": 89.827
+    },
+    {
+     "w": "the",
+     "s": 89.827,
+     "e": 90.002
+    },
+    {
+     "w": "good",
+     "s": 90.002,
+     "e": 90.212
+    },
+    {
+     "w": "you",
+     "s": 90.212,
+     "e": 90.387
+    },
+    {
+     "w": "did.",
+     "s": 90.387,
+     "e": 90.664
+    }
+   ]
+  }
+ ],
+ "clips": [
+  {
+   "file": "/home/user/Rawia/video/rawiya-pitch/demo/clips_kokoro/d1_0.wav",
+   "start": 0.5,
+   "tempo": 1.0
+  },
+  {
+   "file": "/home/user/Rawia/video/rawiya-pitch/demo/clips_kokoro/d2_0.wav",
+   "start": 8.715,
+   "tempo": 1.0
+  },
+  {
+   "file": "/home/user/Rawia/video/rawiya-pitch/demo/clips_kokoro/d2_1.wav",
+   "start": 12.323,
+   "tempo": 1.0
+  },
+  {
+   "file": "/home/user/Rawia/video/rawiya-pitch/demo/clips_kokoro/d3_0.wav",
+   "start": 17.095,
+   "tempo": 1.0
+  },
+  {
+   "file": "/home/user/Rawia/video/rawiya-pitch/demo/clips_kokoro/d3_1.wav",
+   "start": 19.913,
+   "tempo": 1.0
+  },
+  {
+   "file": "/home/user/Rawia/video/rawiya-pitch/demo/clips_kokoro/d3_2.wav",
+   "start": 23.563,
+   "tempo": 1.0
+  },
+  {
+   "file": "/home/user/Rawia/video/rawiya-pitch/demo/clips_kokoro/d4_0.wav",
+   "start": 28.791,
+   "tempo": 1.0
+  },
+  {
+   "file": "/home/user/Rawia/video/rawiya-pitch/demo/clips_kokoro/d5_0.wav",
+   "start": 35.097,
+   "tempo": 1.0
+  },
+  {
+   "file": "/home/user/Rawia/video/rawiya-pitch/demo/clips_kokoro/d6_0.wav",
+   "start": 42.159,
+   "tempo": 1.0
+  },
+  {
+   "file": "/home/user/Rawia/video/rawiya-pitch/demo/clips_kokoro/d6_1.wav",
+   "start": 49.371,
+   "tempo": 1.0
+  },
+  {
+   "file": "/home/user/Rawia/video/rawiya-pitch/demo/clips_kokoro/d7_0.wav",
+   "start": 56.52,
+   "tempo": 1.0
+  },
+  {
+   "file": "/home/user/Rawia/video/rawiya-pitch/demo/clips_kokoro/d7_1.wav",
+   "start": 62.197,
+   "tempo": 1.0
+  },
+  {
+   "file": "/home/user/Rawia/video/rawiya-pitch/demo/clips_kokoro/d8_0.wav",
+   "start": 66.359,
+   "tempo": 1.0
+  },
+  {
+   "file": "/home/user/Rawia/video/rawiya-pitch/demo/clips_kokoro/d8_1.wav",
+   "start": 71.118,
+   "tempo": 1.0
+  },
+  {
+   "file": "/home/user/Rawia/video/rawiya-pitch/demo/clips_kokoro/d8_2.wav",
+   "start": 76.901,
+   "tempo": 1.0
+  },
+  {
+   "file": "/home/user/Rawia/video/rawiya-pitch/demo/clips_kokoro/d9_0.wav",
+   "start": 83.586,
+   "tempo": 1.0
+  },
+  {
+   "file": "/home/user/Rawia/video/rawiya-pitch/demo/clips_kokoro/d9_1.wav",
+   "start": 88.153,
+   "tempo": 1.0
+  }
+ ],
+ "speed": 1.0,
+ "total": 93.534
+}

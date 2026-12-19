@@ -1,0 +1,109 @@
+{
+  "schema": "video-creation-skills.brand/1",
+  "name": "Rawiya",
+  "slug": "rawiya",
+  "website": "",
+  "tagline": "Learn together. Act together. Leave a documented impact.",
+  "cta": "Fund a Circle with Rawiya",
+  "colors": {
+    "ink": "#0A1124",
+    "primary": "#131F3C",
+    "secondary": "#FFD188",
+    "highlight": "#5BD9C6",
+    "positive": "#2E8B57",
+    "background": "#FBF5E9",
+    "paper": "#FFFDF7",
+    "frame": "#0A1124",
+    "muted": "#6B5F57",
+    "text": "#2A2230",
+    "line": "#E7DCC7"
+  },
+  "gradient": "linear-gradient(135deg,#0A1124 0%,#131F3C 55%,#4B2039 100%)",
+  "fonts": {
+    "display": {
+      "family": "Cairo",
+      "file": "fonts/Cairo-VF.ttf",
+      "weights": "200 1000",
+      "google": ""
+    },
+    "body": {
+      "family": "Alegreya Sans",
+      "file": "fonts/AlegreyaSans-Medium.ttf",
+      "weights": "500",
+      "google": ""
+    },
+    "mono": {
+      "family": "DM Mono",
+      "file": "",
+      "weights": "400 500",
+      "google": ""
+    }
+  },
+  "logo": {
+    "color": "logos/rawiya-en.svg",
+    "inverse": "logos/rawiya-en.svg",
+    "mark": "logos/mark.svg"
+  },
+  "voice": {
+    "tone": [
+      "warm",
+      "hopeful",
+      "grounded",
+      "clear"
+    ],
+    "person": "we / you",
+    "reading_level": "plain, grade 8",
+    "do": [
+      "Name the real change: learning that becomes a good deed",
+      "Use simple, respectful language about faith",
+      "Say 'simulated' when money in the prototype is shown"
+    ],
+    "dont": [
+      "Overclaim real donations in the prototype",
+      "Hype words",
+      "Preach"
+    ],
+    "banned": {
+      "revolutionary": "new",
+      "game-changer": "different",
+      "leverage": "use",
+      "synergy": "working together"
+    },
+    "soft": {},
+    "pronunciations": {
+      "Rawiya": "Rah-wee-ya",
+      "Majlis": "Maj-lis",
+      "Seerah": "See-rah",
+      "Ihsan": "Ih-saan",
+      "Al-Jar": "Al Jaar",
+      "RM": "ringgit"
+    },
+    "product_terms": [
+      "Rawiya",
+      "Circle",
+      "Majlis Circle",
+      "Impact Multiplier",
+      "Sponsor Campaign Studio",
+      "Impact Dashboard",
+      "Legacy Challenge",
+      "Knowledge for Good"
+    ]
+  },
+  "audio": {
+    "music_mood": "calm-pad",
+    "voice_hint": "warm, calm narrator"
+  },
+  "sources": [
+    {
+      "kind": "local",
+      "ref": "Rawiya game: dist/style.css, dist/fonts.css, dist/art/*.svg",
+      "used_for": "colours, fonts, logos"
+    },
+    {
+      "kind": "user",
+      "ref": "pitch text in conversation",
+      "used_for": "tone, tagline"
+    }
+  ],
+  "updated": "2026-12-19"
+}

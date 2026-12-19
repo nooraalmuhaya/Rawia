@@ -1,0 +1,7 @@
+# regenerable or heavy build outputs
+**/clips_kokoro/
+**/out/rehearsal/
+**/raw/
+quick/voice.wav
+**/quick/voice.wav
+**/quick/list.txt

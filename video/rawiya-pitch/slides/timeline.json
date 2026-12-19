@@ -1,0 +1,1528 @@
+{
+ "beats": [
+  {
+   "id": "thesis",
+   "start": 0.5,
+   "end": 15.185
+  },
+  {
+   "id": "problem",
+   "start": 15.185,
+   "end": 25.369
+  },
+  {
+   "id": "loop",
+   "start": 25.369,
+   "end": 40.481
+  },
+  {
+   "id": "multiplier",
+   "start": 40.481,
+   "end": 54.783
+  },
+  {
+   "id": "model",
+   "start": 54.783,
+   "end": 69.937
+  },
+  {
+   "id": "handoff",
+   "start": 69.937,
+   "end": 77.922
+  }
+ ],
+ "lines": [
+  {
+   "id": "thesis_0",
+   "beat": "thesis",
+   "start": 0.5,
+   "dur": 4.8,
+   "tempo": 1.0,
+   "cap": "Most Islamic quiz apps end at a score. Rawiya ends at a good deed you can prove.",
+   "capw": [
+    "Most",
+    "Islamic",
+    "quiz",
+    "apps",
+    "end",
+    "at",
+    "a",
+    "score.",
+    "Rawiya",
+    "ends",
+    "at",
+    "a",
+    "good",
+    "deed",
+    "you",
+    "can",
+    "prove."
+   ],
+   "capmap": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+   ],
+   "words": [
+    {
+     "w": "Most",
+     "s": 0.62,
+     "e": 0.882
+    },
+    {
+     "w": "Islamic",
+     "s": 0.882,
+     "e": 1.272
+    },
+    {
+     "w": "quiz",
+     "s": 1.272,
+     "e": 1.534
+    },
+    {
+     "w": "apps",
+     "s": 1.534,
+     "e": 1.796
+    },
+    {
+     "w": "end",
+     "s": 1.796,
+     "e": 2.016
+    },
+    {
+     "w": "at",
+     "s": 2.016,
+     "e": 2.194
+    },
+    {
+     "w": "a",
+     "s": 2.194,
+     "e": 2.33
+    },
+    {
+     "w": "score.",
+     "s": 2.33,
+     "e": 2.761
+    },
+    {
+     "w": "Rawiya",
+     "s": 2.761,
+     "e": 3.108
+    },
+    {
+     "w": "ends",
+     "s": 3.108,
+     "e": 3.37
+    },
+    {
+     "w": "at",
+     "s": 3.37,
+     "e": 3.548
+    },
+    {
+     "w": "a",
+     "s": 3.548,
+     "e": 3.684
+    },
+    {
+     "w": "good",
+     "s": 3.684,
+     "e": 3.946
+    },
+    {
+     "w": "deed",
+     "s": 3.946,
+     "e": 4.208
+    },
+    {
+     "w": "you",
+     "s": 4.208,
+     "e": 4.428
+    },
+    {
+     "w": "can",
+     "s": 4.428,
+     "e": 4.648
+    },
+    {
+     "w": "prove.",
+     "s": 4.648,
+     "e": 5.08
+    }
+   ]
+  },
+  {
+   "id": "thesis_1",
+   "beat": "thesis",
+   "start": 5.75,
+   "dur": 8.085,
+   "tempo": 1.0,
+   "cap": "This week: ihsan to the neighbour. A Circle cooks for its street, a sponsor pays.",
+   "capw": [
+    "This",
+    "week:",
+    "ihsan",
+    "to",
+    "the",
+    "neighbour.",
+    "A",
+    "Circle",
+    "cooks",
+    "for",
+    "its",
+    "street,",
+    "a",
+    "sponsor",
+    "pays."
+   ],
+   "capmap": [
+    0,
+    2,
+    4,
+    6,
+    8,
+    10,
+    12,
+    14,
+    16,
+    18,
+    20,
+    22,
+    24,
+    26,
+    28
+   ],
+   "words": [
+    {
+     "w": "This",
+     "s": 5.87,
+     "e": 6.107
+    },
+    {
+     "w": "week's",
+     "s": 6.107,
+     "e": 6.382
+    },
+    {
+     "w": "lesson",
+     "s": 6.382,
+     "e": 6.695
+    },
+    {
+     "w": "is",
+     "s": 6.695,
+     "e": 6.855
+    },
+    {
+     "w": "ihsan,",
+     "s": 6.855,
+     "e": 7.245
+    },
+    {
+     "w": "excellence",
+     "s": 7.245,
+     "e": 7.711
+    },
+    {
+     "w": "to",
+     "s": 7.711,
+     "e": 7.871
+    },
+    {
+     "w": "your",
+     "s": 7.871,
+     "e": 8.108
+    },
+    {
+     "w": "neighbour.",
+     "s": 8.108,
+     "e": 8.65
+    },
+    {
+     "w": "By",
+     "s": 8.65,
+     "e": 8.811
+    },
+    {
+     "w": "the",
+     "s": 8.811,
+     "e": 9.009
+    },
+    {
+     "w": "weekend,",
+     "s": 9.009,
+     "e": 9.475
+    },
+    {
+     "w": "a",
+     "s": 9.475,
+     "e": 9.598
+    },
+    {
+     "w": "small",
+     "s": 9.598,
+     "e": 9.873
+    },
+    {
+     "w": "Circle",
+     "s": 9.873,
+     "e": 10.186
+    },
+    {
+     "w": "of",
+     "s": 10.186,
+     "e": 10.346
+    },
+    {
+     "w": "friends",
+     "s": 10.346,
+     "e": 10.697
+    },
+    {
+     "w": "has",
+     "s": 10.697,
+     "e": 10.896
+    },
+    {
+     "w": "cooked",
+     "s": 10.896,
+     "e": 11.209
+    },
+    {
+     "w": "for",
+     "s": 11.209,
+     "e": 11.408
+    },
+    {
+     "w": "its",
+     "s": 11.408,
+     "e": 11.606
+    },
+    {
+     "w": "street,",
+     "s": 11.606,
+     "e": 12.034
+    },
+    {
+     "w": "and",
+     "s": 12.034,
+     "e": 12.233
+    },
+    {
+     "w": "a",
+     "s": 12.233,
+     "e": 12.355
+    },
+    {
+     "w": "sponsor",
+     "s": 12.355,
+     "e": 12.706
+    },
+    {
+     "w": "has",
+     "s": 12.706,
+     "e": 12.905
+    },
+    {
+     "w": "paid",
+     "s": 12.905,
+     "e": 13.142
+    },
+    {
+     "w": "for",
+     "s": 13.142,
+     "e": 13.34
+    },
+    {
+     "w": "it.",
+     "s": 13.34,
+     "e": 13.615
+    }
+   ]
+  },
+  {
+   "id": "problem_0",
+   "beat": "problem",
+   "start": 15.185,
+   "dur": 3.669,
+   "tempo": 1.0,
+   "cap": "Today it's game, points, donation, with nothing real in between.",
+   "capw": [
+    "Today",
+    "it's",
+    "game,",
+    "points,",
+    "donation,",
+    "with",
+    "nothing",
+    "real",
+    "in",
+    "between."
+   ],
+   "capmap": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "words": [
+    {
+     "w": "Today",
+     "s": 15.305,
+     "e": 15.591
+    },
+    {
+     "w": "it's",
+     "s": 15.591,
+     "e": 15.797
+    },
+    {
+     "w": "game,",
+     "s": 15.797,
+     "e": 16.161
+    },
+    {
+     "w": "points,",
+     "s": 16.161,
+     "e": 16.605
+    },
+    {
+     "w": "donation,",
+     "s": 16.605,
+     "e": 17.129
+    },
+    {
+     "w": "with",
+     "s": 17.129,
+     "e": 17.374
+    },
+    {
+     "w": "nothing",
+     "s": 17.374,
+     "e": 17.739
+    },
+    {
+     "w": "real",
+     "s": 17.739,
+     "e": 17.985
+    },
+    {
+     "w": "in",
+     "s": 17.985,
+     "e": 18.151
+    },
+    {
+     "w": "between.",
+     "s": 18.151,
+     "e": 18.635
+    }
+   ]
+  },
+  {
+   "id": "problem_1",
+   "beat": "problem",
+   "start": 19.305,
+   "dur": 4.715,
+   "tempo": 1.0,
+   "cap": "And sponsors still ask one hard question. What did my money actually change?",
+   "capw": [
+    "And",
+    "sponsors",
+    "still",
+    "ask",
+    "one",
+    "hard",
+    "question.",
+    "What",
+    "did",
+    "my",
+    "money",
+    "actually",
+    "change?"
+   ],
+   "capmap": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "words": [
+    {
+     "w": "And",
+     "s": 19.425,
+     "e": 19.66
+    },
+    {
+     "w": "sponsors",
+     "s": 19.66,
+     "e": 20.122
+    },
+    {
+     "w": "still",
+     "s": 20.122,
+     "e": 20.448
+    },
+    {
+     "w": "ask",
+     "s": 20.448,
+     "e": 20.684
+    },
+    {
+     "w": "one",
+     "s": 20.684,
+     "e": 20.919
+    },
+    {
+     "w": "hard",
+     "s": 20.919,
+     "e": 21.2
+    },
+    {
+     "w": "question.",
+     "s": 21.2,
+     "e": 21.798
+    },
+    {
+     "w": "What",
+     "s": 21.798,
+     "e": 22.078
+    },
+    {
+     "w": "did",
+     "s": 22.078,
+     "e": 22.314
+    },
+    {
+     "w": "my",
+     "s": 22.314,
+     "e": 22.504
+    },
+    {
+     "w": "money",
+     "s": 22.504,
+     "e": 22.83
+    },
+    {
+     "w": "actually",
+     "s": 22.83,
+     "e": 23.292
+    },
+    {
+     "w": "change?",
+     "s": 23.292,
+     "e": 23.799
+    }
+   ]
+  },
+  {
+   "id": "loop_0",
+   "beat": "loop",
+   "start": 25.369,
+   "dur": 4.523,
+   "tempo": 1.0,
+   "cap": "So we changed the loop. Learn, apply, share, collaborate, documented impact.",
+   "capw": [
+    "So",
+    "we",
+    "changed",
+    "the",
+    "loop.",
+    "Learn,",
+    "apply,",
+    "share,",
+    "collaborate,",
+    "documented",
+    "impact."
+   ],
+   "capmap": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "words": [
+    {
+     "w": "So",
+     "s": 25.489,
+     "e": 25.661
+    },
+    {
+     "w": "we",
+     "s": 25.661,
+     "e": 25.833
+    },
+    {
+     "w": "changed",
+     "s": 25.833,
+     "e": 26.21
+    },
+    {
+     "w": "the",
+     "s": 26.21,
+     "e": 26.422
+    },
+    {
+     "w": "loop.",
+     "s": 26.422,
+     "e": 26.799
+    },
+    {
+     "w": "Learn,",
+     "s": 26.799,
+     "e": 27.216
+    },
+    {
+     "w": "apply,",
+     "s": 27.216,
+     "e": 27.634
+    },
+    {
+     "w": "share,",
+     "s": 27.634,
+     "e": 28.051
+    },
+    {
+     "w": "collaborate,",
+     "s": 28.051,
+     "e": 28.714
+    },
+    {
+     "w": "documented",
+     "s": 28.714,
+     "e": 29.214
+    },
+    {
+     "w": "impact.",
+     "s": 29.214,
+     "e": 29.672
+    }
+   ]
+  },
+  {
+   "id": "loop_1",
+   "beat": "loop",
+   "start": 30.342,
+   "dur": 8.789,
+   "tempo": 1.0,
+   "cap": "A Circle of 4 to 10 learns 3 minutes a day, then acts together.",
+   "capw": [
+    "A",
+    "Circle",
+    "of",
+    "4",
+    "to",
+    "10",
+    "learns",
+    "3",
+    "minutes",
+    "a",
+    "day,",
+    "then",
+    "acts",
+    "together."
+   ],
+   "capmap": [
+    0,
+    2,
+    4,
+    7,
+    9,
+    11,
+    13,
+    16,
+    18,
+    20,
+    22,
+    25,
+    27,
+    29
+   ],
+   "words": [
+    {
+     "w": "A",
+     "s": 30.462,
+     "e": 30.594
+    },
+    {
+     "w": "Circle",
+     "s": 30.594,
+     "e": 30.932
+    },
+    {
+     "w": "of",
+     "s": 30.932,
+     "e": 31.105
+    },
+    {
+     "w": "four",
+     "s": 31.105,
+     "e": 31.361
+    },
+    {
+     "w": "to",
+     "s": 31.361,
+     "e": 31.534
+    },
+    {
+     "w": "ten",
+     "s": 31.534,
+     "e": 31.748
+    },
+    {
+     "w": "people",
+     "s": 31.748,
+     "e": 32.086
+    },
+    {
+     "w": "learns",
+     "s": 32.086,
+     "e": 32.424
+    },
+    {
+     "w": "a",
+     "s": 32.424,
+     "e": 32.556
+    },
+    {
+     "w": "three-minute",
+     "s": 32.556,
+     "e": 33.1
+    },
+    {
+     "w": "lesson",
+     "s": 33.1,
+     "e": 33.438
+    },
+    {
+     "w": "together.",
+     "s": 33.438,
+     "e": 33.982
+    },
+    {
+     "w": "Each",
+     "s": 33.982,
+     "e": 34.237
+    },
+    {
+     "w": "member",
+     "s": 34.237,
+     "e": 34.575
+    },
+    {
+     "w": "suggests",
+     "s": 34.575,
+     "e": 34.996
+    },
+    {
+     "w": "a",
+     "s": 34.996,
+     "e": 35.128
+    },
+    {
+     "w": "good",
+     "s": 35.128,
+     "e": 35.383
+    },
+    {
+     "w": "deed,",
+     "s": 35.383,
+     "e": 35.762
+    },
+    {
+     "w": "they",
+     "s": 35.762,
+     "e": 36.018
+    },
+    {
+     "w": "vote",
+     "s": 36.018,
+     "e": 36.273
+    },
+    {
+     "w": "on",
+     "s": 36.273,
+     "e": 36.447
+    },
+    {
+     "w": "one,",
+     "s": 36.447,
+     "e": 36.785
+    },
+    {
+     "w": "do",
+     "s": 36.785,
+     "e": 36.958
+    },
+    {
+     "w": "it",
+     "s": 36.958,
+     "e": 37.131
+    },
+    {
+     "w": "for",
+     "s": 37.131,
+     "e": 37.345
+    },
+    {
+     "w": "their",
+     "s": 37.345,
+     "e": 37.642
+    },
+    {
+     "w": "street,",
+     "s": 37.642,
+     "e": 38.103
+    },
+    {
+     "w": "and",
+     "s": 38.103,
+     "e": 38.318
+    },
+    {
+     "w": "prove",
+     "s": 38.318,
+     "e": 38.615
+    },
+    {
+     "w": "it.",
+     "s": 38.615,
+     "e": 38.911
+    }
+   ]
+  },
+  {
+   "id": "multiplier_0",
+   "beat": "multiplier",
+   "start": 40.481,
+   "dur": 6.357,
+   "tempo": 1.0,
+   "cap": "A sponsor promises a budget. Each verified deed releases a slice.",
+   "capw": [
+    "A",
+    "sponsor",
+    "promises",
+    "a",
+    "budget.",
+    "Each",
+    "verified",
+    "deed",
+    "releases",
+    "a",
+    "slice."
+   ],
+   "capmap": [
+    0,
+    2,
+    4,
+    6,
+    8,
+    10,
+    11,
+    13,
+    15,
+    17,
+    19
+   ],
+   "words": [
+    {
+     "w": "A",
+     "s": 40.601,
+     "e": 40.742
+    },
+    {
+     "w": "sponsor",
+     "s": 40.742,
+     "e": 41.146
+    },
+    {
+     "w": "promises",
+     "s": 41.146,
+     "e": 41.594
+    },
+    {
+     "w": "a",
+     "s": 41.594,
+     "e": 41.735
+    },
+    {
+     "w": "budget,",
+     "s": 41.735,
+     "e": 42.226
+    },
+    {
+     "w": "with",
+     "s": 42.226,
+     "e": 42.499
+    },
+    {
+     "w": "clear",
+     "s": 42.499,
+     "e": 42.815
+    },
+    {
+     "w": "rules",
+     "s": 42.815,
+     "e": 43.131
+    },
+    {
+     "w": "and",
+     "s": 43.131,
+     "e": 43.36
+    },
+    {
+     "w": "a",
+     "s": 43.36,
+     "e": 43.5
+    },
+    {
+     "w": "limit.",
+     "s": 43.5,
+     "e": 43.948
+    },
+    {
+     "w": "Each",
+     "s": 43.948,
+     "e": 44.221
+    },
+    {
+     "w": "verified",
+     "s": 44.221,
+     "e": 44.669
+    },
+    {
+     "w": "good",
+     "s": 44.669,
+     "e": 44.941
+    },
+    {
+     "w": "deed",
+     "s": 44.941,
+     "e": 45.213
+    },
+    {
+     "w": "releases",
+     "s": 45.213,
+     "e": 45.661
+    },
+    {
+     "w": "a",
+     "s": 45.661,
+     "e": 45.802
+    },
+    {
+     "w": "slice",
+     "s": 45.802,
+     "e": 46.118
+    },
+    {
+     "w": "of",
+     "s": 46.118,
+     "e": 46.302
+    },
+    {
+     "w": "it.",
+     "s": 46.302,
+     "e": 46.619
+    }
+   ]
+  },
+  {
+   "id": "multiplier_1",
+   "beat": "multiplier",
+   "start": 47.289,
+   "dur": 6.144,
+   "tempo": 1.0,
+   "cap": "A neutral organiser confirms the deed happened. Then a trusted charity delivers, and attaches the receipt.",
+   "capw": [
+    "A",
+    "neutral",
+    "organiser",
+    "confirms",
+    "the",
+    "deed",
+    "happened.",
+    "Then",
+    "a",
+    "trusted",
+    "charity",
+    "delivers,",
+    "and",
+    "attaches",
+    "the",
+    "receipt."
+   ],
+   "capmap": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "words": [
+    {
+     "w": "A",
+     "s": 47.409,
+     "e": 47.549
+    },
+    {
+     "w": "neutral",
+     "s": 47.549,
+     "e": 47.953
+    },
+    {
+     "w": "organiser",
+     "s": 47.953,
+     "e": 48.445
+    },
+    {
+     "w": "confirms",
+     "s": 48.445,
+     "e": 48.893
+    },
+    {
+     "w": "the",
+     "s": 48.893,
+     "e": 49.121
+    },
+    {
+     "w": "deed",
+     "s": 49.121,
+     "e": 49.393
+    },
+    {
+     "w": "happened.",
+     "s": 49.393,
+     "e": 49.973
+    },
+    {
+     "w": "Then",
+     "s": 49.973,
+     "e": 50.245
+    },
+    {
+     "w": "a",
+     "s": 50.245,
+     "e": 50.385
+    },
+    {
+     "w": "trusted",
+     "s": 50.385,
+     "e": 50.789
+    },
+    {
+     "w": "charity",
+     "s": 50.789,
+     "e": 51.193
+    },
+    {
+     "w": "delivers,",
+     "s": 51.193,
+     "e": 51.773
+    },
+    {
+     "w": "and",
+     "s": 51.773,
+     "e": 52.001
+    },
+    {
+     "w": "attaches",
+     "s": 52.001,
+     "e": 52.449
+    },
+    {
+     "w": "the",
+     "s": 52.449,
+     "e": 52.677
+    },
+    {
+     "w": "receipt.",
+     "s": 52.677,
+     "e": 53.213
+    }
+   ]
+  },
+  {
+   "id": "model_0",
+   "beat": "model",
+   "start": 54.783,
+   "dur": 7.723,
+   "tempo": 1.0,
+   "cap": "Circles join free. Companies fund measurable CSR campaigns.",
+   "capw": [
+    "Circles",
+    "join",
+    "free.",
+    "Companies",
+    "fund",
+    "measurable",
+    "CSR",
+    "campaigns."
+   ],
+   "capmap": [
+    0,
+    3,
+    5,
+    8,
+    11,
+    14,
+    16,
+    19
+   ],
+   "words": [
+    {
+     "w": "Circles",
+     "s": 54.903,
+     "e": 55.309
+    },
+    {
+     "w": "join",
+     "s": 55.309,
+     "e": 55.583
+    },
+    {
+     "w": "free.",
+     "s": 55.583,
+     "e": 55.99
+    },
+    {
+     "w": "Companies",
+     "s": 55.99,
+     "e": 56.485
+    },
+    {
+     "w": "pay",
+     "s": 56.485,
+     "e": 56.715
+    },
+    {
+     "w": "for",
+     "s": 56.715,
+     "e": 56.945
+    },
+    {
+     "w": "social",
+     "s": 56.945,
+     "e": 57.308
+    },
+    {
+     "w": "responsibility",
+     "s": 57.308,
+     "e": 58.024
+    },
+    {
+     "w": "campaigns",
+     "s": 58.024,
+     "e": 58.519
+    },
+    {
+     "w": "they",
+     "s": 58.519,
+     "e": 58.793
+    },
+    {
+     "w": "can",
+     "s": 58.793,
+     "e": 59.023
+    },
+    {
+     "w": "measure,",
+     "s": 59.023,
+     "e": 59.562
+    },
+    {
+     "w": "for",
+     "s": 59.562,
+     "e": 59.792
+    },
+    {
+     "w": "Ramadan,",
+     "s": 59.792,
+     "e": 60.331
+    },
+    {
+     "w": "back",
+     "s": 60.331,
+     "e": 60.605
+    },
+    {
+     "w": "to",
+     "s": 60.605,
+     "e": 60.791
+    },
+    {
+     "w": "school,",
+     "s": 60.791,
+     "e": 61.286
+    },
+    {
+     "w": "or",
+     "s": 61.286,
+     "e": 61.472
+    },
+    {
+     "w": "flood",
+     "s": 61.472,
+     "e": 61.79
+    },
+    {
+     "w": "season.",
+     "s": 61.79,
+     "e": 62.285
+    }
+   ]
+  },
+  {
+   "id": "model_1",
+   "beat": "model",
+   "start": 62.955,
+   "dur": 5.632,
+   "tempo": 1.0,
+   "cap": "Mosques and universities subscribe. And donations stay in their own ledger, apart from our revenue.",
+   "capw": [
+    "Mosques",
+    "and",
+    "universities",
+    "subscribe.",
+    "And",
+    "donations",
+    "stay",
+    "in",
+    "their",
+    "own",
+    "ledger,",
+    "apart",
+    "from",
+    "our",
+    "revenue."
+   ],
+   "capmap": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "words": [
+    {
+     "w": "Mosques",
+     "s": 63.075,
+     "e": 63.468
+    },
+    {
+     "w": "and",
+     "s": 63.468,
+     "e": 63.69
+    },
+    {
+     "w": "universities",
+     "s": 63.69,
+     "e": 64.296
+    },
+    {
+     "w": "subscribe.",
+     "s": 64.296,
+     "e": 64.902
+    },
+    {
+     "w": "And",
+     "s": 64.902,
+     "e": 65.124
+    },
+    {
+     "w": "donations",
+     "s": 65.124,
+     "e": 65.602
+    },
+    {
+     "w": "stay",
+     "s": 65.602,
+     "e": 65.866
+    },
+    {
+     "w": "in",
+     "s": 65.866,
+     "e": 66.046
+    },
+    {
+     "w": "their",
+     "s": 66.046,
+     "e": 66.353
+    },
+    {
+     "w": "own",
+     "s": 66.353,
+     "e": 66.575
+    },
+    {
+     "w": "ledger,",
+     "s": 66.575,
+     "e": 67.053
+    },
+    {
+     "w": "apart",
+     "s": 67.053,
+     "e": 67.36
+    },
+    {
+     "w": "from",
+     "s": 67.36,
+     "e": 67.625
+    },
+    {
+     "w": "our",
+     "s": 67.625,
+     "e": 67.847
+    },
+    {
+     "w": "revenue.",
+     "s": 67.847,
+     "e": 68.367
+    }
+   ]
+  },
+  {
+   "id": "handoff_0",
+   "beat": "handoff",
+   "start": 69.937,
+   "dur": 6.635,
+   "tempo": 1.0,
+   "cap": "Our working prototype. Numbers simulated, flow real.",
+   "capw": [
+    "Our",
+    "working",
+    "prototype.",
+    "Numbers",
+    "simulated,",
+    "flow",
+    "real."
+   ],
+   "capmap": [
+    0,
+    3,
+    6,
+    10,
+    13,
+    16,
+    19
+   ],
+   "words": [
+    {
+     "w": "Here's",
+     "s": 70.057,
+     "e": 70.362
+    },
+    {
+     "w": "our",
+     "s": 70.362,
+     "e": 70.581
+    },
+    {
+     "w": "working",
+     "s": 70.581,
+     "e": 70.97
+    },
+    {
+     "w": "prototype.",
+     "s": 70.97,
+     "e": 71.57
+    },
+    {
+     "w": "Every",
+     "s": 71.57,
+     "e": 71.874
+    },
+    {
+     "w": "number",
+     "s": 71.874,
+     "e": 72.22
+    },
+    {
+     "w": "is",
+     "s": 72.22,
+     "e": 72.398
+    },
+    {
+     "w": "simulated,",
+     "s": 72.398,
+     "e": 72.998
+    },
+    {
+     "w": "but",
+     "s": 72.998,
+     "e": 73.217
+    },
+    {
+     "w": "the",
+     "s": 73.217,
+     "e": 73.437
+    },
+    {
+     "w": "flow",
+     "s": 73.437,
+     "e": 73.699
+    },
+    {
+     "w": "is",
+     "s": 73.699,
+     "e": 73.876
+    },
+    {
+     "w": "real.",
+     "s": 73.876,
+     "e": 74.265
+    },
+    {
+     "w": "Meet",
+     "s": 74.265,
+     "e": 74.527
+    },
+    {
+     "w": "Amal,",
+     "s": 74.527,
+     "e": 74.916
+    },
+    {
+     "w": "from",
+     "s": 74.916,
+     "e": 75.178
+    },
+    {
+     "w": "a",
+     "s": 75.178,
+     "e": 75.313
+    },
+    {
+     "w": "Circle",
+     "s": 75.313,
+     "e": 75.659
+    },
+    {
+     "w": "called",
+     "s": 75.659,
+     "e": 76.006
+    },
+    {
+     "w": "Nur.",
+     "s": 76.006,
+     "e": 76.352
+    }
+   ]
+  }
+ ],
+ "clips": [
+  {
+   "file": "/home/user/Rawia/video/rawiya-pitch/slides/clips_kokoro/thesis_0.wav",
+   "start": 0.5,
+   "tempo": 1.0
+  },
+  {
+   "file": "/home/user/Rawia/video/rawiya-pitch/slides/clips_kokoro/thesis_1.wav",
+   "start": 5.75,
+   "tempo": 1.0
+  },
+  {
+   "file": "/home/user/Rawia/video/rawiya-pitch/slides/clips_kokoro/problem_0.wav",
+   "start": 15.185,
+   "tempo": 1.0
+  },
+  {
+   "file": "/home/user/Rawia/video/rawiya-pitch/slides/clips_kokoro/problem_1.wav",
+   "start": 19.305,
+   "tempo": 1.0
+  },
+  {
+   "file": "/home/user/Rawia/video/rawiya-pitch/slides/clips_kokoro/loop_0.wav",
+   "start": 25.369,
+   "tempo": 1.0
+  },
+  {
+   "file": "/home/user/Rawia/video/rawiya-pitch/slides/clips_kokoro/loop_1.wav",
+   "start": 30.342,
+   "tempo": 1.0
+  },
+  {
+   "file": "/home/user/Rawia/video/rawiya-pitch/slides/clips_kokoro/multiplier_0.wav",
+   "start": 40.481,
+   "tempo": 1.0
+  },
+  {
+   "file": "/home/user/Rawia/video/rawiya-pitch/slides/clips_kokoro/multiplier_1.wav",
+   "start": 47.289,
+   "tempo": 1.0
+  },
+  {
+   "file": "/home/user/Rawia/video/rawiya-pitch/slides/clips_kokoro/model_0.wav",
+   "start": 54.783,
+   "tempo": 1.0
+  },
+  {
+   "file": "/home/user/Rawia/video/rawiya-pitch/slides/clips_kokoro/model_1.wav",
+   "start": 62.955,
+   "tempo": 1.0
+  },
+  {
+   "file": "/home/user/Rawia/video/rawiya-pitch/slides/clips_kokoro/handoff_0.wav",
+   "start": 69.937,
+   "tempo": 1.0
+  }
+ ],
+ "speed": 1.0,
+ "total": 78.922
+}
