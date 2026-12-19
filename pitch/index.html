@@ -1,0 +1,671 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rawiya · Pitch</title>
+<link rel="icon" href="media/star.svg">
+<style>
+@font-face{font-family:"Alegreya Sans";font-weight:400;font-display:block;src:url(fonts/alegreya-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Alegreya Sans";font-weight:700;font-display:block;src:url(fonts/alegreya-sans-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Cairo;font-weight:200 1000;font-display:block;src:url(fonts/cairo-latin-wght-normal.woff2) format("woff2")}
+@font-face{font-family:Amiri;font-weight:700;font-display:block;src:url(fonts/amiri-arabic-700-normal.woff2) format("woff2")}
+:root{
+ --night:#0a0f22;--navy:#101731;--ink:#18213f;--panel:rgba(22,30,62,.72);
+ --gold:#ffd186;--gold2:#d9963a;--cream:#fff0ce;--coral:#ffab99;--teal:#7fe4d4;--sage:#a9e5a5;--maroon:#8a2f45;--mist:#8fa4c0;
+ --ease:cubic-bezier(.2,.75,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#05070f;overflow:hidden;color:var(--cream);font-family:"Alegreya Sans",Cairo,system-ui,sans-serif}
+#viewport{position:fixed;inset:0;overflow:hidden;background:#05070f}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;overflow:hidden;background:radial-gradient(1200px 800px at 70% 20%,#1d2a5c 0%,transparent 60%),radial-gradient(900px 700px at 10% 90%,#3a1a33 0%,transparent 60%),var(--night);transform-origin:center;transform:translate(-50%,-50%)}
+#dust{position:absolute;inset:0;z-index:0;pointer-events:none}
+.pattern{position:absolute;inset:-300px;z-index:0;opacity:.06;pointer-events:none;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23ffd186' stroke-width='1.4'%3E%3Crect x='30' y='30' width='60' height='60'/%3E%3Crect x='30' y='30' width='60' height='60' transform='rotate(45 60 60)'/%3E%3Ccircle cx='60' cy='60' r='12'/%3E%3Cpath d='M0 0l30 30M120 0L90 30M0 120l30-30M120 120L90 90'/%3E%3C/g%3E%3C/svg%3E");
+ animation:drift 120s linear infinite}
+@keyframes drift{to{transform:translate(120px,120px)}}
+
+/* ---------- slides ---------- */
+.slide{position:absolute;inset:0;z-index:1;padding:96px 120px;opacity:0;visibility:hidden;transform:scale(1.035);transition:opacity .9s var(--ease),transform 1.1s var(--ease),visibility 0s .9s}
+.slide.active{opacity:1;visibility:visible;transform:none;transition:opacity .9s var(--ease),transform 1.1s var(--ease),visibility 0s}
+.slide.past{transform:scale(.97)}
+.bg{position:absolute;inset:0;background-size:cover;background-position:center;z-index:-1}
+.bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,15,34,.96) 0%,rgba(10,15,34,.75) 45%,rgba(10,15,34,.35) 100%)}
+.slide.active .bg.kb{animation:kb 22s ease-out forwards}
+@keyframes kb{from{transform:scale(1.12) translate(2%,1%)}to{transform:scale(1)}}
+
+/* reveal system: .a = on slide enter, .f = fragment on click */
+.a,.f{opacity:0;transform:translateY(36px);transition:opacity .8s var(--ease) var(--d,0s),transform 1s var(--ease) var(--d,0s),filter 1s var(--ease) var(--d,0s)}
+.a.l,.f.l{transform:translateX(-70px)} .a.r,.f.r{transform:translateX(70px)} .a.z,.f.z{transform:scale(.82)} .a.bl,.f.bl{filter:blur(18px);transform:scale(1.08)}
+.slide.active .a,.f.shown{opacity:1;transform:none;filter:none}
+
+.kicker{display:inline-flex;align-items:center;gap:14px;font:700 24px/1 Cairo;letter-spacing:.32em;text-transform:uppercase;color:var(--gold)}
+.kicker .ar{font-family:Amiri;letter-spacing:0;font-size:30px;color:var(--coral);text-transform:none}
+.kicker::before{content:"";width:46px;height:2px;background:linear-gradient(90deg,transparent,var(--gold))}
+h1,h2{font-family:"Alegreya Sans";font-weight:700;line-height:1.02;letter-spacing:-.01em}
+h2{font-size:84px;margin:22px 0 18px}
+.gold{background:linear-gradient(180deg,#fff6dd 0%,#ffd186 45%,#d9963a 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:34px;line-height:1.35;color:#d6dcef;max-width:1100px}
+.muted{color:var(--mist)}
+.num{position:absolute;right:120px;top:84px;font:700 220px/1 "Alegreya Sans";color:transparent;-webkit-text-stroke:2px rgba(255,209,134,.35);z-index:-1}
+.card{background:var(--panel);border:1px solid rgba(255,209,134,.22);border-radius:26px;padding:34px 36px;backdrop-filter:blur(10px);box-shadow:0 30px 60px -30px rgba(0,0,0,.7)}
+.chip{white-space:nowrap;display:inline-flex;align-items:center;gap:10px;padding:10px 20px;border-radius:99px;border:1px solid rgba(255,209,134,.35);background:rgba(255,209,134,.08);font:700 22px Cairo;color:var(--gold)}
+.icon{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(145deg,rgba(255,209,134,.25),rgba(255,209,134,.05));border:1px solid rgba(255,209,134,.35)}
+.icon svg{width:36px;height:36px;stroke:var(--gold);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* device frame for screenshots and videos */
+.frame{position:relative;border-radius:22px;padding:14px;background:linear-gradient(160deg,#3b2c1a,#1b1410 40%,#3b2c1a);box-shadow:0 0 0 2px rgba(255,209,134,.45),0 50px 100px -30px rgba(0,0,0,.9),0 0 120px -20px rgba(255,180,90,.35)}
+.frame video,.frame img{display:block;width:100%;border-radius:12px}
+.frame .live{position:absolute;top:-18px;left:30px;display:flex;align-items:center;gap:10px;padding:8px 18px;border-radius:99px;background:#1b1410;border:1px solid rgba(255,209,134,.5);font:700 18px Cairo;letter-spacing:.12em;color:var(--gold)}
+.frame .live i{width:10px;height:10px;border-radius:50%;background:#ff5a5a;box-shadow:0 0 12px #ff5a5a;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.float{animation:float 7s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-14px)}}
+
+/* ---------- S1 hook ---------- */
+#s1{display:grid;place-items:center;text-align:center;padding:0}
+.table{position:absolute;left:50%;top:50%;width:520px;height:520px;margin:-300px 0 0 -260px;transition:opacity 1s var(--ease),transform 1.4s var(--ease)}
+.table .disc{position:absolute;inset:150px;border-radius:50%;background:radial-gradient(circle,#2b2440,#15172b);border:2px solid rgba(255,209,134,.25)}
+.phone{position:absolute;left:50%;top:50%;width:64px;height:112px;margin:-56px 0 0 -32px;border-radius:14px;border:3px solid #9fb0d8;background:linear-gradient(#5b7cff,#2b3c9a);box-shadow:0 0 40px #4f6bff;transition:transform 1.6s var(--ease),opacity 1.2s var(--ease)}
+.phone::after{content:"";position:absolute;left:50%;bottom:8px;width:16px;height:4px;margin-left:-8px;border-radius:2px;background:#cdd7ff}
+.phone{transform:rotate(var(--r)) translateY(-230px) rotate(calc(var(--r) * -1))}
+#s1.active .phone{animation:buzz 2.2s ease-in-out infinite;animation-delay:var(--dl)}
+@keyframes buzz{0%,100%{filter:none}50%{filter:brightness(1.5)}}
+#s1.step1 .table{opacity:0;transform:scale(.4) rotate(140deg)}
+.hookline{position:absolute;left:0;right:0;top:770px;font:700 64px/1.15 "Alegreya Sans";transition:opacity .8s,transform 1s var(--ease)}
+#s1.step1 .hookline{opacity:0;transform:translateY(-30px)}
+.reveal{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transition:opacity 1.4s var(--ease)}
+#s1.step1 .reveal{opacity:1}
+.reveal .bg{opacity:.9}
+.reveal .bg::after{background:radial-gradient(ellipse at center,rgba(10,15,34,.35) 0%,rgba(10,15,34,.92) 75%)}
+#s1.step1 .reveal .bg{animation:kb 18s ease-out forwards}
+.logo{width:760px;filter:drop-shadow(0 10px 40px rgba(255,170,80,.45));transform:scale(.6);opacity:0;transition:transform 1.6s var(--ease) .3s,opacity 1.2s .3s}
+#s1.step1 .logo{transform:none;opacity:1}
+.arname{font:700 96px/1 Amiri;color:var(--coral);margin-top:-6px;opacity:0;transition:opacity 1.2s 1s}
+#s1.step1 .arname{opacity:1}
+.tag{font-size:40px;color:#e8e2d0;margin-top:26px;opacity:0;transform:translateY(20px);transition:all 1s var(--ease) 1.5s}
+#s1.step1 .tag{opacity:1;transform:none}
+.track{position:absolute;top:70px;left:50%;transform:translateX(-50%);opacity:0;transition:opacity 1s 2s}
+#s1.step1 .track{opacity:1}
+.ring{position:absolute;left:50%;top:50%;width:980px;height:980px;margin:-490px;border-radius:50%;border:1px dashed rgba(255,209,134,.25);animation:spin 80s linear infinite;opacity:0;transition:opacity 2s 1s}
+#s1.step1 .ring{opacity:1}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- S2 problem ---------- */
+.probs{display:grid;grid-template-columns:1fr 1fr;gap:80px 50px;margin-top:90px;width:1180px}
+.prob{display:flex;gap:26px;align-items:flex-start}
+.prob h3{font-size:46px;margin-bottom:8px}
+.prob p{font-size:31px;max-width:500px;line-height:1.35;color:#c9d0e6}
+.prob .n{font:700 22px Cairo;color:var(--coral);letter-spacing:.15em}
+.broken{position:absolute;right:110px;top:360px;width:520px;text-align:center}
+.broken .k,.broken .act{font:700 44px "Alegreya Sans";padding:24px 30px;border-radius:22px}
+.broken .k{background:rgba(127,228,212,.12);border:1px solid rgba(127,228,212,.5);color:var(--teal)}
+.broken .act{background:rgba(255,171,153,.1);border:1px dashed rgba(255,171,153,.5);color:var(--coral);opacity:.55}
+.broken .gap{height:200px;position:relative}
+.broken .gap::before,.broken .gap::after{content:"";position:absolute;left:50%;width:6px;margin-left:-3px;height:70px;background:linear-gradient(var(--teal),transparent)}
+.broken .gap::after{bottom:0;background:linear-gradient(transparent,var(--coral))}
+.broken .x{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px;border-radius:50%;display:grid;place-items:center;background:#2a1220;border:2px solid var(--coral);font:700 46px Cairo;color:var(--coral);transform:scale(0) rotate(-90deg);transition:transform .8s cubic-bezier(.3,1.6,.5,1) 1.6s}
+#s2.active .broken .x{transform:none}
+.broken small{display:block;margin-top:24px;font-size:26px;color:var(--mist)}
+
+/* ---------- S3 solution ---------- */
+.split{display:grid;grid-template-columns:690px 1fr;gap:70px;align-items:center;height:100%}
+.worlds{display:grid;gap:18px;margin-top:34px}
+.world{display:flex;align-items:center;gap:22px;padding:14px 22px 14px 14px;border-radius:20px;background:rgba(16,23,49,.75);border:1px solid rgba(255,209,134,.2)}
+.world img{width:140px;height:72px;object-fit:contain;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))}
+.world b{display:block;font-size:32px}
+.world span{font-size:22px;color:var(--mist)}
+.world.jar b{color:var(--coral)} .world.ilm b{color:var(--gold)} .world.ard b{color:var(--sage)}
+.stats{display:flex;flex-wrap:wrap;gap:14px;margin-top:30px}
+
+/* ---------- S4 loop ---------- */
+.strike{font-size:44px;color:var(--mist);position:relative;display:inline-block;margin-top:24px}
+.strike::after{content:"";position:absolute;left:-10px;right:-10px;top:52%;height:5px;background:var(--coral);border-radius:3px;transform:scaleX(0);transform-origin:left;transition:transform .8s var(--ease) 1s}
+#s4.active .strike::after{transform:scaleX(1)}
+.loop{position:relative;height:440px;margin-top:40px}
+.loop svg.path{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.node{position:absolute;width:250px;margin-left:-125px;text-align:center}
+.node .o{width:150px;height:150px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#2c3a74,#121a3a);border:2px solid var(--c);box-shadow:0 0 50px -10px var(--c),inset 0 0 30px rgba(0,0,0,.5)}
+.node .o svg{width:64px;height:64px;stroke:var(--c);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.node b{display:block;font-size:36px;color:var(--c)}
+.node span{font-size:22px;color:#c9d0e6}
+.node.final .o{width:180px;height:180px;background:radial-gradient(circle at 35% 30%,#6b4a1d,#2a1a0b);animation:glow 2.4s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 90px 0 var(--c),inset 0 0 30px rgba(0,0,0,.5)}}
+.example{display:block;margin-top:10px;font-size:29px;line-height:1.5;color:#d6dcef;max-width:1600px}.example .chip{margin-right:14px;vertical-align:middle}
+
+/* ---------- S5 see it ---------- */
+.shotstack{position:relative;height:760px}
+.shotstack .frame{position:absolute}
+
+/* ---------- S6 target ---------- */
+.eco{position:absolute;left:0;right:0;top:240px;height:740px}
+.eco>svg{position:absolute;inset:0;width:100%;height:100%}
+.eco .flow{stroke-dasharray:6 18;animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-24}}
+.hub{position:absolute;left:960px;top:380px;width:260px;height:260px;margin:-130px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#2a2140,#120f24);border:2px solid var(--gold);box-shadow:0 0 120px -10px rgba(255,209,134,.6)}
+.hub img{width:210px}
+.hub::before{content:"";position:absolute;inset:-26px;border-radius:50%;border:1px dashed rgba(255,209,134,.45);animation:spin 30s linear infinite}
+.who{position:absolute;width:470px;margin:-60px 0 0 -235px}
+.who .card{display:flex;gap:22px;align-items:center;padding:26px 28px}
+.who b{display:block;font-size:32px}
+.who span{font-size:23px;color:#c9d0e6;line-height:1.3}
+.who em{font-style:normal;font:700 18px Cairo;letter-spacing:.18em;text-transform:uppercase;color:var(--c)}
+
+/* ---------- S7 unique ---------- */
+.big{font:700 76px/1.15 "Alegreya Sans";max-width:1600px;margin-top:28px}
+.big .w{display:inline-block}
+.arrow{color:var(--gold);padding:0 10px}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:56px;border-radius:26px;overflow:hidden;border:1px solid rgba(255,209,134,.25);width:1500px}
+.vs div{padding:16px 34px;font-size:28px;border-bottom:1px solid rgba(255,255,255,.06)}
+.vs .h{font:700 22px Cairo;letter-spacing:.2em;text-transform:uppercase}
+.vs .old{background:rgba(10,14,30,.75);color:var(--mist)}
+.vs .new{background:rgba(255,209,134,.08);color:var(--cream)}
+.vs .new::before{content:"✦ ";color:var(--gold)}
+.vs .h.new::before{content:""}
+
+/* ---------- S8 moat ---------- */
+.moat{display:grid;grid-template-columns:repeat(5,1fr);gap:24px;margin-top:56px}
+.moat .card{padding:34px 28px;min-height:470px;position:relative;overflow:hidden}
+.moat .card::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--c)}
+.moat h3{font-size:32px;margin:22px 0 12px;color:var(--c)}
+.moat p{font-size:26px;line-height:1.35;color:#c9d0e6}
+.quote{margin-top:46px;font:700 40px "Alegreya Sans";text-align:center}
+
+/* ---------- S9 why ---------- */
+.two{display:grid;grid-template-columns:1fr 1.25fr;gap:40px;margin-top:50px}.two .card{padding:50px 48px;min-height:680px}.two .ticks{gap:30px}.two .ticks li{font-size:32px}
+.two h3{font-size:42px;margin-bottom:34px;display:flex;align-items:center;gap:16px}
+.ticks{list-style:none;display:grid;gap:22px}
+.ticks li{display:block;position:relative;padding-left:46px;font-size:29px;line-height:1.32;color:#d6dcef}
+.ticks li::before{content:"";position:absolute;left:0;top:3px;width:30px;height:30px;border-radius:50%;background:var(--c,var(--gold)) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12l4 4 8-8' fill='none' stroke='%23101731' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") center/20px no-repeat}
+.ticks b{color:var(--cream)}
+
+/* ---------- S10 multiplier ---------- */
+.camp{border-radius:26px;padding:30px 34px;background:linear-gradient(150deg,#2a1d0e,#151026);border:1px solid rgba(255,209,134,.45)}
+.camp .t{font:700 20px Cairo;letter-spacing:.2em;color:var(--gold);text-transform:uppercase}
+.camp h3{font-size:46px;margin:8px 0 4px}
+.camp .row{display:flex;gap:40px;margin-top:18px}
+.camp .row b{display:block;font-size:44px;color:var(--gold)}
+.camp .row span{font-size:20px;color:var(--mist)}
+.meter{margin-top:28px}
+.meter .bar{height:34px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;border:1px solid rgba(255,209,134,.3)}
+.meter .fill{height:100%;width:0;background:linear-gradient(90deg,#d9963a,#ffd186);box-shadow:0 0 30px rgba(255,209,134,.6);border-radius:99px}
+.meter .lbl{display:flex;justify-content:space-between;margin-top:12px;font-size:22px;color:var(--mist)}
+.pledge{font:700 92px/1 "Alegreya Sans";margin-top:18px}
+.pledge small{font-size:26px;color:var(--mist);font-weight:400;margin-left:12px}
+.capped{display:inline-block;margin-left:16px;padding:6px 16px;border-radius:99px;background:var(--sage);color:#102a12;font:700 20px Cairo;opacity:0;transform:scale(.6);transition:all .5s cubic-bezier(.3,1.6,.5,1);vertical-align:middle}
+.capped.on{opacity:1;transform:none}
+input[type=range]{width:100%;margin-top:18px;accent-color:#ffd186;height:30px}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+.rules div{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.04);font-size:19px;color:#c9d0e6}
+.rules b{display:block;font-size:26px;color:var(--gold)}
+
+/* ---------- S11 cost ---------- */
+.costs{margin-top:40px;display:grid;gap:15px;width:1180px}
+.cost{display:grid;grid-template-columns:400px 1fr 250px;align-items:center;gap:26px;font-size:26px}
+.cost .ctrack{position:relative;height:26px;border-radius:99px;background:rgba(255,255,255,.06)}
+.cost .rng{position:absolute;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,var(--gold2),var(--gold));transform:scaleX(0);transform-origin:left;transition:transform 1.2s var(--ease) var(--d)}
+.cost .rng::before{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--minw);border-radius:99px;background:rgba(16,23,49,.55)}
+#s11.active .cost .rng{transform:scaleX(1)}
+.cost .v{text-align:right;font:700 24px Cairo;color:var(--cream)}
+.total{position:absolute;right:120px;top:330px;width:470px;text-align:center}
+.total .card{padding:46px 30px;border-color:rgba(255,209,134,.55);background:linear-gradient(160deg,#2a1d0e,#151026)}
+.total .t{font:700 22px Cairo;letter-spacing:.25em;color:var(--gold)}
+.total .money{font:700 74px/1.05 "Alegreya Sans";margin:18px 0}
+.total p{font-size:24px;color:var(--mist)}
+.pie{width:220px;height:220px;margin:26px auto 0;border-radius:50%;background:conic-gradient(var(--gold) 0 49%,var(--coral) 0 61%,var(--teal) 0 77%,var(--sage) 0 84%,#b59cf0 0 89%,var(--mist) 0 92%,#ff8f6b 0);-webkit-mask:radial-gradient(circle,transparent 52%,#000 53%);mask:radial-gradient(circle,transparent 52%,#000 53%);transform:rotate(-90deg) scale(.4);opacity:0;transition:all 1.4s var(--ease) .8s}
+#s11.active .pie{transform:none;opacity:1}
+
+/* ---------- S12 revenue ---------- */
+.rev{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin-top:50px}
+.rev .card{padding:46px 40px;min-height:500px}
+.rev .fig{font:700 86px/1 "Alegreya Sans";margin:24px 0 12px}
+.rev h3{font-size:34px;margin-bottom:12px}
+.rev p{font-size:24px;line-height:1.35;color:#c9d0e6}
+.seasons{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.seasons span{padding:8px 14px;border-radius:12px;background:rgba(127,228,212,.12);color:var(--teal);font:700 19px Cairo}
+.sep{margin-top:50px;display:flex;align-items:center;gap:20px;padding:22px 30px;border-radius:20px;background:rgba(169,229,165,.08);border:1px solid rgba(169,229,165,.4);font-size:27px;color:#dff3dc}
+
+/* ---------- S13 measure ---------- */
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:60px;width:1100px}
+.kpi{padding:40px 34px;min-height:290px}
+.kpi .v{font:700 96px/1 "Alegreya Sans";color:var(--c,var(--gold))}
+.kpi b{display:block;font:700 20px Cairo;letter-spacing:.16em;text-transform:uppercase;color:var(--cream);margin-top:12px}
+.kpi span{font-size:21px;color:var(--mist)}.kpi .v span{font-size:inherit;color:inherit}
+
+/* ---------- S14 future ---------- */
+.phases{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:60px;width:1130px}
+.phase{padding:38px 34px;min-height:560px}
+.phase .t{font:700 20px Cairo;letter-spacing:.2em;color:var(--c);text-transform:uppercase}
+.phase h3{font-size:48px;margin:14px 0 24px}
+.phase ul{list-style:none;display:grid;gap:20px}
+.phase li{font-size:27px;line-height:1.3;color:#c9d0e6;padding-left:22px;position:relative}
+.phase li::before{content:"✦";position:absolute;left:0;color:var(--c);font-size:16px;top:4px}
+.map{position:absolute;right:80px;top:300px;width:600px;height:560px}
+.map svg{width:100%;height:100%;overflow:visible}
+.map .route{stroke-dasharray:1400;stroke-dashoffset:1400;transition:stroke-dashoffset 3.5s var(--ease) .8s}
+#s14.active .map .route{stroke-dashoffset:0}
+.map .city{opacity:0;transform-box:fill-box;transform-origin:center;transform:scale(0);transition:all .6s cubic-bezier(.3,1.6,.5,1) var(--d)}
+#s14.active .map .city{opacity:1;transform:none}
+
+/* ---------- S15 close ---------- */
+#s15{display:grid;place-items:center;text-align:center}
+#s15 .bg::after{background:radial-gradient(ellipse at center,rgba(10,15,34,.45) 0%,rgba(10,15,34,.94) 72%)}
+.closing{font:700 92px/1.08 "Alegreya Sans";max-width:1500px}
+.built{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:44px;max-width:1500px}
+
+/* ---------- v2: 9-slide cut ---------- */
+.team{display:flex;gap:18px;justify-content:center;margin-top:34px;opacity:0;transform:translateY(16px);transition:all 1s var(--ease) 2.1s}
+#s1.step1 .team{opacity:1;transform:none}
+.member{display:flex;align-items:center;gap:12px;padding:8px 22px 8px 8px;border-radius:99px;background:rgba(10,15,34,.7);border:1px solid rgba(255,209,134,.35);font:700 26px "Alegreya Sans";color:var(--cream)}
+.member i{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:700 22px Cairo;font-style:normal;color:#101731;background:var(--c)}
+.teamlabel{font:700 20px Cairo;letter-spacing:.3em;color:var(--gold);align-self:center;margin-right:6px}
+/* prototype montage */
+.proto{display:grid;grid-template-columns:560px 1fr;gap:56px;align-items:center;height:100%;padding-bottom:40px}
+.chapters{list-style:none;display:grid;gap:4px;margin-top:20px}
+.chapters li{display:flex;align-items:center;gap:14px;padding:6px 16px;border-radius:12px;font-size:23px;color:var(--mist);border:1px solid transparent;transition:all .35s var(--ease)}
+.chapters li b{font:700 16px Cairo;letter-spacing:.14em;width:120px;flex:none;color:inherit;text-transform:uppercase}
+.chapters li.on{background:rgba(255,209,134,.1);border-color:rgba(255,209,134,.45);color:var(--cream);transform:translateX(10px)}
+.chapters li.on b{color:var(--gold)}
+.caption{position:absolute;left:34px;bottom:34px;padding:12px 22px;border-radius:14px;background:rgba(10,15,34,.85);border:1px solid rgba(255,209,134,.5);font:700 28px "Alegreya Sans";color:var(--cream);transition:opacity .3s}
+.caption small{display:block;font:700 15px Cairo;letter-spacing:.2em;color:var(--gold)}
+.vbar{position:absolute;left:14px;right:14px;bottom:14px;height:5px;border-radius:0 0 12px 12px;overflow:hidden;background:rgba(255,255,255,.1)}
+.vbar i{display:block;height:100%;width:0;background:var(--gold)}
+/* audience row */
+.aud{display:grid;grid-template-columns:repeat(4,1fr);gap:26px;margin-top:90px;position:relative}
+.aud::before{content:"";position:absolute;left:6%;right:6%;top:88px;height:3px;background:repeating-linear-gradient(90deg,#ffd186 0 10px,transparent 10px 24px);opacity:.5;animation:flowx 1s linear infinite}
+@keyframes flowx{to{background-position:24px 0}}
+.aud .card{position:relative;text-align:center;padding:44px 26px 40px;min-height:380px}
+.aud .icon{margin:0 auto 18px;width:88px;height:88px;border-radius:50%;background:#141c3d;border-color:var(--c)}
+.aud .icon svg{stroke:var(--c);width:44px;height:44px}
+.aud em{font-style:normal;font:700 18px Cairo;letter-spacing:.2em;color:var(--c);text-transform:uppercase}
+.aud b{display:block;font-size:36px;margin:8px 0}
+.aud span{font-size:24px;color:#c9d0e6;line-height:1.3}
+.b2b2c{text-align:center;margin-top:44px;font-size:32px;color:var(--mist)}
+/* why us */
+.why{display:grid;grid-template-columns:1fr 1fr 1.1fr;gap:28px;margin-top:44px}
+.why .card{padding:40px 36px;min-height:620px}
+.why h3{font-size:34px;margin-bottom:26px;display:flex;align-items:center;gap:14px}
+.why .ticks{gap:28px}.why .ticks li{font-size:31px}
+.moatlist{list-style:none;display:grid;gap:18px}
+.moatlist li{padding:14px 18px;border-radius:16px;background:rgba(255,255,255,.04);border-left:4px solid var(--c)}
+.moatlist b{display:block;font-size:30px;color:var(--c)}
+.moatlist span{font-size:24px;color:#c9d0e6;line-height:1.3}
+/* business */
+.biz{display:grid;grid-template-columns:1.08fr 1fr;gap:32px;margin-top:40px}
+.biz .card{padding:36px 40px}
+.biz .head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:22px}
+.biz .head .t{font:700 20px Cairo;letter-spacing:.22em;color:var(--gold);text-transform:uppercase}
+.biz .head .money{font:700 60px/1 "Alegreya Sans"}
+.biz .costs{width:auto;margin-top:10px;gap:22px}
+.biz .cost{grid-template-columns:340px 1fr 180px;font-size:25px;gap:18px}
+.biz .cost .v{font-size:19px}
+.biz .cost .ctrack{height:18px}
+.biz .rng{transform:scaleX(0);transition:transform 1.2s var(--ease) var(--d)}
+#s7.active .biz .rng{transform:scaleX(1)}
+.revrow{display:grid;grid-template-columns:240px 1fr;gap:22px;align-items:center;padding:28px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.revrow .fig{font:700 52px/1 "Alegreya Sans"}
+.revrow b{display:block;font-size:28px}
+.revrow span{font-size:22px;color:#c9d0e6}.revrow .fig span{font-size:inherit;color:inherit}
+.biz .sep{margin-top:22px;font-size:22px;padding:16px 20px}
+/* studio + measure */
+.studio{display:grid;grid-template-columns:760px 1fr;gap:44px;margin-top:34px}
+.studio .kpis{width:auto;margin-top:0;grid-template-columns:repeat(2,1fr);gap:18px}
+.studio .kpi{min-height:0;padding:24px 26px}
+.studio .kpi .v{font-size:68px}
+/* future + close */
+#s9 .phases{width:auto;grid-template-columns:repeat(3,1fr);margin-top:44px}
+#s9 .phase{min-height:420px}
+.route{display:flex;align-items:center;gap:18px;margin-top:36px;font:700 30px "Alegreya Sans"}
+.route span{padding:10px 22px;border-radius:99px;border:1px solid rgba(255,209,134,.4);background:rgba(255,209,134,.08)}
+.route i{font-style:normal;color:var(--gold)}
+#s9 .future{transition:opacity .8s,transform 1s var(--ease)}
+#s9.step1 .future{opacity:0;transform:scale(.96)}
+#s9 .closer{position:absolute;inset:0;display:grid;place-items:center;text-align:center;opacity:0;visibility:hidden;transition:opacity 1.2s var(--ease),visibility 0s 1.2s}
+#s9.step1 .closer{opacity:1;visibility:visible;transition:opacity 1.2s var(--ease)}
+#s9 .closer .bg::after{background:radial-gradient(ellipse at center,rgba(10,15,34,.45) 0%,rgba(10,15,34,.94) 72%)}
+#s9.step1 .closer .bg{animation:kb 18s ease-out forwards}
+#s9 .closer .c{opacity:0;transform:translateY(26px);transition:all 1s var(--ease) var(--d)}
+#s9.step1 .closer .c{opacity:1;transform:none}
+.closer .team{opacity:1;transform:none;transition:none}
+
+/* ---------- chrome ---------- */
+#progress{position:absolute;left:0;bottom:0;height:6px;background:linear-gradient(90deg,var(--gold2),var(--gold));z-index:20;transition:width .8s var(--ease)}
+#brand{position:absolute;left:120px;bottom:34px;z-index:20;display:flex;align-items:center;gap:14px;font:700 20px Cairo;letter-spacing:.25em;color:rgba(255,209,134,.6)}
+#brand img{width:26px}
+#count{position:absolute;right:120px;bottom:34px;z-index:20;font:700 20px Cairo;letter-spacing:.2em;color:rgba(255,209,134,.6)}
+#timer{position:fixed;top:60px;right:16px;z-index:50;font:700 18px Cairo;color:#ffd186;background:rgba(0,0,0,.55);padding:6px 14px;border-radius:99px;display:none}
+#timer.on{display:block}
+#timer.late{color:#ff8a7a}
+#notes{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:50;width:min(1100px,94vw);max-height:40vh;overflow:auto;padding:18px 24px;border-radius:16px;background:rgba(5,7,15,.92);border:1px solid rgba(255,209,134,.4);font:400 21px/1.45 "Alegreya Sans";color:#f1ead8;display:none}
+#notes.on{display:block}
+#notes b{color:#ffd186;font-family:Cairo;letter-spacing:.1em;font-size:14px;display:block;margin-bottom:6px}
+#fsBtn{position:fixed;right:16px;top:14px;z-index:60;padding:10px 18px;border-radius:99px;border:1px solid rgba(255,209,134,.5);background:rgba(10,15,34,.8);color:#ffd186;font:700 15px Cairo;cursor:pointer;opacity:.35;transition:opacity .3s}#fsBtn:hover,#fsBtn:focus-visible{opacity:1}:fullscreen #fsBtn{display:none}
+#help{position:fixed;left:16px;top:14px;z-index:50;font:400 14px Cairo;color:rgba(255,240,206,.55);transition:opacity 1s}
+aside.notes{display:none}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+<canvas id="dust" width="1920" height="1080"></canvas>
+<div class="pattern"></div>
+
+<!-- 1 · HOOK + TITLE + TEAM -->
+<section class="slide" id="s1" data-time="12" data-steps="1">
+ <div class="ring"></div>
+ <div class="table">
+  <div class="disc"></div>
+  <div class="phone" style="--r:0deg;--dl:0s"></div><div class="phone" style="--r:72deg;--dl:.4s"></div><div class="phone" style="--r:144deg;--dl:.8s"></div><div class="phone" style="--r:216deg;--dl:1.2s"></div><div class="phone" style="--r:288deg;--dl:1.6s"></div>
+ </div>
+ <div class="hookline"><span class="a" style="--d:.3s;display:inline-block">Five people.</span> <span class="a" style="--d:.9s;display:inline-block">One table.</span> <span class="a gold" style="--d:1.5s;display:inline-block">Five screens.</span></div>
+ <div class="reveal">
+  <div class="bg" style="background-image:url(media/dusk.png)"></div>
+  <div class="track"><span class="chip">✦ Track 02 · Islamic Technology &amp; Gamified Learning</span></div>
+  <div>
+   <img class="logo" src="media/rawiya-en.svg" alt="Rawiya">
+   <div class="arname">راوية</div>
+   <div class="tag">Learn together. Act together. <span class="gold"><b>Leave a real mark.</b></span></div>
+   <div class="team"><span class="teamlabel">TEAM</span><span class="member"><i style="--c:var(--coral)">R</i>Razan</span><span class="member"><i style="--c:var(--gold)">K</i>Khulood</span><span class="member"><i style="--c:var(--teal)">Z</i>Zaineb</span></div>
+  </div>
+ </div>
+ <aside class="notes">Five people. One table. Five screens. <i>[click]</i> What if those screens brought us together — and left something good in the real world? We're Razan, Khulood and Zaineb, and this is <b>Rawiya</b>.</aside>
+</section>
+
+<!-- 2 · PROBLEM -->
+<section class="slide" id="s2" data-time="15">
+ <div class="num">01</div>
+ <div class="kicker a">The problem <span class="ar">المشكلة</span></div>
+ <h2 class="a" style="--d:.15s">Connected devices.<br><span class="gold">Disconnected people.</span></h2>
+ <div class="probs">
+  <div class="prob a l" style="--d:.4s"><div class="icon"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></div><div><div class="n">01</div><h3>Scattered</h3><p>Everyone absorbed in their own phone, even when together.</p></div></div>
+  <div class="prob a l" style="--d:.6s"><div class="icon"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h6"/><circle cx="18" cy="17" r="3"/></svg></div><div><div class="n">02</div><h3>No purposeful play</h3><p>Islamic learning is mostly passive. Interactive content with meaning is rare.</p></div></div>
+  <div class="prob a l" style="--d:.8s"><div class="icon"><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 8-8"/><path d="M14 8h6v6"/></svg></div><div><div class="n">03</div><h3>No continuity</h3><p>Learners start strong, then drop off.</p></div></div>
+  <div class="prob a l" style="--d:1s"><div class="icon"><svg viewBox="0 0 24 24"><path d="M12 3v6M12 15v6M5 12h4M15 12h4"/><circle cx="12" cy="12" r="2"/></svg></div><div><div class="n">04</div><h3>No real-world effect</h3><p>What we learn rarely becomes what we do.</p></div></div>
+ </div>
+ <div class="broken a r" style="--d:1.1s">
+  <div class="k">Knowledge</div>
+  <div class="gap"><div class="x">✕</div></div>
+  <div class="act">Action</div>
+  <small>The missing link we set out to build.</small>
+ </div>
+ <aside class="notes">Four problems: we're scattered on our own phones, meaningful interactive content is rare, learners don't keep going — and what we learn about kindness <b>never becomes something we actually do</b>.</aside>
+</section>
+
+<!-- 3 · SOLUTION + LIVE PROTOTYPE MONTAGE -->
+<section class="slide" id="s3" data-time="26">
+ <div class="proto">
+  <div>
+   <div class="kicker a">The solution <span class="ar">الحل</span></div>
+   <h2 class="a" style="--d:.15s;font-size:62px">A 2D isometric adventure where <span class="gold">learning feels like play.</span></h2>
+   <ul class="chapters a" style="--d:.35s" id="chapters"></ul>
+  </div>
+  <div class="frame a z" style="--d:.3s"><div class="live"><i></i>LIVE PROTOTYPE · 25 SEC TOUR</div>
+   <video id="montage" src="media/montage.mp4" poster="media/montage-poster.jpg" muted playsinline preload="auto"></video>
+   <div class="caption" id="caption"><small>EXPLORE</small>Al-Jar · The Neighbourhood of Kindness</div>
+   <div class="vbar"><i id="vbar"></i></div>
+  </div>
+ </div>
+ <aside class="notes">Rawiya is a 2D isometric adventure — and it's already playable. You explore Al-Jar, the Neighbourhood of Kindness, follow story missions, solve knowledge challenges and puzzles. Then your Circle shares ideas, votes, reports real-world impact — and sponsors see it live in their console. Players can even write challenges for other Circles.</aside>
+</section>
+
+<!-- 4 · CORE LOOP -->
+<section class="slide" id="s4" data-time="17">
+ <div class="kicker a">The core mechanic</div>
+ <h2 class="a" style="--d:.15s">The game doesn't end on the screen.</h2>
+ <div class="strike a" style="--d:.4s">Game → points → donation</div>
+ <div class="loop">
+  <svg class="path" viewBox="0 0 1680 440">
+   <defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#7fe4d4"/><stop offset=".5" stop-color="#ffab99"/><stop offset="1" stop-color="#ffd186"/></linearGradient></defs>
+   <path id="lp" d="M134 225 C 290 95, 330 355, 480 225 S 680 95, 825 225 S 1020 355, 1169 225 S 1370 95, 1510 240" fill="none" stroke="url(#lg)" stroke-width="4" stroke-dasharray="10 14" opacity=".7"/>
+   <circle r="12" fill="#fff3d1"><animateMotion dur="4s" repeatCount="indefinite"><mpath href="#lp"/></animateMotion></circle>
+   <circle r="26" fill="#ffd186" opacity=".25"><animateMotion dur="4s" repeatCount="indefinite"><mpath href="#lp"/></animateMotion></circle>
+  </svg>
+  <div class="node a z" style="left:8%;top:150px;--c:var(--teal);--d:1.4s"><div class="o"><svg viewBox="0 0 24 24"><path d="M12 6Q7 2 2 5v15q5-3 10 1 5-4 10-1V5q-5-3-10 1v15"/></svg></div><b>Learn</b><span>a story or Islamic value</span></div>
+  <div class="node a z" style="left:28.6%;top:150px;--c:#9fd8ff;--d:1.6s"><div class="o"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg></div><b>Apply</b><span>solve a real-life challenge</span></div>
+  <div class="node a z" style="left:49.1%;top:150px;--c:var(--coral);--d:1.8s"><div class="o"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-12 7l-5 1 1-4a8 8 0 1 1 16-4z"/></svg></div><b>Share</b><span>propose ideas, vote as a Circle</span></div>
+  <div class="node a z" style="left:69.6%;top:150px;--c:#d1b9fb;--d:2s"><div class="o"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M15 20v-1a4 4 0 0 1 6-3.5"/></svg></div><b>Collaborate</b><span>do it together in real life</span></div>
+  <div class="node final a z" style="left:89.9%;top:150px;--c:var(--gold);--d:2.2s"><div class="o"><svg viewBox="0 0 24 24"><path d="M12 21s-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/><path d="M9 11l2 2 4-4"/></svg></div><b>Documented impact</b><span>verified, then funded</span></div>
+ </div>
+ <div class="example a" style="--d:2.6s"><span class="chip">This week</span><b class="gold">Ihsan to the neighbour</b> — learn the story · vote on one idea · cook for an elderly neighbour · upload proof · organiser verifies · sponsor pledge unlocks</div>
+ <aside class="notes">Instead of game, points, donation, our loop is <b>Learn, Apply, Share, Collaborate — Documented Impact.</b> This week: Ihsan to the neighbour. The Circle cooks for an elderly neighbour, uploads proof, an organiser verifies it — and only then does the sponsor's pledge unlock.</aside>
+</section>
+
+<!-- 5 · TARGET AUDIENCE + UNIQUE VALUE -->
+<section class="slide" id="s5" data-time="20">
+ <div class="num">02</div>
+ <div class="kicker a">Target audience &amp; unique value <span class="ar">الفئة المستهدفة · القيمة الفريدة</span></div>
+ <div class="big" style="font-size:66px">
+  <span class="w a" style="--d:.3s">Islamic <span class="gold">knowledge</span></span><span class="w a arrow" style="--d:.6s">→</span><span class="w a" style="--d:.8s">collective <span class="gold">behaviour</span></span><span class="w a arrow" style="--d:1.1s">→</span><span class="w a" style="--d:1.3s">social impact companies can <span class="gold">fund &amp; measure.</span></span>
+ </div>
+ <div class="aud">
+  <div class="card a" style="--c:var(--teal);--d:1.6s"><div class="icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M15 20v-1a4 4 0 0 1 6-3.5"/></svg></div><em>Play</em><b>Youth &amp; families</b><span>students, friends, households</span></div>
+  <div class="card a" style="--c:var(--coral);--d:1.75s"><div class="icon"><svg viewBox="0 0 24 24"><path d="M12 2l3 4H9zM6 22V10h12v12M10 22v-5h4v5M4 22h16"/></svg></div><em>Organise</em><b>Mosques &amp; universities</b><span>schools &amp; centres run Circles</span></div>
+  <div class="card a" style="--c:var(--gold);--d:1.9s"><div class="icon"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V10l7-6 7 6v11M10 21v-6h4v6"/></svg></div><em>Fund</em><b>Companies (CSR)</b><span>launch measurable campaigns</span></div>
+  <div class="card a" style="--c:var(--sage);--d:2.05s"><div class="icon"><svg viewBox="0 0 24 24"><path d="M12 21s-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/></svg></div><em>Deliver</em><b>Charities</b><span>execute &amp; confirm delivery</span></div>
+ </div>
+ <div class="b2b2c a" style="--d:2.3s">A <b class="gold">B2B2C</b> platform: users play for free · institutions and companies pay</div>
+ <aside class="notes">Our unique value: we turn Islamic knowledge into collective behaviour — and that behaviour into social impact companies can fund and measure. That makes us B2B2C: youth and families play, mosques and universities organise Circles, companies fund campaigns, and charities deliver and confirm.</aside>
+</section>
+
+<!-- 6 · WHY US: WHY THEY USE IT + HARD TO COPY -->
+<section class="slide" id="s6" data-time="22">
+ <div class="num">03</div>
+ <div class="kicker a">Why they'll choose us · why it's hard to copy</div>
+ <h2 class="a" style="--d:.15s">A game can be cloned. <span class="gold">Trust can't.</span></h2>
+ <div class="why">
+  <div class="card a" style="--d:.35s">
+   <h3><span class="icon"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="12" rx="5"/><path d="M7 11v4M5 13h4M16 12h.01M18 14h.01"/></svg></span>Players</h3>
+   <ul class="ticks" style="--c:var(--teal)">
+    <li><b>A game they enjoy</b>: story, puzzles, a world to explore</li>
+    <li><b>Together</b> in Circles, not alone</li>
+    <li>Effort becomes <b>real meals &amp; clean water</b>, not fake points</li>
+   </ul>
+  </div>
+  <div class="card a" style="--d:.5s">
+   <h3><span class="icon"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V10l7-6 7 6v11"/></svg></span>CSR managers</h3>
+   <ul class="ticks">
+    <li><b>Reach</b> a defined youth &amp; family audience</li>
+    <li><b>Numbers &amp; proof</b> of verified impact</li>
+    <li><b>Repeatable</b>: Ramadan, school, floods</li>
+    <li><b>Transparent</b> budget &amp; ledger</li>
+   </ul>
+  </div>
+  <div class="card a" style="--d:.65s">
+   <h3><span class="icon"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>Hard to copy</h3>
+   <ul class="moatlist">
+    <li style="--c:var(--teal)"><b>Verified content</b><span>referenced &amp; scholar-reviewed</span></li>
+    <li style="--c:var(--gold)"><b>Verification chain</b><span>organiser → charity → pledge ledger</span></li>
+    <li style="--c:var(--coral)"><b>4-sided network</b><span>each side strengthens the others</span></li>
+    <li style="--c:var(--sage)"><b>Legacy flywheel</b><span>players create content for other Circles</span></li>
+   </ul>
+  </div>
+ </div>
+ <aside class="notes">Why will they use it? Players get a game they enjoy, with friends, and see real meals and clean water — not fake points. CSR managers get reach, proof, repeatable seasonal campaigns and transparency. And what's hard to copy isn't the game — it's the trust: verified content, a verification chain, a four-sided network, and Legacy Challenge, where players create content for others.</aside>
+</section>
+
+<!-- 7 · COST + REVENUE -->
+<section class="slide" id="s7" data-time="24">
+ <div class="num">04</div>
+ <div class="kicker a">Cost &amp; revenue <span class="ar">التكاليف · الربح</span></div>
+ <h2 class="a" style="--d:.15s">A lean MVP. <span class="gold">Three revenue streams.</span></h2>
+ <div class="biz">
+  <div class="card a l" style="--d:.3s">
+   <div class="head"><div class="t">Phase 1 · MVP · 6 months</div><div class="money gold">RM <span data-count="238">0</span>K–<span data-count="367">0</span>K</div></div>
+   <div class="costs">
+    <div class="cost"><span>App + corporate dashboard</span><div class="ctrack"><div class="rng" style="left:0;width:100%;--d:.5s"></div></div><span class="v">RM 120–180K</span></div>
+    <div class="cost"><span>Verified content team</span><div class="ctrack"><div class="rng" style="left:0;width:25%;--d:.6s;background:var(--coral)"></div></div><span class="v">RM 30–45K</span></div>
+    <div class="cost"><span>Operations &amp; partnerships</span><div class="ctrack"><div class="rng" style="left:0;width:33.3%;--d:.7s;background:var(--teal)"></div></div><span class="v">RM 40–60K</span></div>
+    <div class="cost"><span>Design, identity, video</span><div class="ctrack"><div class="rng" style="left:0;width:13.9%;--d:.8s;background:var(--sage)"></div></div><span class="v">RM 15–25K</span></div>
+    <div class="cost"><span>Legal &amp; fund separation</span><div class="ctrack"><div class="rng" style="left:0;width:11.1%;--d:.9s;background:#b59cf0"></div></div><span class="v">RM 10–20K</span></div>
+    <div class="cost"><span>Servers &amp; security</span><div class="ctrack"><div class="rng" style="left:0;width:6.7%;--d:1s;background:var(--mist)"></div></div><span class="v">RM 8–12K</span></div>
+    <div class="cost"><span>Marketing first Circles</span><div class="ctrack"><div class="rng" style="left:0;width:13.9%;--d:1.1s;background:#ff8f6b"></div></div><span class="v">RM 15–25K</span></div>
+   </div>
+  </div>
+  <div class="card a r" style="--d:.5s">
+   <div class="head"><div class="t">How we earn</div></div>
+   <div class="revrow"><div class="fig gold"><span data-count="10">0</span>–<span data-count="15">0</span>%</div><div><b>Campaign management fee</b><span>of each sponsor campaign budget</span></div></div>
+   <div class="revrow"><div class="fig gold">RM 2–10K</div><div><b>Institution subscription</b><span>per school, university or mosque / year</span></div></div>
+   <div class="revrow"><div class="fig gold" style="font-size:40px">Seasonal</div><div><b>Campaign packages</b><span>Ramadan · back to school · flood season</span></div></div>
+   <div class="sep"><span class="icon" style="flex:none;width:48px;height:48px"><svg viewBox="0 0 24 24" style="stroke:var(--sage);width:26px;height:26px"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></span><div><b>Donations are never our revenue</b>: kept separate, tracked to delivery.</div></div>
+  </div>
+ </div>
+ <aside class="notes">Our six-month MVP costs RM 238 to 367 thousand — half of it the product itself. We earn three ways: a 10 to 15 percent campaign management fee, institution subscriptions of RM 2,000 to 10,000 a year, and seasonal campaign packages for Ramadan, back-to-school and flood season. Donation money always stays separate.</aside>
+</section>
+
+<!-- 8 · SPONSOR STUDIO + MEASURING SUCCESS -->
+<section class="slide" id="s8" data-time="24">
+ <div class="num">05</div>
+ <div class="kicker a">Measuring success</div>
+ <h2 class="a" style="--d:.15s;font-size:72px">Every achievement unlocks funding. <span class="gold">Every ringgit is measured.</span></h2>
+ <div class="studio">
+  <div class="camp a l" style="--d:.4s">
+   <div class="t">Sponsor Campaign Studio · example</div>
+   <h3>Knowledge for Good</h3>
+   <div class="row"><div><b>RM 5,000</b><span>budget cap</span></div><div><b>500</b><span>target seats</span></div><div><b>4</b><span>weekly themes</span></div></div>
+   <div class="meter">
+    <div style="font-size:22px;color:var(--mist)">Impact Multiplier · verified participants: <b id="mpPeople" style="color:var(--cream)">0</b></div>
+    <input id="mpRange" type="range" min="0" max="600" value="0" aria-label="Verified participants">
+    <div class="pledge"><span class="gold" id="mpMoney">RM 0</span><span class="capped" id="mpCap">CAP REACHED</span></div>
+    <div class="bar" style="margin-top:16px"><div class="fill" id="mpFill"></div></div>
+    <div class="lbl"><span>RM 0</span><span>cap RM 5,000</span></div>
+   </div>
+   <div class="rules">
+    <div><b>RM 4</b>per completed learning challenge</div>
+    <div><b>RM 15</b>per Circle finishing Apply + Share</div>
+    <div><b>RM 20</b>per verified community activity</div>
+   </div>
+  </div>
+  <div>
+   <div class="kpis">
+    <div class="card kpi a" style="--d:.5s;--c:var(--teal)"><div class="v" data-count="17">0</div><b>Active participants</b></div>
+    <div class="card kpi a" style="--d:.6s"><div class="v" data-count="74">0</div><b>Challenges completed</b></div>
+    <div class="card kpi a" style="--d:.7s;--c:var(--coral)"><div class="v"><span data-count="76">0</span>%</div><b>Retention</b></div>
+    <div class="card kpi a" style="--d:.8s;--c:#d1b9fb"><div class="v" data-count="7">0</div><b>Initiatives funded</b></div>
+    <div class="card kpi a" style="--d:.9s;--c:var(--sage)"><div class="v" data-count="210">0</div><b>People benefited</b></div>
+    <div class="card kpi a" style="--d:1s"><div class="v">CSV</div><b>Monthly CSR report</b></div>
+   </div>
+   <p class="muted a" style="--d:1.2s;margin-top:16px;font-size:20px">Sample data from our working Sponsor Console. Sponsors see aggregates only, never names.</p>
+  </div>
+ </div>
+ <aside class="notes">A telco launches "Knowledge for Good": RM 5,000, 500 seats. The more verified participation, the more funding unlocks — up to the cap. And success is measured by what our dashboard already tracks: participants, challenges completed, retention, initiatives funded, and people who benefited — exported as a monthly CSR report.</aside>
+</section>
+
+<!-- 9 · FUTURE PLAN → CLOSE + TEAM -->
+<section class="slide" id="s9" data-time="20" data-steps="1">
+ <div class="future">
+  <div class="num">06</div>
+  <div class="kicker a">Future plan <span class="ar">الخطة المستقبلية</span></div>
+  <h2 class="a" style="--d:.15s">From one Circle to <span class="gold">a region.</span></h2>
+  <div class="phases">
+   <div class="card phase a" style="--d:.3s;--c:var(--teal)"><div class="t">Phase 1 · 0–6 months</div><h3>MVP</h3><ul><li>Game, Circles &amp; Weekly Impact</li><li>Sponsor Campaign Studio</li><li>Scholar-reviewed content</li></ul></div>
+   <div class="card phase a" style="--d:.45s;--c:var(--coral)"><div class="t">Phase 2 · 6–18 months</div><h3>Pilot</h3><ul><li>First sponsor campaigns</li><li>Mosque &amp; university Circles</li><li>Charity partners onboarded</li></ul></div>
+   <div class="card phase a" style="--d:.6s;--c:var(--gold)"><div class="t">Phase 3 · 1.5–3 years</div><h3>Scale</h3><ul><li>Schools, universities, waqf bodies</li><li>Legacy Challenge for campuses</li><li>CSR API for large companies</li></ul></div>
+  </div>
+  <div class="route a" style="--d:.9s"><span>Malaysia</span><i>→</i><span>Indonesia</span><i>→</i><span>Singapore</span><i>→</i><span>GCC</span></div>
+ </div>
+ <div class="closer">
+  <div class="bg" style="background-image:url(media/dusk.png)"></div>
+  <div>
+   <img class="c" src="media/rawiya-en.svg" alt="Rawiya" style="width:360px;--d:.2s">
+   <div class="closing c" style="--d:.5s;margin-top:18px;font-size:80px">We don't just gamify Islamic learning.<br><span class="gold">We turn collective learning into measurable community impact.</span></div>
+   <div class="team c" style="--d:1.1s"><span class="teamlabel">TEAM</span><span class="member"><i style="--c:var(--coral)">R</i>Razan</span><span class="member"><i style="--c:var(--gold)">K</i>Khulood</span><span class="member"><i style="--c:var(--teal)">Z</i>Zaineb</span></div>
+   <div class="c" style="--d:1.5s;margin-top:30px;font:700 44px Amiri;color:var(--coral)">شكرًا · Thank you</div>
+  </div>
+ </div>
+ <aside class="notes">Next: Malaysia, Indonesia, Singapore, then the Gulf — with schools, universities, waqf bodies and a CSR API. <i>[click]</i> We don't just gamify Islamic learning. <b>We turn collective learning into measurable community impact.</b> We're Razan, Khulood and Zaineb — thank you.</aside>
+</section>
+
+<div id="brand"><img src="media/star.svg" alt="">RAWIYA · راوية</div>
+<div id="count"></div>
+<div id="progress"></div>
+</div></div>
+<div id="timer">3:00</div>
+<div id="notes"></div>
+<button id="fsBtn" type="button">⤢ Fullscreen</button>
+<div id="help">→ / Space next · ← back · N script · T timer · F fullscreen</div>
+
+<script>
+const stage=document.getElementById('stage'),slides=[...document.querySelectorAll('.slide')];
+let cur=-1,step=0,started=0,timerOn=false;
+function fit(){const w=document.documentElement.clientWidth||innerWidth,h=document.documentElement.clientHeight||innerHeight,s=Math.min(w/1920,h/1080);stage.style.transform='translate(-50%,-50%) scale('+s+')'}
+addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,300));
+['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{fit();setTimeout(fit,150);setTimeout(fit,500);fsBtn.textContent=isFs()?'⤡ Exit fullscreen':'⤢ Fullscreen'}));
+const isFs=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+function toggleFs(){const d=document,el=d.documentElement;
+ if(isFs())(d.exitFullscreen||d.webkitExitFullscreen).call(d);
+ else{const r=el.requestFullscreen||el.webkitRequestFullscreen;if(!r){alert('Fullscreen is not available here. Open the file directly in Chrome, or press F11.');return}
+  const pr=r.call(el,{navigationUI:'hide'});if(pr&&pr.catch)pr.catch(()=>alert('This viewer blocks fullscreen. Download the file and open it in Chrome, then press F (or F11).'))}}
+const fsBtn=document.getElementById('fsBtn');fsBtn.addEventListener('click',e=>{e.stopPropagation();toggleFs()});
+fit();
+
+// counters animate when their slide opens
+function count(el){const to=+el.dataset.count,t0=performance.now(),d=1400;
+ (function f(t){const p=Math.min(1,(t-t0)/d),e=1-Math.pow(1-p,3);el.textContent=Math.round(to*e).toLocaleString();if(p<1)requestAnimationFrame(f)})(t0)}
+
+function go(i){
+ i=Math.max(0,Math.min(slides.length-1,i));
+ if(i===cur)return;
+ slides.forEach((s,k)=>{s.classList.toggle('active',k===i);s.classList.toggle('past',k<i)});
+ const old=slides[cur];if(old)old.querySelectorAll('video').forEach(v=>v.pause());
+ cur=i;step=0;const s=slides[i];
+ s.classList.remove('step1');s.querySelectorAll('.f').forEach(f=>f.classList.remove('shown'));
+ s.querySelectorAll('video').forEach(v=>{v.currentTime=0;v.playbackRate=v.id==='montage'?1.12:1;v.play().catch(()=>{})});
+ s.querySelectorAll('[data-count]').forEach(el=>{el.textContent='0';setTimeout(()=>count(el),700)});
+ if(s.id==='s8')runMultiplier();
+ document.getElementById('progress').style.width=((i+1)/slides.length*100)+'%';
+ document.getElementById('count').textContent=String(i+1).padStart(2,'0')+' / '+slides.length;
+ document.getElementById('notes').innerHTML='<b>SCRIPT · SLIDE '+(i+1)+' · ~'+s.dataset.time+'s</b>'+(s.querySelector('aside.notes')?.innerHTML||'');
+ history.replaceState(null,'','#'+(i+1));
+}
+function next(){
+ if(!started){started=performance.now()}
+ const s=slides[cur],steps=+(s.dataset.steps||0);
+ if(step<steps){step++;s.classList.add('step'+step);return}
+ go(cur+1);
+}
+function prev(){const s=slides[cur];if(step>0){s.classList.remove('step'+step);step--;return}go(cur-1)}
+
+addEventListener('keydown',e=>{
+ if(e.target.tagName==='INPUT'&&/Arrow/.test(e.key))return;
+ if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();next()}
+ else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev()}
+ else if(e.key==='n'||e.key==='N')document.getElementById('notes').classList.toggle('on');
+ else if(e.key==='t'||e.key==='T'){timerOn=!timerOn;document.getElementById('timer').classList.toggle('on',timerOn)}
+ else if(e.key==='f'||e.key==='F')toggleFs();
+ else if(e.key==='Home')go(0);else if(e.key==='End')go(slides.length-1);
+ else if(e.key==='r'||e.key==='R'){started=0;document.getElementById('timer').textContent='3:00'}
+});
+stage.addEventListener('click',e=>{if(e.target.closest('input,video'))return;(e.clientX<innerWidth*.25)?prev():next()});
+setTimeout(()=>document.getElementById('help').style.opacity=0,6000);
+
+// 3-minute countdown (T to show, R to reset). Starts on the first click.
+setInterval(()=>{if(!started)return;const left=180-Math.floor((performance.now()-started)/1000),el=document.getElementById('timer');
+ el.textContent=(left<0?'-':'')+Math.floor(Math.abs(left)/60)+':'+String(Math.abs(left)%60).padStart(2,'0');el.classList.toggle('late',left<0)},250);
+
+// Impact Multiplier: same rule types the Sponsor Console offers, illustrative numbers.
+const mp={range:document.getElementById('mpRange'),people:document.getElementById('mpPeople'),money:document.getElementById('mpMoney'),fill:document.getElementById('mpFill'),cap:document.getElementById('mpCap')};
+function pledge(n){const challenges=n*1.2,circles=Math.floor(n/5),activities=Math.floor(n/10);return Math.min(5000,Math.round(challenges*4+circles*15+activities*20))}
+function showMp(n){const v=pledge(n);mp.people.textContent=n;mp.money.textContent='RM '+v.toLocaleString();mp.fill.style.width=(v/5000*100)+'%';mp.cap.classList.toggle('on',v>=5000)}
+mp.range.addEventListener('input',()=>{mpAnim&&cancelAnimationFrame(mpAnim);showMp(+mp.range.value)});
+let mpAnim=0;
+function runMultiplier(){mp.range.value=0;showMp(0);const t0=performance.now()+1200,d=4200;
+ cancelAnimationFrame(mpAnim);(function f(t){const p=Math.max(0,Math.min(1,(t-t0)/d)),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2,n=Math.round(560*e);mp.range.value=n;showMp(n);if(p<1)mpAnim=requestAnimationFrame(f)})(performance.now())}
+
+
+// Live prototype montage: one short moment from each part, captions follow the video.
+const tour=[[0,'Explore','Al-Jar · The Neighbourhood of Kindness'],[3.4,'Story','Story missions with the neighbours'],[6.4,'Quest','Gather what the meal needs'],[9.6,'Learn','A knowledge challenge'],[11.77,'Apply','Puzzle: meals for the whole street'],[14.77,'Share','Propose an idea to your Circle'],[17.77,'Vote','The Circle chooses where the pledge goes'],[19.93,'Report','Document real-world impact'],[22.73,'Sponsor','Live impact metrics in the console'],[26.33,'Legacy','Write challenges for other Circles']];
+const mv=document.getElementById('montage'),chap=document.getElementById('chapters'),cap=document.getElementById('caption'),vbar=document.getElementById('vbar');
+chap.innerHTML=tour.map(t=>'<li><b>'+t[1]+'</b>'+t[2]+'</li>').join('');
+let lastChap=-1;
+mv.addEventListener('timeupdate',()=>{let k=0;tour.forEach((t,i)=>{if(mv.currentTime>=t[0]-.05)k=i});vbar.style.width=(mv.currentTime/(mv.duration||28.3)*100)+'%';
+ if(k===lastChap)return;lastChap=k;[...chap.children].forEach((li,i)=>li.classList.toggle('on',i===k));cap.innerHTML='<small>'+tour[k][1].toUpperCase()+'</small>'+tour[k][2]});
+mv.addEventListener('ended',()=>{mv.currentTime=mv.duration-.05});
+// drifting gold dust
+const cv=document.getElementById('dust'),cx=cv.getContext('2d'),motes=[...Array(90)].map(()=>({x:Math.random()*1920,y:Math.random()*1080,r:Math.random()*2.2+.4,s:Math.random()*.35+.08,a:Math.random()*Math.PI*2}));
+(function tick(){cx.clearRect(0,0,1920,1080);for(const m of motes){m.y-=m.s;m.a+=.01;m.x+=Math.sin(m.a)*.3;if(m.y<-10){m.y=1090;m.x=Math.random()*1920}
+ cx.globalAlpha=.35+.35*Math.sin(m.a*2);cx.fillStyle='#ffd186';cx.beginPath();cx.arc(m.x,m.y,m.r,0,7);cx.fill()}requestAnimationFrame(tick)})();
+
+go(Math.max(0,(parseInt(location.hash.slice(1))||1)-1));
+</script>
+</body>
+</html>
