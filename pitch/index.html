@@ -253,6 +253,81 @@ input[type=range]{width:100%;margin-top:18px;accent-color:#ffd186;height:30px}
 .closing{font:700 92px/1.08 "Alegreya Sans";max-width:1500px}
 .built{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:44px;max-width:1500px}
 
+/* ---------- v2: 9-slide cut ---------- */
+.team{display:flex;gap:18px;justify-content:center;margin-top:34px;opacity:0;transform:translateY(16px);transition:all 1s var(--ease) 2.1s}
+#s1.step1 .team{opacity:1;transform:none}
+.member{display:flex;align-items:center;gap:12px;padding:8px 22px 8px 8px;border-radius:99px;background:rgba(10,15,34,.7);border:1px solid rgba(255,209,134,.35);font:700 26px "Alegreya Sans";color:var(--cream)}
+.member i{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:700 22px Cairo;font-style:normal;color:#101731;background:var(--c)}
+.teamlabel{font:700 20px Cairo;letter-spacing:.3em;color:var(--gold);align-self:center;margin-right:6px}
+/* prototype montage */
+.proto{display:grid;grid-template-columns:560px 1fr;gap:56px;align-items:center;height:100%;padding-bottom:40px}
+.chapters{list-style:none;display:grid;gap:4px;margin-top:20px}
+.chapters li{display:flex;align-items:center;gap:14px;padding:6px 16px;border-radius:12px;font-size:23px;color:var(--mist);border:1px solid transparent;transition:all .35s var(--ease)}
+.chapters li b{font:700 16px Cairo;letter-spacing:.14em;width:120px;flex:none;color:inherit;text-transform:uppercase}
+.chapters li.on{background:rgba(255,209,134,.1);border-color:rgba(255,209,134,.45);color:var(--cream);transform:translateX(10px)}
+.chapters li.on b{color:var(--gold)}
+.caption{position:absolute;left:34px;bottom:34px;padding:12px 22px;border-radius:14px;background:rgba(10,15,34,.85);border:1px solid rgba(255,209,134,.5);font:700 28px "Alegreya Sans";color:var(--cream);transition:opacity .3s}
+.caption small{display:block;font:700 15px Cairo;letter-spacing:.2em;color:var(--gold)}
+.vbar{position:absolute;left:14px;right:14px;bottom:14px;height:5px;border-radius:0 0 12px 12px;overflow:hidden;background:rgba(255,255,255,.1)}
+.vbar i{display:block;height:100%;width:0;background:var(--gold)}
+/* audience row */
+.aud{display:grid;grid-template-columns:repeat(4,1fr);gap:26px;margin-top:90px;position:relative}
+.aud::before{content:"";position:absolute;left:6%;right:6%;top:88px;height:3px;background:repeating-linear-gradient(90deg,#ffd186 0 10px,transparent 10px 24px);opacity:.5;animation:flowx 1s linear infinite}
+@keyframes flowx{to{background-position:24px 0}}
+.aud .card{position:relative;text-align:center;padding:44px 26px 40px;min-height:380px}
+.aud .icon{margin:0 auto 18px;width:88px;height:88px;border-radius:50%;background:#141c3d;border-color:var(--c)}
+.aud .icon svg{stroke:var(--c);width:44px;height:44px}
+.aud em{font-style:normal;font:700 18px Cairo;letter-spacing:.2em;color:var(--c);text-transform:uppercase}
+.aud b{display:block;font-size:36px;margin:8px 0}
+.aud span{font-size:24px;color:#c9d0e6;line-height:1.3}
+.b2b2c{text-align:center;margin-top:44px;font-size:32px;color:var(--mist)}
+/* why us */
+.why{display:grid;grid-template-columns:1fr 1fr 1.1fr;gap:28px;margin-top:44px}
+.why .card{padding:40px 36px;min-height:620px}
+.why h3{font-size:34px;margin-bottom:26px;display:flex;align-items:center;gap:14px}
+.why .ticks{gap:28px}.why .ticks li{font-size:31px}
+.moatlist{list-style:none;display:grid;gap:18px}
+.moatlist li{padding:14px 18px;border-radius:16px;background:rgba(255,255,255,.04);border-left:4px solid var(--c)}
+.moatlist b{display:block;font-size:30px;color:var(--c)}
+.moatlist span{font-size:24px;color:#c9d0e6;line-height:1.3}
+/* business */
+.biz{display:grid;grid-template-columns:1.08fr 1fr;gap:32px;margin-top:40px}
+.biz .card{padding:36px 40px}
+.biz .head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:22px}
+.biz .head .t{font:700 20px Cairo;letter-spacing:.22em;color:var(--gold);text-transform:uppercase}
+.biz .head .money{font:700 60px/1 "Alegreya Sans"}
+.biz .costs{width:auto;margin-top:10px;gap:22px}
+.biz .cost{grid-template-columns:340px 1fr 180px;font-size:25px;gap:18px}
+.biz .cost .v{font-size:19px}
+.biz .cost .ctrack{height:18px}
+.biz .rng{transform:scaleX(0);transition:transform 1.2s var(--ease) var(--d)}
+#s7.active .biz .rng{transform:scaleX(1)}
+.revrow{display:grid;grid-template-columns:240px 1fr;gap:22px;align-items:center;padding:28px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.revrow .fig{font:700 52px/1 "Alegreya Sans"}
+.revrow b{display:block;font-size:28px}
+.revrow span{font-size:22px;color:#c9d0e6}.revrow .fig span{font-size:inherit;color:inherit}
+.biz .sep{margin-top:22px;font-size:22px;padding:16px 20px}
+/* studio + measure */
+.studio{display:grid;grid-template-columns:760px 1fr;gap:44px;margin-top:34px}
+.studio .kpis{width:auto;margin-top:0;grid-template-columns:repeat(2,1fr);gap:18px}
+.studio .kpi{min-height:0;padding:24px 26px}
+.studio .kpi .v{font-size:68px}
+/* future + close */
+#s9 .phases{width:auto;grid-template-columns:repeat(3,1fr);margin-top:44px}
+#s9 .phase{min-height:420px}
+.route{display:flex;align-items:center;gap:18px;margin-top:36px;font:700 30px "Alegreya Sans"}
+.route span{padding:10px 22px;border-radius:99px;border:1px solid rgba(255,209,134,.4);background:rgba(255,209,134,.08)}
+.route i{font-style:normal;color:var(--gold)}
+#s9 .future{transition:opacity .8s,transform 1s var(--ease)}
+#s9.step1 .future{opacity:0;transform:scale(.96)}
+#s9 .closer{position:absolute;inset:0;display:grid;place-items:center;text-align:center;opacity:0;visibility:hidden;transition:opacity 1.2s var(--ease),visibility 0s 1.2s}
+#s9.step1 .closer{opacity:1;visibility:visible;transition:opacity 1.2s var(--ease)}
+#s9 .closer .bg::after{background:radial-gradient(ellipse at center,rgba(10,15,34,.45) 0%,rgba(10,15,34,.94) 72%)}
+#s9.step1 .closer .bg{animation:kb 18s ease-out forwards}
+#s9 .closer .c{opacity:0;transform:translateY(26px);transition:all 1s var(--ease) var(--d)}
+#s9.step1 .closer .c{opacity:1;transform:none}
+.closer .team{opacity:1;transform:none;transition:none}
+
 /* ---------- chrome ---------- */
 #progress{position:absolute;left:0;bottom:0;height:6px;background:linear-gradient(90deg,var(--gold2),var(--gold));z-index:20;transition:width .8s var(--ease)}
 #brand{position:absolute;left:120px;bottom:34px;z-index:20;display:flex;align-items:center;gap:14px;font:700 20px Cairo;letter-spacing:.25em;color:rgba(255,209,134,.6)}
@@ -275,7 +350,7 @@ aside.notes{display:none}
 <canvas id="dust" width="1920" height="1080"></canvas>
 <div class="pattern"></div>
 
-<!-- 1 · HOOK -->
+<!-- 1 · HOOK + TITLE + TEAM -->
 <section class="slide" id="s1" data-time="12" data-steps="1">
  <div class="ring"></div>
  <div class="table">
@@ -290,20 +365,21 @@ aside.notes{display:none}
    <img class="logo" src="media/rawiya-en.svg" alt="Rawiya">
    <div class="arname">راوية</div>
    <div class="tag">Learn together. Act together. <span class="gold"><b>Leave a real mark.</b></span></div>
+   <div class="team"><span class="teamlabel">TEAM</span><span class="member"><i style="--c:var(--coral)">R</i>Razan</span><span class="member"><i style="--c:var(--gold)">K</i>Khulood</span><span class="member"><i style="--c:var(--teal)">Z</i>Zaineb</span></div>
   </div>
  </div>
- <aside class="notes">Look at any family dinner today: five people, one table, five screens. <i>[click]</i> What if those same screens could bring us together — and leave something good in the real world? This is <b>Rawiya</b>.</aside>
+ <aside class="notes">Five people. One table. Five screens. <i>[click]</i> What if those screens brought us together — and left something good in the real world? We're Razan, Khulood and Zaineb, and this is <b>Rawiya</b>.</aside>
 </section>
 
 <!-- 2 · PROBLEM -->
-<section class="slide" id="s2" data-time="16">
+<section class="slide" id="s2" data-time="15">
  <div class="num">01</div>
  <div class="kicker a">The problem <span class="ar">المشكلة</span></div>
  <h2 class="a" style="--d:.15s">Connected devices.<br><span class="gold">Disconnected people.</span></h2>
  <div class="probs">
-  <div class="prob a l" style="--d:.4s"><div class="icon"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></div><div><div class="n">01</div><h3>Scattered</h3><p>Everyone absorbed in their own phone — even when together.</p></div></div>
-  <div class="prob a l" style="--d:.6s"><div class="icon"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h6"/><circle cx="18" cy="17" r="3"/></svg></div><div><div class="n">02</div><h3>No purposeful play</h3><p>Interactive content with real meaning is rare. Islamic learning is mostly passive.</p></div></div>
-  <div class="prob a l" style="--d:.8s"><div class="icon"><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 8-8"/><path d="M14 8h6v6"/><path d="M3 21h18" stroke-dasharray="2 3"/></svg></div><div><div class="n">03</div><h3>No continuity</h3><p>Learners start strong, then drop off. Streaks nag instead of reward.</p></div></div>
+  <div class="prob a l" style="--d:.4s"><div class="icon"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></div><div><div class="n">01</div><h3>Scattered</h3><p>Everyone absorbed in their own phone, even when together.</p></div></div>
+  <div class="prob a l" style="--d:.6s"><div class="icon"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h6"/><circle cx="18" cy="17" r="3"/></svg></div><div><div class="n">02</div><h3>No purposeful play</h3><p>Islamic learning is mostly passive. Interactive content with meaning is rare.</p></div></div>
+  <div class="prob a l" style="--d:.8s"><div class="icon"><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 8-8"/><path d="M14 8h6v6"/></svg></div><div><div class="n">03</div><h3>No continuity</h3><p>Learners start strong, then drop off.</p></div></div>
   <div class="prob a l" style="--d:1s"><div class="icon"><svg viewBox="0 0 24 24"><path d="M12 3v6M12 15v6M5 12h4M15 12h4"/><circle cx="12" cy="12" r="2"/></svg></div><div><div class="n">04</div><h3>No real-world effect</h3><p>What we learn rarely becomes what we do.</p></div></div>
  </div>
  <div class="broken a r" style="--d:1.1s">
@@ -312,33 +388,27 @@ aside.notes{display:none}
   <div class="act">Action</div>
   <small>The missing link we set out to build.</small>
  </div>
- <aside class="notes">Four problems. Everyone is scattered on their own phone. Purposeful, interactive content is rare. Nobody keeps going — streaks nag instead of reward. And the biggest gap: what we learn about kindness <b>never becomes something we actually do</b>.</aside>
+ <aside class="notes">Four problems: we're scattered on our own phones, meaningful interactive content is rare, learners don't keep going — and what we learn about kindness <b>never becomes something we actually do</b>.</aside>
 </section>
 
-<!-- 3 · SOLUTION -->
-<section class="slide" id="s3" data-time="16">
- <div class="split">
+<!-- 3 · SOLUTION + LIVE PROTOTYPE MONTAGE -->
+<section class="slide" id="s3" data-time="26">
+ <div class="proto">
   <div>
    <div class="kicker a">The solution <span class="ar">الحل</span></div>
-   <h2 class="a" style="--d:.15s">An adventure where<br><span class="gold">learning feels like play.</span></h2>
-   <p class="lead a" style="--d:.3s">Rawiya is a 2D isometric game. Explore worlds through story, knowledge &amp; puzzle missions — then take what you learn into real life.</p>
-   <div class="worlds">
-    <div class="world jar a l" style="--d:.5s"><img src="media/world-jar.png" alt=""><div><b>Al-Jar</b><span>The Neighbourhood of Kindness</span></div></div>
-    <div class="world ilm a l" style="--d:.65s"><img src="media/world-ilm.png" alt=""><div><b>Al-Ilm</b><span>The City of Knowledge · Seerah &amp; heritage</span></div></div>
-    <div class="world ard a l" style="--d:.8s"><img src="media/world-ard.png" alt=""><div><b>Al-Ard</b><span>The Living Oasis · Water &amp; caring for the earth</span></div></div>
-   </div>
+   <h2 class="a" style="--d:.15s;font-size:62px">A 2D isometric adventure where <span class="gold">learning feels like play.</span></h2>
+   <ul class="chapters a" style="--d:.35s" id="chapters"></ul>
   </div>
-  <div>
-   <div class="frame a z float" style="--d:.4s"><div class="live"><i></i>LIVE PROTOTYPE</div><video src="media/world.mp4" poster="media/world-poster.jpg" muted loop playsinline preload="auto"></video></div>
-   <div class="stats a" style="--d:1s">
-    <span class="chip">3 worlds</span><span class="chip">13 missions</span><span class="chip">18 puzzles · 10 types</span><span class="chip">English · العربية</span>
-   </div>
+  <div class="frame a z" style="--d:.3s"><div class="live"><i></i>LIVE PROTOTYPE · 25 SEC TOUR</div>
+   <video id="montage" src="media/montage.mp4" poster="media/montage-poster.jpg" muted playsinline preload="auto"></video>
+   <div class="caption" id="caption"><small>EXPLORE</small>Al-Jar · The Neighbourhood of Kindness</div>
+   <div class="vbar"><i id="vbar"></i></div>
   </div>
  </div>
- <aside class="notes">Rawiya is a 2D isometric adventure. You explore three worlds — <b>Al-Jar</b>, the Neighbourhood of Kindness; <b>Al-Ilm</b>, the City of Knowledge; and <b>Al-Ard</b>, the Living Oasis — through story, knowledge and puzzle missions. And this is not a mock-up: it's already playable.</aside>
+ <aside class="notes">Rawiya is a 2D isometric adventure — and it's already playable. You explore Al-Jar, the Neighbourhood of Kindness, follow story missions, solve knowledge challenges and puzzles. Then your Circle shares ideas, votes, reports real-world impact — and sponsors see it live in their console. Players can even write challenges for other Circles.</aside>
 </section>
 
-<!-- 4 · THE LOOP -->
+<!-- 4 · CORE LOOP -->
 <section class="slide" id="s4" data-time="17">
  <div class="kicker a">The core mechanic</div>
  <h2 class="a" style="--d:.15s">The game doesn't end on the screen.</h2>
@@ -356,128 +426,104 @@ aside.notes{display:none}
   <div class="node a z" style="left:69.6%;top:150px;--c:#d1b9fb;--d:2s"><div class="o"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M15 20v-1a4 4 0 0 1 6-3.5"/></svg></div><b>Collaborate</b><span>do it together in real life</span></div>
   <div class="node final a z" style="left:89.9%;top:150px;--c:var(--gold);--d:2.2s"><div class="o"><svg viewBox="0 0 24 24"><path d="M12 21s-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/><path d="M9 11l2 2 4-4"/></svg></div><b>Documented impact</b><span>verified, then funded</span></div>
  </div>
- <div class="example a" style="--d:2.6s"><span class="chip">This week</span> <b class="gold">Ihsan to the neighbour</b> — learn the story · suggest ways to help · vote on one initiative · cook for an elderly neighbour · upload proof · sponsor pledge unlocks</div>
- <aside class="notes">But the game doesn't end on the screen. Instead of <i>game → points → donation</i>, our loop is: <b>Learn, Apply, Share, Collaborate — and Documented Impact.</b> Real impact, not virtual points.</aside>
+ <div class="example a" style="--d:2.6s"><span class="chip">This week</span><b class="gold">Ihsan to the neighbour</b> — learn the story · vote on one idea · cook for an elderly neighbour · upload proof · organiser verifies · sponsor pledge unlocks</div>
+ <aside class="notes">Instead of game, points, donation, our loop is <b>Learn, Apply, Share, Collaborate — Documented Impact.</b> This week: Ihsan to the neighbour. The Circle cooks for an elderly neighbour, uploads proof, an organiser verifies it — and only then does the sponsor's pledge unlock.</aside>
 </section>
 
-<!-- 5 · SEE IT -->
-<section class="slide" id="s5" data-time="9">
- <div class="split" style="grid-template-columns:600px 1fr">
-  <div>
-   <div class="kicker a">Majlis Circles</div>
-   <h2 class="a" style="--d:.15s">1–5 friends.<br><span class="gold">One shared goal.</span></h2>
-   <ul class="ticks a" style="--d:.35s">
-    <li>Circle points unlock a <b>Harvest</b></li>
-    <li>Members <b>vote</b> where the sponsor's pledge goes: water, food, flood relief…</li>
-    <li>Report → <b>organiser verifies</b> → charity confirms delivery</li>
-   </ul>
-  </div>
-  <div class="shotstack">
-   <div class="frame a z" style="--d:.3s;left:0;top:30px;width:900px"><div class="live"><i></i>WEEKLY IMPACT · RECORDED</div><video src="media/impact.mp4" poster="media/impact-poster.jpg" muted loop playsinline preload="auto"></video></div>
-   <div class="frame a r float" style="--d:.9s;left:420px;top:440px;width:560px;padding:8px"><img src="media/25-vote.jpg" alt="Circle vote"></div>
-  </div>
- </div>
- <aside class="notes">Your Circle learns the story, votes on an idea, cooks dinner for an elderly neighbour, and uploads proof. Once an organiser verifies it, the sponsor's pledge unlocks — and the Circle votes where it goes.</aside>
-</section>
-
-<!-- 6 · TARGET -->
-<section class="slide" id="s6" data-time="11">
+<!-- 5 · TARGET AUDIENCE + UNIQUE VALUE -->
+<section class="slide" id="s5" data-time="20">
  <div class="num">02</div>
- <div class="kicker a">Target audience <span class="ar">الفئة المستهدفة</span></div>
- <h2 class="a" style="--d:.15s">One platform. <span class="gold">Four sides.</span></h2>
- <div class="eco">
-  <svg viewBox="0 0 1920 760">
-   <g stroke="#ffd186" stroke-width="3" fill="none" opacity=".55">
-    <path class="flow" d="M960 380 L 520 170"/><path class="flow" d="M960 380 L 1400 170"/><path class="flow" d="M960 380 L 520 590"/><path class="flow" d="M960 380 L 1400 590"/>
-   </g>
-  </svg>
-  <div class="hub a z" style="--d:.3s"><img src="media/rawiya-en.svg" alt="Rawiya"></div>
-  <div class="who a l" style="left:500px;top:150px;--c:var(--teal);--d:.6s"><div class="card"><div class="icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M15 20v-1a4 4 0 0 1 6-3.5"/></svg></div><div><em>Play · B2C</em><b>Youth &amp; families</b><span>students, friends, households</span></div></div></div>
-  <div class="who a r" style="left:1420px;top:150px;--c:var(--gold);--d:.8s"><div class="card"><div class="icon"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V10l7-6 7 6v11M10 21v-6h4v6"/></svg></div><div><em>Fund · B2B</em><b>Companies (CSR)</b><span>launch measurable impact campaigns</span></div></div></div>
-  <div class="who a l" style="left:500px;top:590px;--c:var(--coral);--d:1s"><div class="card"><div class="icon"><svg viewBox="0 0 24 24"><path d="M12 2l3 4H9zM6 22V10h12v12M10 22v-5h4v5M4 22h16"/></svg></div><div><em>Organise</em><b>Mosques &amp; universities</b><span>schools &amp; centres run Circles</span></div></div></div>
-  <div class="who a r" style="left:1420px;top:590px;--c:var(--sage);--d:1.2s"><div class="card"><div class="icon"><svg viewBox="0 0 24 24"><path d="M12 21s-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/></svg></div><div><em>Deliver</em><b>Charities</b><span>execute &amp; confirm delivery</span></div></div></div>
+ <div class="kicker a">Target audience &amp; unique value <span class="ar">الفئة المستهدفة · القيمة الفريدة</span></div>
+ <div class="big" style="font-size:66px">
+  <span class="w a" style="--d:.3s">Islamic <span class="gold">knowledge</span></span><span class="w a arrow" style="--d:.6s">→</span><span class="w a" style="--d:.8s">collective <span class="gold">behaviour</span></span><span class="w a arrow" style="--d:1.1s">→</span><span class="w a" style="--d:1.3s">social impact companies can <span class="gold">fund &amp; measure.</span></span>
  </div>
- <aside class="notes">That makes us <b>B2B2C</b>: youth and families play, mosques and universities organise Circles, companies fund campaigns, and charities deliver and confirm.</aside>
+ <div class="aud">
+  <div class="card a" style="--c:var(--teal);--d:1.6s"><div class="icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M15 20v-1a4 4 0 0 1 6-3.5"/></svg></div><em>Play</em><b>Youth &amp; families</b><span>students, friends, households</span></div>
+  <div class="card a" style="--c:var(--coral);--d:1.75s"><div class="icon"><svg viewBox="0 0 24 24"><path d="M12 2l3 4H9zM6 22V10h12v12M10 22v-5h4v5M4 22h16"/></svg></div><em>Organise</em><b>Mosques &amp; universities</b><span>schools &amp; centres run Circles</span></div>
+  <div class="card a" style="--c:var(--gold);--d:1.9s"><div class="icon"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V10l7-6 7 6v11M10 21v-6h4v6"/></svg></div><em>Fund</em><b>Companies (CSR)</b><span>launch measurable campaigns</span></div>
+  <div class="card a" style="--c:var(--sage);--d:2.05s"><div class="icon"><svg viewBox="0 0 24 24"><path d="M12 21s-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/></svg></div><em>Deliver</em><b>Charities</b><span>execute &amp; confirm delivery</span></div>
+ </div>
+ <div class="b2b2c a" style="--d:2.3s">A <b class="gold">B2B2C</b> platform: users play for free · institutions and companies pay</div>
+ <aside class="notes">Our unique value: we turn Islamic knowledge into collective behaviour — and that behaviour into social impact companies can fund and measure. That makes us B2B2C: youth and families play, mosques and universities organise Circles, companies fund campaigns, and charities deliver and confirm.</aside>
 </section>
 
-<!-- 7 · UNIQUE VALUE -->
-<section class="slide" id="s7" data-time="10">
+<!-- 6 · WHY US: WHY THEY USE IT + HARD TO COPY -->
+<section class="slide" id="s6" data-time="22">
  <div class="num">03</div>
- <div class="kicker a">Unique value <span class="ar">القيمة الفريدة</span></div>
- <div class="big">
-  <span class="w a" style="--d:.3s">Islamic <span class="gold">knowledge</span></span><span class="w a arrow" style="--d:.7s">→</span><span class="w a" style="--d:.9s">collective <span class="gold">behaviour</span></span><span class="w a arrow" style="--d:1.3s">→</span><span class="w a" style="--d:1.5s">social impact companies can <span class="gold">fund &amp; measure.</span></span>
- </div>
- <div class="vs a" style="--d:1.9s">
-  <div class="h old">Typical quiz app</div><div class="h new gold">Rawiya</div>
-  <div class="old">Solo screen time</div><div class="new">Circles of family &amp; friends</div>
-  <div class="old">Virtual points</div><div class="new">Real pledges, verified delivery</div>
-  <div class="old">Rewards a tap on an answer</div><div class="new">Rewards real-world action</div>
-  <div class="old">Sponsor = a logo</div><div class="new">Sponsor = campaign with budget &amp; KPIs</div>
-  <div class="old">Players consume content</div><div class="new">Players create content (Legacy Challenge)</div>
- </div>
- <aside class="notes">Our unique value in one line: we turn Islamic knowledge into collective behaviour — and that behaviour into social impact that companies can fund and measure.</aside>
-</section>
-
-<!-- 8 · HARD TO COPY -->
-<section class="slide" id="s8" data-time="13">
- <div class="num">04</div>
- <div class="kicker a">What's hard to copy</div>
+ <div class="kicker a">Why they'll choose us · why it's hard to copy</div>
  <h2 class="a" style="--d:.15s">A game can be cloned. <span class="gold">Trust can't.</span></h2>
- <div class="moat">
-  <div class="card a" style="--c:var(--teal);--d:.4s"><div class="icon"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div><h3>Verified content</h3><p>Every verse &amp; hadith is summarised with a reference and stays “needs review” until a qualified scholar approves.</p></div>
-  <div class="card a" style="--c:var(--gold);--d:.55s"><div class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h6M7 17h4"/></svg></div><h3>Verification chain</h3><p>Circle report → organiser confirms → charity confirms delivery → pledge ledger.</p></div>
-  <div class="card a" style="--c:var(--coral);--d:.7s"><div class="icon"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="19" cy="19" r="2.5"/><circle cx="12" cy="12" r="2.5"/><path d="M7.5 12h2M14 11l3-4.5M14 13l3 4.5"/></svg></div><h3>4-sided network</h3><p>Players, institutions, sponsors &amp; charities — each side makes the others more valuable.</p></div>
-  <div class="card a" style="--c:#d1b9fb;--d:.85s"><div class="icon"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></div><h3>Impact data</h3><p>Every campaign builds a history of retention &amp; outcomes that proves results to the next sponsor.</p></div>
-  <div class="card a" style="--c:var(--sage);--d:1s"><div class="icon"><svg viewBox="0 0 24 24"><path d="M12 22V12M12 12C12 7 8 4 3 4c0 5 4 8 9 8zM12 12c0-4 3-7 9-7 0 5-4 7-9 7"/></svg></div><h3>Legacy flywheel</h3><p>Players write questions &amp; stories to teach other Circles. Content grows itself.</p></div>
- </div>
- <div class="quote a" style="--d:1.3s">Gamification can be copied. <span class="gold">A trusted impact network can't.</span></div>
- <aside class="notes">And what's hard to copy isn't the game. It's the trust: reviewed, referenced content; a verification chain from organiser to charity; a four-sided network; and the <b>Legacy Challenge</b>, where players create content that teaches other Circles.</aside>
-</section>
-
-<!-- 9 · WHY USE IT -->
-<section class="slide" id="s9" data-time="13">
- <div class="num">05</div>
- <div class="kicker a">Why they'll choose us</div>
- <h2 class="a" style="--d:.15s">Built for <span class="gold">both</span> sides of the screen.</h2>
- <div class="two">
-  <div class="card a l" style="--d:.4s">
-   <h3><span class="icon"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="12" rx="5"/><path d="M7 11v4M5 13h4M16 12h.01M18 14h.01"/></svg></span>Players &amp; families</h3>
+ <div class="why">
+  <div class="card a" style="--d:.35s">
+   <h3><span class="icon"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="12" rx="5"/><path d="M7 11v4M5 13h4M16 12h.01M18 14h.01"/></svg></span>Players</h3>
    <ul class="ticks" style="--c:var(--teal)">
-    <li><b>A game they actually enjoy</b> — story, puzzles, a world to explore</li>
-    <li><b>Play together</b> in Circles, not alone</li>
-    <li>See effort become <b>real meals &amp; clean water</b> — not fake points</li>
-    <li>Rewarding streaks, bilingual EN / AR</li>
+    <li><b>A game they enjoy</b>: story, puzzles, a world to explore</li>
+    <li><b>Together</b> in Circles, not alone</li>
+    <li>Effort becomes <b>real meals &amp; clean water</b>, not fake points</li>
    </ul>
   </div>
-  <div class="card a r" style="--d:.6s">
-   <h3><span class="icon"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V10l7-6 7 6v11"/></svg></span>CSR managers — the 5 questions we answer</h3>
+  <div class="card a" style="--d:.5s">
+   <h3><span class="icon"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V10l7-6 7 6v11"/></svg></span>CSR managers</h3>
    <ul class="ticks">
-    <li><b>Reach</b> — youth, families &amp; students, not a generic ad audience</li>
-    <li><b>Numbers</b> — participants, retention, challenges completed</li>
-    <li><b>Proof</b> — verified activities &amp; confirmed beneficiaries</li>
-    <li><b>Repeatable</b> — Ramadan, back-to-school, flood season</li>
-    <li><b>Transparency</b> — budget, ledger, monthly report</li>
+    <li><b>Reach</b> a defined youth &amp; family audience</li>
+    <li><b>Numbers &amp; proof</b> of verified impact</li>
+    <li><b>Repeatable</b>: Ramadan, school, floods</li>
+    <li><b>Transparent</b> budget &amp; ledger</li>
+   </ul>
+  </div>
+  <div class="card a" style="--d:.65s">
+   <h3><span class="icon"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>Hard to copy</h3>
+   <ul class="moatlist">
+    <li style="--c:var(--teal)"><b>Verified content</b><span>referenced &amp; scholar-reviewed</span></li>
+    <li style="--c:var(--gold)"><b>Verification chain</b><span>organiser → charity → pledge ledger</span></li>
+    <li style="--c:var(--coral)"><b>4-sided network</b><span>each side strengthens the others</span></li>
+    <li style="--c:var(--sage)"><b>Legacy flywheel</b><span>players create content for other Circles</span></li>
    </ul>
   </div>
  </div>
- <aside class="notes">Why will they use it? Players get a game they love, with friends, and see real meals and clean water — not fake points. CSR managers get exactly what they ask for: reach, numbers, proof, repeatable seasonal campaigns, and transparency.</aside>
+ <aside class="notes">Why will they use it? Players get a game they enjoy, with friends, and see real meals and clean water — not fake points. CSR managers get reach, proof, repeatable seasonal campaigns and transparency. And what's hard to copy isn't the game — it's the trust: verified content, a verification chain, a four-sided network, and Legacy Challenge, where players create content for others.</aside>
 </section>
 
-<!-- 10 · SPONSOR STUDIO + MULTIPLIER -->
-<section class="slide" id="s10" data-time="12">
- <div class="split" style="grid-template-columns:1fr 760px;gap:60px">
-  <div>
-   <div class="kicker a">Sponsor Campaign Studio</div>
-   <h2 class="a" style="--d:.15s;font-size:72px">Every achievement <span class="gold">unlocks more funding.</span></h2>
-   <div class="frame a z" style="--d:.4s;margin-top:34px"><div class="live"><i></i>SPONSOR CONSOLE · RECORDED</div><video src="media/sponsor.mp4" poster="media/sponsor-poster.jpg" muted loop playsinline preload="auto"></video></div>
+<!-- 7 · COST + REVENUE -->
+<section class="slide" id="s7" data-time="24">
+ <div class="num">04</div>
+ <div class="kicker a">Cost &amp; revenue <span class="ar">التكاليف · الربح</span></div>
+ <h2 class="a" style="--d:.15s">A lean MVP. <span class="gold">Three revenue streams.</span></h2>
+ <div class="biz">
+  <div class="card a l" style="--d:.3s">
+   <div class="head"><div class="t">Phase 1 · MVP · 6 months</div><div class="money gold">RM <span data-count="238">0</span>K–<span data-count="367">0</span>K</div></div>
+   <div class="costs">
+    <div class="cost"><span>App + corporate dashboard</span><div class="ctrack"><div class="rng" style="left:0;width:100%;--d:.5s"></div></div><span class="v">RM 120–180K</span></div>
+    <div class="cost"><span>Verified content team</span><div class="ctrack"><div class="rng" style="left:0;width:25%;--d:.6s;background:var(--coral)"></div></div><span class="v">RM 30–45K</span></div>
+    <div class="cost"><span>Operations &amp; partnerships</span><div class="ctrack"><div class="rng" style="left:0;width:33.3%;--d:.7s;background:var(--teal)"></div></div><span class="v">RM 40–60K</span></div>
+    <div class="cost"><span>Design, identity, video</span><div class="ctrack"><div class="rng" style="left:0;width:13.9%;--d:.8s;background:var(--sage)"></div></div><span class="v">RM 15–25K</span></div>
+    <div class="cost"><span>Legal &amp; fund separation</span><div class="ctrack"><div class="rng" style="left:0;width:11.1%;--d:.9s;background:#b59cf0"></div></div><span class="v">RM 10–20K</span></div>
+    <div class="cost"><span>Servers &amp; security</span><div class="ctrack"><div class="rng" style="left:0;width:6.7%;--d:1s;background:var(--mist)"></div></div><span class="v">RM 8–12K</span></div>
+    <div class="cost"><span>Marketing first Circles</span><div class="ctrack"><div class="rng" style="left:0;width:13.9%;--d:1.1s;background:#ff8f6b"></div></div><span class="v">RM 15–25K</span></div>
+   </div>
   </div>
-  <div class="camp a r" style="--d:.6s">
-   <div class="t">Impact campaign · example</div>
+  <div class="card a r" style="--d:.5s">
+   <div class="head"><div class="t">How we earn</div></div>
+   <div class="revrow"><div class="fig gold"><span data-count="10">0</span>–<span data-count="15">0</span>%</div><div><b>Campaign management fee</b><span>of each sponsor campaign budget</span></div></div>
+   <div class="revrow"><div class="fig gold">RM 2–10K</div><div><b>Institution subscription</b><span>per school, university or mosque / year</span></div></div>
+   <div class="revrow"><div class="fig gold" style="font-size:40px">Seasonal</div><div><b>Campaign packages</b><span>Ramadan · back to school · flood season</span></div></div>
+   <div class="sep"><span class="icon" style="flex:none;width:48px;height:48px"><svg viewBox="0 0 24 24" style="stroke:var(--sage);width:26px;height:26px"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></span><div><b>Donations are never our revenue</b>: kept separate, tracked to delivery.</div></div>
+  </div>
+ </div>
+ <aside class="notes">Our six-month MVP costs RM 238 to 367 thousand — half of it the product itself. We earn three ways: a 10 to 15 percent campaign management fee, institution subscriptions of RM 2,000 to 10,000 a year, and seasonal campaign packages for Ramadan, back-to-school and flood season. Donation money always stays separate.</aside>
+</section>
+
+<!-- 8 · SPONSOR STUDIO + MEASURING SUCCESS -->
+<section class="slide" id="s8" data-time="24">
+ <div class="num">05</div>
+ <div class="kicker a">Measuring success</div>
+ <h2 class="a" style="--d:.15s;font-size:72px">Every achievement unlocks funding. <span class="gold">Every ringgit is measured.</span></h2>
+ <div class="studio">
+  <div class="camp a l" style="--d:.4s">
+   <div class="t">Sponsor Campaign Studio · example</div>
    <h3>Knowledge for Good</h3>
-   <div class="muted" style="font-size:22px">Sponsor: a Malaysian telco</div>
    <div class="row"><div><b>RM 5,000</b><span>budget cap</span></div><div><b>500</b><span>target seats</span></div><div><b>4</b><span>weekly themes</span></div></div>
    <div class="meter">
-    <div style="font-size:22px;color:var(--mist)">Impact Multiplier — verified participants: <b id="mpPeople" style="color:var(--cream)">0</b></div>
+    <div style="font-size:22px;color:var(--mist)">Impact Multiplier · verified participants: <b id="mpPeople" style="color:var(--cream)">0</b></div>
     <input id="mpRange" type="range" min="0" max="600" value="0" aria-label="Verified participants">
     <div class="pledge"><span class="gold" id="mpMoney">RM 0</span><span class="capped" id="mpCap">CAP REACHED</span></div>
     <div class="bar" style="margin-top:16px"><div class="fill" id="mpFill"></div></div>
@@ -489,101 +535,44 @@ aside.notes{display:none}
     <div><b>RM 20</b>per verified community activity</div>
    </div>
   </div>
- </div>
- <aside class="notes">In our Sponsor Console, a telco launches <b>“Knowledge for Good”</b>: RM 5,000, 500 seats. <i>[drag the slider]</i> The more verified participation, the more funding unlocks — up to the cap they set.</aside>
-</section>
-
-<!-- 11 · COST -->
-<section class="slide" id="s11" data-time="12">
- <div class="num">06</div>
- <div class="kicker a">Cost of the business <span class="ar">تكاليف العمل</span></div>
- <h2 class="a" style="--d:.15s">Phase 1 · MVP in <span class="gold">6 months</span></h2>
- <div class="costs a" style="--d:.3s">
-  <div class="cost"><span>App + corporate dashboard</span><div class="ctrack"><div class="rng" style="left:0;width:100%;--minw:66.7%;--d:.4s"></div></div><span class="v">RM 120K – 180K</span></div>
-  <div class="cost"><span>Verified Islamic content team</span><div class="ctrack"><div class="rng" style="left:0;width:25%;--minw:66.7%;--d:.5s;background:var(--coral)"></div></div><span class="v">RM 30K – 45K</span></div>
-  <div class="cost"><span>Operations &amp; partnerships</span><div class="ctrack"><div class="rng" style="left:0;width:33.3%;--minw:66.7%;--d:.6s;background:var(--teal)"></div></div><span class="v">RM 40K – 60K</span></div>
-  <div class="cost"><span>Design, identity, promo video</span><div class="ctrack"><div class="rng" style="left:0;width:13.9%;--minw:60%;--d:.7s;background:var(--sage)"></div></div><span class="v">RM 15K – 25K</span></div>
-  <div class="cost"><span>Legal, governance, fund separation</span><div class="ctrack"><div class="rng" style="left:0;width:11.1%;--minw:50%;--d:.8s;background:#b59cf0"></div></div><span class="v">RM 10K – 20K</span></div>
-  <div class="cost"><span>Servers, security, maintenance</span><div class="ctrack"><div class="rng" style="left:0;width:6.7%;--minw:66.7%;--d:.9s;background:var(--mist)"></div></div><span class="v">RM 8K – 12K</span></div>
-  <div class="cost"><span>Marketing the first Circles</span><div class="ctrack"><div class="rng" style="left:0;width:13.9%;--minw:60%;--d:1s;background:#ff8f6b"></div></div><span class="v">RM 15K – 25K</span></div>
- </div>
- <div class="total a r" style="--d:.6s"><div class="card">
-  <div class="t">ESTIMATED TOTAL</div>
-  <div class="money gold">RM <span data-count="238">0</span>K<br>– <span data-count="367">0</span>K</div>
-  <p>Half goes into the product itself</p>
-  <div class="pie"></div>
- </div></div>
- <aside class="notes">Our six-month MVP costs RM 238 to 367 thousand — the app and corporate dashboard, a verified content team, partnerships, legal governance to keep donation funds separate, and launching our first Circles.</aside>
-</section>
-
-<!-- 12 · REVENUE -->
-<section class="slide" id="s12" data-time="12">
- <div class="num">07</div>
- <div class="kicker a">Revenue <span class="ar">الربح</span></div>
- <h2 class="a" style="--d:.15s">Three ways we <span class="gold">earn &amp; cover costs.</span></h2>
- <div class="rev">
-  <div class="card a" style="--d:.35s"><div class="chip">01 · Campaign fees</div><div class="fig gold"><span data-count="10">0</span>–<span data-count="15">0</span>%</div><h3>of each campaign budget</h3><p>For the Campaign Studio, impact dashboard &amp; monthly CSR report.</p><p class="muted" style="margin-top:14px;font-size:21px">e.g. an RM 50K Ramadan campaign → RM 5K–7.5K</p></div>
-  <div class="card a" style="--d:.55s"><div class="chip">02 · Institutions</div><div class="fig gold">RM <span data-count="2">0</span>K–<span data-count="10">0</span>K</div><h3>annual subscription</h3><p>Schools, universities &amp; mosques get their own dashboard to run Circles.</p></div>
-  <div class="card a" style="--d:.75s"><div class="chip">03 · Seasonal packages</div><div class="fig gold">Ready-made</div><h3>campaign bundles</h3><p>Sold to companies as turnkey CSR programmes.</p><div class="seasons"><span>Ramadan</span><span>Back to school</span><span>Flood season</span></div></div>
- </div>
- <div class="sep a" style="--d:1s"><span class="icon" style="flex:none"><svg viewBox="0 0 24 24" style="stroke:var(--sage)"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></span><div><b>Donations are never our revenue.</b> They stay separate, flow through trusted charities, and are tracked to delivery.</div></div>
- <aside class="notes">We earn three ways: a 10 to 15 percent campaign management fee, institution subscriptions of RM 2,000 to 10,000 a year, and ready-made seasonal campaign packages. Donation money always stays separate.</aside>
-</section>
-
-<!-- 13 · MEASURE -->
-<section class="slide" id="s13" data-time="10">
- <div class="num">08</div>
- <div class="kicker a">Measuring success</div>
- <h2 class="a" style="--d:.15s">If it isn't measured, <span class="gold">it isn't impact.</span></h2>
- <div class="kpis">
-  <div class="card kpi a" style="--d:.3s;--c:var(--teal)"><div class="v" data-count="17">0</div><b>Active participants</b><span>took part in a Circle activity</span></div>
-  <div class="card kpi a" style="--d:.4s"><div class="v" data-count="74">0</div><b>Challenges completed</b><span>learning challenges solved</span></div>
-  <div class="card kpi a" style="--d:.5s;--c:var(--coral)"><div class="v"><span data-count="76">0</span>%</div><b>Retention</b><span>active two weeks or more</span></div>
-  <div class="card kpi a" style="--d:.6s;--c:#d1b9fb"><div class="v" data-count="7">0</div><b>Initiatives funded</b><span>after confirmation</span></div>
-  <div class="card kpi a" style="--d:.7s;--c:var(--sage)"><div class="v" data-count="210">0</div><b>People benefited</b><span>in confirmed reports</span></div>
-  <div class="card kpi a" style="--d:.8s;--c:var(--gold)"><div class="v">CSV</div><b>Monthly report</b><span>ready for ESG &amp; CSR filings</span></div>
- </div>
- <div class="frame a r float" style="--d:.6s;position:absolute;right:110px;top:330px;width:560px;padding:8px"><img src="media/20-report.jpg" alt="Monthly impact report"></div>
- <p class="muted a" style="--d:1s;margin-top:22px;font-size:21px">Sample data from our working dashboard demo. Names never leave the app — sponsors see aggregates only.</p>
- <aside class="notes">Success is measured by what our dashboard already tracks: active participants, completed challenges, retention, initiatives funded, and people who benefited — exported as a monthly CSR report.</aside>
-</section>
-
-<!-- 14 · FUTURE -->
-<section class="slide" id="s14" data-time="11">
- <div class="num">09</div>
- <div class="kicker a">Future plan <span class="ar">الخطة المستقبلية</span></div>
- <h2 class="a" style="--d:.15s">From one Circle to <span class="gold">a region.</span></h2>
- <div class="phases">
-  <div class="card phase a" style="--d:.3s;--c:var(--teal)"><div class="t">Phase 1 · 0–6 months</div><h3>MVP</h3><ul><li>Game + Circles + Weekly Impact</li><li>Sponsor Campaign Studio</li><li>Scholar-reviewed content</li></ul></div>
-  <div class="card phase a" style="--d:.45s;--c:var(--coral)"><div class="t">Phase 2 · 6–18 months</div><h3>Pilot</h3><ul><li>First sponsor campaigns</li><li>Mosque &amp; university Circles</li><li>Charity partners onboarded</li></ul></div>
-  <div class="card phase a" style="--d:.6s;--c:var(--gold)"><div class="t">Phase 3 · 1.5–3 years</div><h3>Scale</h3><ul><li>Schools, universities, waqf bodies</li><li>Legacy Challenge for campuses</li><li>CSR API for large companies</li></ul></div>
- </div>
- <div class="map a" style="--d:.2s">
-  <svg viewBox="0 0 640 520">
-   <defs><pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.4" fill="#ffd186" opacity=".18"/></pattern></defs>
-   <rect width="640" height="520" rx="30" fill="url(#dots)"/>
-   <path class="route" d="M520 330 C 560 380, 580 420, 590 440 C 600 400, 560 370, 545 360 C 420 200, 250 120, 110 130" fill="none" stroke="#ffd186" stroke-width="4" stroke-dasharray="1400" stroke-linecap="round"/>
-   <g class="city" style="--d:.9s"><circle cx="520" cy="330" r="16" fill="#7fe4d4"/><circle cx="520" cy="330" r="30" fill="none" stroke="#7fe4d4" opacity=".5"/><text x="470" y="318" fill="#fff0ce" font-size="24" font-weight="700" text-anchor="end" font-family="Alegreya Sans">Malaysia</text></g>
-   <g class="city" style="--d:2s"><circle cx="590" cy="440" r="12" fill="#ffab99"/><text x="560" y="482" fill="#fff0ce" font-size="22" font-family="Alegreya Sans" text-anchor="middle">Indonesia</text></g>
-   <g class="city" style="--d:2.8s"><circle cx="545" cy="360" r="10" fill="#d1b9fb"/><text x="570" y="368" fill="#fff0ce" font-size="22" font-family="Alegreya Sans">Singapore</text></g>
-   <g class="city" style="--d:4s"><circle cx="110" cy="130" r="14" fill="#ffd186"/><circle cx="110" cy="130" r="28" fill="none" stroke="#ffd186" opacity=".5"/><text x="110" y="92" fill="#fff0ce" font-size="24" font-weight="700" text-anchor="middle" font-family="Alegreya Sans">GCC</text></g>
-  </svg>
- </div>
- <aside class="notes">Next: Malaysia, Indonesia, Singapore, then the Gulf — plus schools, universities and waqf institutions, the Legacy Challenge as a campus product, and a CSR API for large companies.</aside>
-</section>
-
-<!-- 15 · CLOSE -->
-<section class="slide" id="s15" data-time="7">
- <div class="bg kb" style="background-image:url(media/dusk.png)"></div>
- <div>
-  <img class="a z" src="media/rawiya-en.svg" alt="Rawiya" style="width:380px;--d:.2s">
-  <div class="closing a bl" style="--d:.6s;margin-top:20px">We don't just gamify Islamic learning.<br><span class="gold">We turn collective learning into measurable community impact.</span></div>
-  <div class="built a" style="--d:1.4s">
-   <span class="chip">✓ Playable game · 3 worlds</span><span class="chip">✓ Circles &amp; voting</span><span class="chip">✓ Weekly Impact loop</span><span class="chip">✓ Legacy Challenge</span><span class="chip">✓ Sponsor console &amp; report</span>
+  <div>
+   <div class="kpis">
+    <div class="card kpi a" style="--d:.5s;--c:var(--teal)"><div class="v" data-count="17">0</div><b>Active participants</b></div>
+    <div class="card kpi a" style="--d:.6s"><div class="v" data-count="74">0</div><b>Challenges completed</b></div>
+    <div class="card kpi a" style="--d:.7s;--c:var(--coral)"><div class="v"><span data-count="76">0</span>%</div><b>Retention</b></div>
+    <div class="card kpi a" style="--d:.8s;--c:#d1b9fb"><div class="v" data-count="7">0</div><b>Initiatives funded</b></div>
+    <div class="card kpi a" style="--d:.9s;--c:var(--sage)"><div class="v" data-count="210">0</div><b>People benefited</b></div>
+    <div class="card kpi a" style="--d:1s"><div class="v">CSV</div><b>Monthly CSR report</b></div>
+   </div>
+   <p class="muted a" style="--d:1.2s;margin-top:16px;font-size:20px">Sample data from our working Sponsor Console. Sponsors see aggregates only, never names.</p>
   </div>
-  <div class="a" style="--d:2s;margin-top:40px;font:700 44px Amiri;color:var(--coral)">شكرًا · Thank you</div>
  </div>
- <aside class="notes">This prototype already works. We don't just gamify Islamic learning — <b>we turn collective learning into measurable community impact.</b> Thank you.</aside>
+ <aside class="notes">A telco launches "Knowledge for Good": RM 5,000, 500 seats. The more verified participation, the more funding unlocks — up to the cap. And success is measured by what our dashboard already tracks: participants, challenges completed, retention, initiatives funded, and people who benefited — exported as a monthly CSR report.</aside>
+</section>
+
+<!-- 9 · FUTURE PLAN → CLOSE + TEAM -->
+<section class="slide" id="s9" data-time="20" data-steps="1">
+ <div class="future">
+  <div class="num">06</div>
+  <div class="kicker a">Future plan <span class="ar">الخطة المستقبلية</span></div>
+  <h2 class="a" style="--d:.15s">From one Circle to <span class="gold">a region.</span></h2>
+  <div class="phases">
+   <div class="card phase a" style="--d:.3s;--c:var(--teal)"><div class="t">Phase 1 · 0–6 months</div><h3>MVP</h3><ul><li>Game, Circles &amp; Weekly Impact</li><li>Sponsor Campaign Studio</li><li>Scholar-reviewed content</li></ul></div>
+   <div class="card phase a" style="--d:.45s;--c:var(--coral)"><div class="t">Phase 2 · 6–18 months</div><h3>Pilot</h3><ul><li>First sponsor campaigns</li><li>Mosque &amp; university Circles</li><li>Charity partners onboarded</li></ul></div>
+   <div class="card phase a" style="--d:.6s;--c:var(--gold)"><div class="t">Phase 3 · 1.5–3 years</div><h3>Scale</h3><ul><li>Schools, universities, waqf bodies</li><li>Legacy Challenge for campuses</li><li>CSR API for large companies</li></ul></div>
+  </div>
+  <div class="route a" style="--d:.9s"><span>Malaysia</span><i>→</i><span>Indonesia</span><i>→</i><span>Singapore</span><i>→</i><span>GCC</span></div>
+ </div>
+ <div class="closer">
+  <div class="bg" style="background-image:url(media/dusk.png)"></div>
+  <div>
+   <img class="c" src="media/rawiya-en.svg" alt="Rawiya" style="width:360px;--d:.2s">
+   <div class="closing c" style="--d:.5s;margin-top:18px;font-size:80px">We don't just gamify Islamic learning.<br><span class="gold">We turn collective learning into measurable community impact.</span></div>
+   <div class="team c" style="--d:1.1s"><span class="teamlabel">TEAM</span><span class="member"><i style="--c:var(--coral)">R</i>Razan</span><span class="member"><i style="--c:var(--gold)">K</i>Khulood</span><span class="member"><i style="--c:var(--teal)">Z</i>Zaineb</span></div>
+   <div class="c" style="--d:1.5s;margin-top:30px;font:700 44px Amiri;color:var(--coral)">شكرًا · Thank you</div>
+  </div>
+ </div>
+ <aside class="notes">Next: Malaysia, Indonesia, Singapore, then the Gulf — with schools, universities, waqf bodies and a CSR API. <i>[click]</i> We don't just gamify Islamic learning. <b>We turn collective learning into measurable community impact.</b> We're Razan, Khulood and Zaineb — thank you.</aside>
 </section>
 
 <div id="brand"><img src="media/star.svg" alt="">RAWIYA · راوية</div>
@@ -620,9 +609,9 @@ function go(i){
  const old=slides[cur];if(old)old.querySelectorAll('video').forEach(v=>v.pause());
  cur=i;step=0;const s=slides[i];
  s.classList.remove('step1');s.querySelectorAll('.f').forEach(f=>f.classList.remove('shown'));
- s.querySelectorAll('video').forEach(v=>{v.currentTime=0;v.playbackRate=1;v.play().catch(()=>{})});
+ s.querySelectorAll('video').forEach(v=>{v.currentTime=0;v.playbackRate=v.id==='montage'?1.12:1;v.play().catch(()=>{})});
  s.querySelectorAll('[data-count]').forEach(el=>{el.textContent='0';setTimeout(()=>count(el),700)});
- if(s.id==='s10')runMultiplier();
+ if(s.id==='s8')runMultiplier();
  document.getElementById('progress').style.width=((i+1)/slides.length*100)+'%';
  document.getElementById('count').textContent=String(i+1).padStart(2,'0')+' / '+slides.length;
  document.getElementById('notes').innerHTML='<b>SCRIPT · SLIDE '+(i+1)+' · ~'+s.dataset.time+'s</b>'+(s.querySelector('aside.notes')?.innerHTML||'');
@@ -662,6 +651,15 @@ let mpAnim=0;
 function runMultiplier(){mp.range.value=0;showMp(0);const t0=performance.now()+1200,d=4200;
  cancelAnimationFrame(mpAnim);(function f(t){const p=Math.max(0,Math.min(1,(t-t0)/d)),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2,n=Math.round(560*e);mp.range.value=n;showMp(n);if(p<1)mpAnim=requestAnimationFrame(f)})(performance.now())}
 
+
+// Live prototype montage: one short moment from each part, captions follow the video.
+const tour=[[0,'Explore','Al-Jar · The Neighbourhood of Kindness'],[3.4,'Story','Story missions with the neighbours'],[6.4,'Quest','Gather what the meal needs'],[9.6,'Learn','A knowledge challenge'],[11.77,'Apply','Puzzle: meals for the whole street'],[14.77,'Share','Propose an idea to your Circle'],[17.77,'Vote','The Circle chooses where the pledge goes'],[19.93,'Report','Document real-world impact'],[22.73,'Sponsor','Live impact metrics in the console'],[26.33,'Legacy','Write challenges for other Circles']];
+const mv=document.getElementById('montage'),chap=document.getElementById('chapters'),cap=document.getElementById('caption'),vbar=document.getElementById('vbar');
+chap.innerHTML=tour.map(t=>'<li><b>'+t[1]+'</b>'+t[2]+'</li>').join('');
+let lastChap=-1;
+mv.addEventListener('timeupdate',()=>{let k=0;tour.forEach((t,i)=>{if(mv.currentTime>=t[0]-.05)k=i});vbar.style.width=(mv.currentTime/(mv.duration||28.3)*100)+'%';
+ if(k===lastChap)return;lastChap=k;[...chap.children].forEach((li,i)=>li.classList.toggle('on',i===k));cap.innerHTML='<small>'+tour[k][1].toUpperCase()+'</small>'+tour[k][2]});
+mv.addEventListener('ended',()=>{mv.currentTime=mv.duration-.05});
 // drifting gold dust
 const cv=document.getElementById('dust'),cx=cv.getContext('2d'),motes=[...Array(90)].map(()=>({x:Math.random()*1920,y:Math.random()*1080,r:Math.random()*2.2+.4,s:Math.random()*.35+.08,a:Math.random()*Math.PI*2}));
 (function tick(){cx.clearRect(0,0,1920,1080);for(const m of motes){m.y-=m.s;m.a+=.01;m.x+=Math.sin(m.a)*.3;if(m.y<-10){m.y=1090;m.x=Math.random()*1920}
